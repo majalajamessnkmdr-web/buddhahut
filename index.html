@@ -17,11 +17,14 @@
 
   html{scroll-behavior:smooth; scroll-padding-top:90px;}
 
-  body.splash-active{ overflow:hidden; height:100vh; }
+  body.splash-active{ overflow:hidden; }
 
   .splash{
     position:fixed;
-    inset:0;
+    top:0;
+    left:0;
+    right:0;
+    height:calc(var(--vh, 1vh) * 100);
     z-index:9999;
     display:flex;
     align-items:center;
@@ -1019,6 +1022,15 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
 </footer>
 
 <script>
+  (function(){
+    function setViewportHeight() {
+      document.documentElement.style.setProperty('--vh', window.innerHeight * 0.01 + 'px');
+    }
+    setViewportHeight();
+    window.addEventListener('resize', setViewportHeight);
+    window.addEventListener('orientationchange', setViewportHeight);
+  })();
+
   (function(){
     const splash = document.getElementById('splash');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
