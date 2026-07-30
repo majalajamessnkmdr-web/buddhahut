@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buddha Hut Sandwiches</title>
+<style>
+  :root{
+    --cream:#f6efe0;
+    --dark:#2c2a1f;
+    --accent:#7a8c4b;
+    --accent-dark:#4e5c2c;
+    --gold:#b08d3f;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth; scroll-padding-top:90px;}
+
+  body.splash-active{ overflow:hidden; height:100vh; }
+
+  .splash{
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(circle at center, #1c2013 0%, #0d0f09 75%);
+    transition:opacity 0.7s ease, visibility 0.7s ease;
+  }
+
+  .splash.hide{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+
+  .splash-logo{
+    width:min(240px, 55vw);
+    border-radius:50%;
+    opacity:0;
+    transform:scale(0.55);
+    animation:splashIn 1s cubic-bezier(0.34,1.56,0.64,1) forwards, splashPulse 2s ease-in-out 1s infinite;
+  }
+
+  @keyframes splashIn{
+    to{ opacity:1; transform:scale(1); }
+  }
+
+  @keyframes splashPulse{
+    0%, 100%{ box-shadow:0 0 40px rgba(216,226,150,0.35), 0 0 0 rgba(216,226,150,0); }
+    50%{ box-shadow:0 0 70px rgba(216,226,150,0.65), 0 0 20px rgba(216,226,150,0.3); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .splash-logo{ animation:none; opacity:1; transform:scale(1); }
+  }
+
+  body{
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color:var(--dark);
+    background-image: url('bamboo.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  a{text-decoration:none; color:inherit;}
+
+  /* Header */
+  header{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:rgba(44,42,31,0.88);
+    backdrop-filter: blur(4px);
+    color:var(--cream);
+    padding:1rem 2rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  header .logo{
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    font-size:1.6rem;
+    letter-spacing:1px;
+    font-weight:bold;
+  }
+
+  header .logo img{
+    height:48px;
+    width:auto;
+  }
+
+  header .logo span{color:#c9d68a;}
+
+  .nav-toggle{
+    display:none;
+    width:38px;
+    height:32px;
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:0;
+    position:relative;
+    z-index:101;
+  }
+
+  .nav-toggle span,
+  .nav-toggle span::before,
+  .nav-toggle span::after{
+    content:'';
+    position:absolute;
+    left:0;
+    width:100%;
+    height:2px;
+    background:var(--cream);
+    transition:transform 0.25s ease, opacity 0.25s ease, top 0.25s ease;
+  }
+
+  .nav-toggle span{ top:15px; }
+  .nav-toggle span::before{ top:-10px; }
+  .nav-toggle span::after{ top:10px; }
+
+  .nav-toggle.open span{ background:transparent; }
+  .nav-toggle.open span::before{ top:0; transform:rotate(45deg); }
+  .nav-toggle.open span::after{ top:0; transform:rotate(-45deg); }
+
+  nav ul{
+    list-style:none;
+    display:flex;
+    gap:1.8rem;
+    flex-wrap:wrap;
+  }
+
+  @media (max-width:760px){
+    .nav-toggle{ display:block; }
+
+    nav{
+      position:fixed;
+      top:0; right:0;
+      height:100vh;
+      width:min(280px, 78vw);
+      background:rgba(20,19,13,0.97);
+      backdrop-filter:blur(8px);
+      transform:translateX(100%);
+      transition:transform 0.35s ease;
+      z-index:100;
+      padding:6rem 2rem 2rem;
+    }
+
+    nav.open{
+      transform:translateX(0);
+    }
+
+    nav ul{
+      flex-direction:column;
+      gap:1.4rem;
+    }
+
+    nav a{
+      font-size:1.1rem;
+    }
+
+    .nav-backdrop{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.5);
+      z-index:99;
+    }
+
+    .nav-backdrop.open{
+      display:block;
+    }
+  }
+
+  nav a{
+    position:relative;
+    font-size:0.95rem;
+    letter-spacing:0.5px;
+    transition:color 0.2s ease;
+  }
+
+  nav a::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:-4px;
+    width:0%;
+    height:2px;
+    background:#c9d68a;
+    transition:width 0.25s ease;
+  }
+
+  nav a:hover{color:#c9d68a;}
+  nav a:hover::after{width:100%;}
+
+  /* Hero */
+  .hero{
+    position:relative;
+    padding:2rem 0 2.8rem;
+    background:linear-gradient(90deg, rgba(44,42,31,0.55) 0%, rgba(44,42,31,0.15) 60%, rgba(44,42,31,0) 100%);
+  }
+
+  .hero-intro{
+    max-width:640px;
+    margin:1rem auto 0;
+    padding:0 6vw;
+    text-align:center;
+    opacity:0;
+    transform:translateY(24px);
+    animation:heroTextIn 0.9s ease 0.15s forwards;
+  }
+
+  .hero-tag{
+    display:inline-block;
+    color:#d7e2a0;
+    text-transform:uppercase;
+    letter-spacing:3px;
+    font-size:0.72rem;
+    font-weight:bold;
+    padding-bottom:0.3rem;
+    margin-bottom:0.5rem;
+    border-bottom:2px solid #d7e2a0;
+  }
+
+  .hero-viewport{
+    position:relative;
+    width:100%;
+    max-width:1200px;
+    margin:0 auto;
+    height:400px;
+    padding:0 3rem;
+    perspective:1600px;
+  }
+
+  .hero-viewport::before{
+    content:'';
+    position:absolute;
+    top:50%; left:50%;
+    width:min(700px, 90%);
+    height:220px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(ellipse at center, rgba(20,19,13,0.45) 0%, rgba(20,19,13,0.18) 45%, rgba(20,19,13,0) 75%);
+    border-radius:50%;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  .hero-track{
+    position:relative;
+    width:100%;
+    height:100%;
+    transform-style:preserve-3d;
+  }
+
+  .hero-card-wrap{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:240px;
+    z-index:1;
+    opacity:0.5;
+    filter:brightness(0.55) saturate(0.7);
+    transition:transform 0.9s cubic-bezier(0.65,0,0.35,1), opacity 0.9s ease, filter 0.9s ease;
+    cursor:pointer;
+    backface-visibility:hidden;
+  }
+
+  .hero-card-wrap:not(.active):hover{
+    opacity:0.8;
+    filter:brightness(0.8) saturate(0.9);
+  }
+
+  .hero-card-wrap.active{
+    z-index:10;
+    opacity:1;
+    filter:none;
+    cursor:default;
+  }
+
+  .hero-frame{
+    position:relative;
+    width:100%;
+    max-width:240px;
+    aspect-ratio:1/1;
+    margin:0 auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:radial-gradient(circle at 35% 30%, rgba(201,214,138,0.18), rgba(201,214,138,0.02) 70%);
+    border:3px solid rgba(201,214,138,0.5);
+    border-radius:18px;
+    box-shadow:0 10px 24px rgba(0,0,0,0.4);
+    transition:border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .hero-card-wrap.active .hero-frame{
+    border-color:#e8f0b8;
+    box-shadow:0 22px 50px rgba(0,0,0,0.55), 0 0 0 6px rgba(201,214,138,0.18), 0 0 34px rgba(216,226,150,0.55);
+  }
+
+  .hero-slide-img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+
+  .hero-dots{
+    position:absolute;
+    left:0; right:0; bottom:1.6rem;
+    display:flex;
+    justify-content:center;
+    gap:0.7rem;
+    z-index:5;
+  }
+
+  .hero-dot{
+    width:10px; height:10px;
+    border-radius:50%;
+    border:2px solid var(--cream);
+    background:transparent;
+    cursor:pointer;
+    padding:0;
+    transition:background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .hero-dot:hover{
+    transform:scale(1.2);
+  }
+
+  .hero-dot.active{
+    background:#d7e2a0;
+    border-color:#d7e2a0;
+    transform:scale(1.3);
+    box-shadow:0 0 10px rgba(216,226,150,0.8);
+  }
+
+  @keyframes heroTextIn{
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  @keyframes heroImageIn{
+    from{ opacity:0; transform:scale(0.88) rotate(-4deg); }
+    to{ opacity:1; transform:scale(1) rotate(0deg); }
+  }
+
+  .hero h1{
+    font-size:clamp(1.6rem, 3.2vw, 2.4rem);
+    color:var(--cream);
+    line-height:1.2;
+    text-shadow:0 2px 10px rgba(0,0,0,0.5);
+    max-width:100%;
+  }
+
+  .hero h1 em{
+    font-style:italic;
+    color:#d7e2a0;
+  }
+
+  .hero p{
+    margin-top:0.6rem;
+    font-size:0.95rem;
+    line-height:1.5;
+    color:var(--cream);
+    max-width:100%;
+    text-shadow:0 1px 6px rgba(0,0,0,0.5);
+  }
+
+  .btn{
+    display:inline-block;
+    margin-top:1.1rem;
+    padding:0.9rem 2rem;
+    background:var(--accent);
+    color:var(--cream);
+    border-radius:30px;
+    font-size:1rem;
+    letter-spacing:0.5px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.3);
+    transition:transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .btn:hover{
+    background:var(--accent-dark);
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+  }
+
+  .btn::after{
+    content:'';
+    position:absolute;
+    top:0; left:-60%;
+    width:40%; height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+    transform:skewX(-20deg);
+    transition:left 0.6s ease;
+  }
+
+  .btn:hover::after{
+    left:130%;
+  }
+
+  /* Section shared */
+  section{
+    padding:5rem 6vw;
+  }
+
+  .panel{
+    background:rgba(246,239,224,0.92);
+    border-radius:18px;
+    padding:3rem 2.5rem;
+    box-shadow:0 8px 30px rgba(0,0,0,0.25);
+    max-width:1100px;
+    margin:0 auto;
+    opacity:0;
+    transform:translateY(36px);
+    transition:opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .panel.in-view{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  .section-title{
+    text-align:center;
+    font-size:2.2rem;
+    color:var(--accent-dark);
+    margin-bottom:0.5rem;
+  }
+
+  .section-sub{
+    text-align:center;
+    color:#6b6b55;
+    font-style:italic;
+    margin-bottom:3rem;
+  }
+
+  /* Menu */
+  .menu-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:2rem;
+  }
+
+  .menu-item{
+    background:#fffdf7;
+    border:1px solid #e6ddc2;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 4px 14px rgba(0,0,0,0.08);
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .menu-item:hover{
+    transform:translateY(-4px);
+    box-shadow:0 10px 24px rgba(0,0,0,0.15);
+  }
+
+  .menu-item .menu-item-img{
+    width:100%;
+    aspect-ratio:4/3;
+    object-fit:cover;
+    display:block;
+    transition:transform 0.4s ease;
+  }
+
+  .menu-item:hover .menu-item-img{
+    transform:scale(1.08);
+  }
+
+  .menu-item .menu-item-body{
+    padding:1.2rem 1.4rem;
+  }
+
+  .menu-item h3{
+    display:flex;
+    justify-content:space-between;
+    font-size:1.15rem;
+    color:var(--dark);
+    margin-bottom:0.4rem;
+  }
+
+  .menu-item h3 span.price{
+    color:var(--gold);
+    font-weight:bold;
+  }
+
+  .menu-item p{
+    color:#5b5b48;
+    font-size:0.95rem;
+    line-height:1.4;
+  }
+
+  .menu-category{
+    margin-top:2.5rem;
+    font-size:1.3rem;
+    color:var(--accent);
+    text-transform:uppercase;
+    letter-spacing:2px;
+    border-left:4px solid var(--accent);
+    padding-left:0.8rem;
+    margin-bottom:1.2rem;
+  }
+
+  .menu-category:first-of-type{margin-top:0;}
+
+  /* Gallery */
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:1.4rem;
+  }
+
+  .gallery-item{
+    position:relative;
+    overflow:hidden;
+    border-radius:14px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.25);
+    aspect-ratio:4/3;
+  }
+
+  .gallery-item img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform 0.35s ease;
+  }
+
+  .gallery-item:hover img{
+    transform:scale(1.07);
+  }
+
+  .gallery-item .caption{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    padding:0.6rem 0.9rem;
+    background:linear-gradient(to top, rgba(20,19,13,0.85), transparent);
+    color:var(--cream);
+    font-size:0.9rem;
+    letter-spacing:0.3px;
+  }
+
+  /* About */
+  .about-content{
+    display:flex;
+    gap:3rem;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+
+  .about-content .text{
+    flex:1 1 320px;
+  }
+
+  .about-content .text p{
+    line-height:1.7;
+    color:#3e3d2f;
+    margin-bottom:1rem;
+  }
+
+  .about-stats{
+    display:flex;
+    gap:2rem;
+    flex:1 1 260px;
+    flex-wrap:wrap;
+  }
+
+  .stat{
+    background:var(--accent);
+    color:var(--cream);
+    padding:1.5rem;
+    border-radius:12px;
+    text-align:center;
+    flex:1 1 100px;
+  }
+
+  .stat .num{
+    font-size:1.8rem;
+    font-weight:bold;
+  }
+
+  .stat .label{
+    font-size:0.85rem;
+    letter-spacing:0.5px;
+    margin-top:0.3rem;
+  }
+
+  /* Hours & Location */
+  .info-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:2.5rem;
+  }
+
+  @media (max-width:700px){
+    .info-grid{grid-template-columns:1fr;}
+  }
+
+  .info-block h3{
+    color:var(--accent-dark);
+    margin-bottom:1rem;
+    font-size:1.3rem;
+    border-bottom:2px solid var(--accent);
+    display:inline-block;
+    padding-bottom:0.3rem;
+  }
+
+  .hours-row{
+    display:flex;
+    justify-content:space-between;
+    padding:0.4rem 0;
+    border-bottom:1px solid #ddd6bf;
+    font-size:0.95rem;
+  }
+
+  .info-block p{
+    line-height:1.7;
+    color:#3e3d2f;
+  }
+
+  .map-frame{
+    margin-top:2.5rem;
+    width:100%;
+    height:340px;
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 8px 24px rgba(0,0,0,0.18);
+    border:1px solid #e6ddc2;
+  }
+
+  /* Contact / CTA */
+  .cta{
+    text-align:center;
+    background:rgba(44,42,31,0.85);
+    color:var(--cream);
+  }
+
+  .cta .panel{
+    background:transparent;
+    box-shadow:none;
+  }
+
+  .cta h2{
+    font-size:2rem;
+    margin-bottom:1rem;
+  }
+
+  .cta p{
+    max-width:520px;
+    margin:0 auto 1.5rem;
+    color:#e5decb;
+  }
+
+  footer{
+    text-align:center;
+    padding:2rem 1rem;
+    background:rgba(20,19,13,0.92);
+    color:#cfc9b3;
+    font-size:0.85rem;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .hero-intro, .hero-slide-img, .panel{
+      animation:none !important;
+      transition:none !important;
+      opacity:1 !important;
+      transform:none !important;
+    }
+    .hero-card-wrap{
+      transition:none !important;
+    }
+  }
+</style>
+</head>
+<body class="splash-active">
+
+<div class="splash" id="splash">
+  <img class="splash-logo" src="logo-navbar.png" alt="Buddha Hut">
+</div>
+
+<header>
+  <div class="logo"><img src="logo1.png" alt="Buddha Hut logo">Buddha <span>Hut</span></div>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+    <span></span>
+  </button>
+  <div class="nav-backdrop" id="navBackdrop"></div>
+  <nav id="siteNav">
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#hours">Hours &amp; Location</a></li>
+      <li><a href="#contact">Order</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+
+  <div class="hero-viewport">
+    <div class="hero-track" id="heroTrack">
+
+      <div class="hero-card-wrap active" data-slide="0">
+        <div class="hero-frame">
+          <img class="hero-slide-img" src="hero-real1.jpg" alt="Deli sandwich">
+        </div>
+      </div>
+
+      <div class="hero-card-wrap" data-slide="1">
+        <div class="hero-frame">
+          <img class="hero-slide-img" src="hero-real4.jpg" alt="Toasted deli sandwich">
+        </div>
+      </div>
+
+      <div class="hero-card-wrap" data-slide="2">
+        <div class="hero-frame">
+          <img class="hero-slide-img" src="hero-real2.jpg" alt="Corn cheese sandwich">
+        </div>
+      </div>
+
+      <div class="hero-card-wrap" data-slide="3">
+        <div class="hero-frame">
+          <img class="hero-slide-img" src="hero-real3.jpg" alt="Spicy chicken sandwich">
+        </div>
+      </div>
+
+    </div>
+
+    <div class="hero-dots">
+      <button class="hero-dot active" data-dot="0" aria-label="Slide 1"></button>
+      <button class="hero-dot" data-dot="1" aria-label="Slide 2"></button>
+      <button class="hero-dot" data-dot="2" aria-label="Slide 3"></button>
+      <button class="hero-dot" data-dot="3" aria-label="Slide 4"></button>
+    </div>
+  </div>
+
+  <div class="hero-intro">
+    <h1>Fresh Sandwiches, <em>Rooted</em> in Simplicity</h1>
+    <p>Fresh bread. Premium ingredients. Amazing taste.
+Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.</p>
+    <a href="#menu" class="btn">View the Menu</a>
+  </div>
+</section>
+
+<section id="menu">
+  <div class="panel">
+    <h2 class="section-title">Our Menu</h2>
+    <p class="section-sub">Crafted daily, served fresh</p>
+
+    <div class="menu-category">Grilled Sandwiches</div>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/plain-cheese.jpg" alt="Plain Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>Plain Cheese <span class="price">₹60</span></h3>
+          <p>Melted cheese, grilled to a golden crisp.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="hero-real3.jpg" alt="Chilli Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>Chilli Cheese <span class="price">₹60</span></h3>
+          <p>Cheese grilled with a kick of chopped green chillies.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="hero-real4.jpg" alt="Onion Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>Onion Cheese <span class="price">₹60</span></h3>
+          <p>Cheese and fresh onions, grilled together.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="hero-real1.jpg" alt="Capsicum Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>Capsicum Cheese <span class="price">₹60</span></h3>
+          <p>Cheese with crunchy capsicum, grilled to melt.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="hero-real2.jpg" alt="Corn Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>Corn Cheese <span class="price">₹70</span></h3>
+          <p>Sweet corn kernels folded into melted cheese.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/zucchini.jpg" alt="Zucchini Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>Zucchini Cheese <span class="price">₹70</span></h3>
+          <p>Grilled zucchini layered with melted cheese.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/masala.jpg" alt="Masala Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>Masala Cheese <span class="price">₹70</span></h3>
+          <p>Cheese grilled with a blend of house spices.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/mushroom.jpg" alt="Mushroom Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>Mushroom Cheese <span class="price">₹80</span></h3>
+          <p>Sauteed mushrooms and melted cheese, grilled to order.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="sandwich2.png" alt="B-Bean Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>B-Bean Cheese <span class="price">₹80</span></h3>
+          <p>Baked beans and cheese, grilled until golden.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="sandwich1.png" alt="Chicken Cheese sandwich">
+        <div class="menu-item-body">
+          <h3>Chicken Cheese <span class="price">₹110</span></h3>
+          <p>Shredded chicken and melted cheese, grilled to perfection.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-category">Signature Sandwiches</div>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/buddha-club.jpg" alt="The Buddha Club sandwich">
+        <div class="menu-item-body">
+          <h3>The Buddha Club <span class="price">₹150</span></h3>
+          <p>Roast turkey, crispy bacon, avocado, lettuce, tomato, house aioli on toasted sourdough.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="sandwich4.png" alt="Grove Veggie sandwich">
+        <div class="menu-item-body">
+          <h3>Grove Veggie <span class="price">₹120</span></h3>
+          <p>Grilled zucchini, roasted peppers, hummus, arugula, and feta on ciabatta.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="sandwich1.png" alt="Smoked Brisket Stack sandwich">
+        <div class="menu-item-body">
+          <h3>Smoked Brisket Stack <span class="price">₹180</span></h3>
+          <p>Slow-smoked brisket, caramelized onions, sharp cheddar, tangy BBQ sauce on a pretzel bun.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="sandwich3.png" alt="Zen Caprese sandwich">
+        <div class="menu-item-body">
+          <h3>Zen Caprese <span class="price">₹130</span></h3>
+          <p>Fresh mozzarella, heirloom tomato, basil pesto, balsamic glaze on focaccia.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="sandwich2.png" alt="Corn Cheese Special sandwich">
+        <div class="menu-item-body">
+          <h3>Corn Cheese Special <span class="price">₹100</span></h3>
+          <p>Sweet corn and melted cheese loaded onto grilled sourdough with a hint of house spice.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="hero-real3.jpg" alt="Chicken Cheese Special sandwich">
+        <div class="menu-item-body">
+          <h3>Chicken Cheese Special <span class="price">₹150</span></h3>
+          <p>Shredded chicken, melted cheese, and peppers grilled together for a hearty bite.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/zucchini.jpg" alt="Zucchini Cheese Special sandwich">
+        <div class="menu-item-body">
+          <h3>Zucchini Cheese Special <span class="price">₹110</span></h3>
+          <p>Grilled zucchini and melted cheese layered on toasted bread with herbs.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-category">Sides &amp; Drinks</div>
+    <div class="menu-grid">
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/chips.jpg" alt="Sea Salt Chips">
+        <div class="menu-item-body">
+          <h3>Sea Salt Chips <span class="price">₹60</span></h3>
+          <p>Kettle-cooked, lightly salted.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/slaw.jpg" alt="Miso Slaw">
+        <div class="menu-item-body">
+          <h3>Miso Slaw <span class="price">₹70</span></h3>
+          <p>Crisp cabbage tossed in a light miso dressing.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/tea.jpg" alt="Iced Green Tea">
+        <div class="menu-item-body">
+          <h3>Iced Green Tea <span class="price">₹40</span></h3>
+          <p>Brewed fresh, lightly sweetened.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/lemonade.jpg" alt="Housemade Lemonade">
+        <div class="menu-item-body">
+          <h3>Housemade Lemonade <span class="price">₹50</span></h3>
+          <p>Fresh-squeezed, served over ice.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/cocacola.jpg" alt="Coca-Cola">
+        <div class="menu-item-body">
+          <h3>Coca-Cola <span class="price">₹40</span></h3>
+          <p>Chilled and served over ice.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="menu/pepsi.jpg" alt="Pepsi">
+        <div class="menu-item-body">
+          <h3>Pepsi <span class="price">₹40</span></h3>
+          <p>Chilled and served over ice.</p>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img class="menu-item-img" src="capicino.png" alt="Cappuccino">
+        <div class="menu-item-body">
+          <h3>Cappuccino <span class="price">₹90</span></h3>
+          <p>Rich espresso topped with steamed milk foam and a dusting of cocoa.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="panel">
+    <h2 class="section-title">Gallery</h2>
+    <p class="section-sub">A glimpse inside Buddha Hut</p>
+    <div class="gallery-grid">
+      <div class="gallery-item"><img src="gallery/photo1.jpg" alt="Buddha Hut entrance"><div class="caption">Our Entrance</div></div>
+      <div class="gallery-item"><img src="gallery/photo2.jpg" alt="Cozy interior seating"><div class="caption">Cozy Interior</div></div>
+      <div class="gallery-item"><img src="gallery/photo3.jpg" alt="Buddha Hut, Pallavaram"><div class="caption">Buddha Hut, Pallavaram</div></div>
+      <div class="gallery-item"><img src="gallery/photo4.jpg" alt="Relaxed seating area"><div class="caption">Relaxed Seating</div></div>
+      <div class="gallery-item"><img src="gallery/photo5.jpg" alt="The counter"><div class="caption">The Counter</div></div>
+      <div class="gallery-item"><img src="gallery/photo6.jpg" alt="Chef special"><div class="caption">Chef Special</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="panel">
+    <h2 class="section-title">About Buddha Hut</h2>
+    <p class="section-sub">A small shop with a simple philosophy</p>
+    <div class="about-content">
+      <div class="text">
+        <p>Buddha Hut started as a single counter and a stack of fresh bread. We believe a great sandwich doesn't need much — good ingredients, a steady hand, and a little patience.</p>
+        <p>Every loaf is baked nearby, every vegetable sourced from local farms, and every sandwich built the moment you order it. No shortcuts, no rush.</p>
+      </div>
+      <div class="about-stats">
+        <div class="stat"><div class="num">10+</div><div class="label">Years Serving</div></div>
+        <div class="stat"><div class="num">100%</div><div class="label">Fresh Daily</div></div>
+        <div class="stat"><div class="num">15</div><div class="label">Menu Items</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hours">
+  <div class="panel">
+    <h2 class="section-title">Hours &amp; Location</h2>
+    <p class="section-sub">Come find us</p>
+    <div class="info-grid">
+      <div class="info-block">
+        <h3>Hours</h3>
+        <div class="hours-row"><span>Monday</span><span>6:00 PM – 10:00 PM</span></div>
+        <div class="hours-row"><span>Tuesday</span><span>Closed (Weekly Holiday)</span></div>
+        <div class="hours-row"><span>Wednesday</span><span>6:00 PM – 10:00 PM</span></div>
+        <div class="hours-row"><span>Thursday</span><span>6:00 PM – 10:00 PM</span></div>
+        <div class="hours-row"><span>Friday</span><span>6:00 PM – 10:00 PM</span></div>
+        <div class="hours-row"><span>Saturday</span><span>6:00 PM – 10:00 PM</span></div>
+        <div class="hours-row"><span>Sunday</span><span>6:00 PM – 10:00 PM</span></div>
+      </div>
+      <div class="info-block">
+        <h3>Location</h3>
+        <p>2A, Ponniamman Koil St, C.Pallavaram, Mallika Nagar<br>Pallavaram, Chennai, Tamil Nadu 600043</p>
+        <p style="margin-top:1rem;">Phone: 097101 40150<br>Email: hello@buddhahut.com</p>
+      </div>
+    </div>
+    <div class="map-frame">
+      <iframe
+        src="https://www.google.com/maps?q=2A,+Ponniamman+Koil+St,+C.Pallavaram,+Mallika+Nagar,+Pallavaram,+Chennai,+Tamil+Nadu+600043&output=embed"
+        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade" title="Buddha Hut location map">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <div class="panel">
+    <h2>Ready to Order?</h2>
+    <p>Call ahead, order online, or stop by — we'll have your sandwich ready fresh.</p>
+    <a href="tel:09710140150" class="btn">Call to Order</a>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 Buddha Hut Sandwiches. All rights reserved.
+</footer>
+
+<script>
+  (function(){
+    const splash = document.getElementById('splash');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delay = reduceMotion ? 300 : 2200;
+    setTimeout(() => {
+      splash.classList.add('hide');
+      document.body.classList.remove('splash-active');
+      if (location.hash) {
+        const target = document.querySelector(location.hash);
+        if (target) target.scrollIntoView();
+      }
+    }, delay);
+  })();
+
+  const navToggle = document.getElementById('navToggle');
+  const siteNav = document.getElementById('siteNav');
+  const navBackdrop = document.getElementById('navBackdrop');
+
+  function closeNav() {
+    navToggle.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    siteNav.classList.remove('open');
+    navBackdrop.classList.remove('open');
+  }
+
+  navToggle.addEventListener('click', () => {
+    const isOpen = siteNav.classList.toggle('open');
+    navToggle.classList.toggle('open', isOpen);
+    navBackdrop.classList.toggle('open', isOpen);
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  navBackdrop.addEventListener('click', closeNav);
+  siteNav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNav));
+
+  const heroTrack = document.getElementById('heroTrack');
+  const heroSlides = document.querySelectorAll('.hero-card-wrap');
+  const heroDots = document.querySelectorAll('.hero-dot');
+  const heroViewport = document.querySelector('.hero-viewport');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let heroIndex = 0;
+  let heroTimer;
+  const heroCount = heroSlides.length;
+  const heroSegment = 40;
+  const heroRadius = 300;
+
+  function updateHeroRing() {
+    heroSlides.forEach((slide, i) => {
+      let diff = i - heroIndex;
+      diff = ((diff + heroCount / 2 + heroCount) % heroCount) - heroCount / 2;
+
+      if (reduceMotion) {
+        const x = diff * 130;
+        const scale = diff === 0 ? 1.1 : 0.8;
+        slide.style.transform = `translate(calc(-50% + ${x}px), -50%) scale(${scale})`;
+      } else {
+        const angle = diff * heroSegment;
+        const scale = diff === 0 ? 1.15 : Math.max(0.7, 0.95 - Math.abs(diff) * 0.12);
+        slide.style.transform = `translate(-50%, -50%) rotateY(${angle}deg) translateZ(${heroRadius}px) scale(${scale})`;
+      }
+    });
+  }
+
+  function goToSlide(index) {
+    heroIndex = (index + heroSlides.length) % heroSlides.length;
+    heroSlides.forEach(s => s.classList.remove('active'));
+    heroDots.forEach(d => d.classList.remove('active'));
+    heroSlides[heroIndex].classList.add('active');
+    heroDots[heroIndex].classList.add('active');
+    updateHeroRing();
+  }
+
+  function startHeroTimer() {
+    if (reduceMotion || heroSlides.length < 2) return;
+    heroTimer = setInterval(() => goToSlide(heroIndex + 1), 4500);
+  }
+
+  function resetHeroTimer() {
+    clearInterval(heroTimer);
+    startHeroTimer();
+  }
+
+  heroDots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      goToSlide(Number(dot.dataset.dot));
+      resetHeroTimer();
+    });
+  });
+
+  heroSlides.forEach((slide, i) => {
+    slide.addEventListener('click', () => {
+      if (i === heroIndex) return;
+      goToSlide(i);
+      resetHeroTimer();
+    });
+  });
+
+  updateHeroRing();
+  startHeroTimer();
+
+  const panels = document.querySelectorAll('.panel');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  panels.forEach(panel => observer.observe(panel));
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      panels.forEach(panel => panel.classList.add('in-view'));
+    }, 800);
+  });
+</script>
+
+</body>
+</html>
