@@ -21,10 +21,10 @@
 
   .splash{
     position:fixed;
-    top:0;
-    left:0;
-    right:0;
+    inset:0;
     height:calc(var(--vh, 1vh) * 100);
+    height:100dvh;
+    width:100%;
     z-index:9999;
     display:flex;
     align-items:center;
@@ -65,7 +65,7 @@
   body{
     font-family: 'Georgia', 'Times New Roman', serif;
     color:var(--dark);
-    background-image: url('bamboo.png');
+    background-image: url('images/bamboo.png');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -73,6 +73,58 @@
   }
 
   a{text-decoration:none; color:inherit;}
+
+  /* News ribbon (diagonal corner badge, pinned to the hero photo card) */
+  .news-ribbon-wrap{
+    position:absolute;
+    top:0;
+    left:0;
+    width:110px;
+    height:110px;
+    overflow:hidden;
+    z-index:20;
+    pointer-events:none;
+  }
+
+  .news-ribbon{
+    position:absolute;
+    top:22px;
+    left:-42px;
+    width:170px;
+    display:block;
+    background:var(--gold);
+    color:#2c2a1f;
+    text-align:center;
+    font-weight:bold;
+    font-size:0.62rem;
+    letter-spacing:0.2px;
+    padding:0.28rem 0;
+    box-shadow:0 3px 10px rgba(0,0,0,0.35);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    transform:rotate(-45deg);
+    animation:announcementBlink 1.4s ease-in-out infinite;
+    pointer-events:auto;
+  }
+
+  .news-ribbon:hover{
+    text-decoration:underline;
+  }
+
+  @keyframes announcementBlink{
+    0%, 100%{ opacity:1; }
+    50%{ opacity:0.35; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .news-ribbon{ animation:none; }
+  }
+
+  @media (max-width:600px){
+    .news-ribbon-wrap{ width:100px; height:100px; }
+    .news-ribbon{ top:20px; left:-40px; width:150px; font-size:0.56rem; padding:0.24rem 0; }
+  }
 
   /* Header */
   header{
@@ -499,6 +551,94 @@
     line-height:1.4;
   }
 
+  .qty-stepper{
+    display:flex;
+    align-items:center;
+    gap:0.8rem;
+    margin-top:0.9rem;
+  }
+
+  .qty-btn{
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    border:1px solid var(--accent);
+    background:var(--cream);
+    color:var(--accent-dark);
+    font-size:1.1rem;
+    line-height:1;
+    cursor:pointer;
+  }
+
+  .qty-btn:hover{
+    background:var(--accent);
+    color:var(--cream);
+  }
+
+  .qty-val{
+    min-width:1.4rem;
+    text-align:center;
+    font-weight:bold;
+  }
+
+  /* Floating cart bar */
+  .cart-bar{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    z-index:200;
+    background:rgba(20,19,13,0.96);
+    color:var(--cream);
+    padding:0.9rem 1.5rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+    box-shadow:0 -4px 16px rgba(0,0,0,0.3);
+  }
+
+  .cart-bar-summary{
+    font-size:0.95rem;
+  }
+
+  .cart-bar-summary strong{
+    color:#c9d68a;
+  }
+
+  .cart-bar-actions{
+    display:flex;
+    align-items:center;
+    gap:0.7rem;
+    flex-wrap:wrap;
+  }
+
+  .cart-bar input[type="text"]{
+    padding:0.5rem 0.7rem;
+    border-radius:8px;
+    border:1px solid #55523f;
+    background:#232016;
+    color:var(--cream);
+    font-family:inherit;
+    font-size:0.9rem;
+    width:160px;
+  }
+
+  .cart-bar .btn{
+    padding:0.6rem 1.2rem;
+    font-size:0.9rem;
+  }
+
+  .cart-order-msg{
+    width:100%;
+    font-size:0.85rem;
+    color:#c9d68a;
+  }
+
+  @media (max-width:600px){
+    .cart-bar{ padding:0.8rem 1rem; }
+    .cart-bar input[type="text"]{ width:130px; }
+  }
+
   .menu-category{
     margin-top:2.5rem;
     font-size:1.3rem;
@@ -637,6 +777,368 @@
     border:1px solid #e6ddc2;
   }
 
+  /* Quote banner */
+  .quote-banner{
+    text-align:center;
+    padding:2.2rem 1.5rem;
+    background:rgba(44,42,31,0.85);
+    color:var(--cream);
+  }
+
+  .quote-text{
+    max-width:700px;
+    margin:0 auto;
+    font-size:1.3rem;
+    font-style:italic;
+    line-height:1.6;
+  }
+
+  .quote-text::before{ content:'\201C'; }
+  .quote-text::after{ content:'\201D'; }
+
+  .quote-author{
+    margin-top:0.7rem;
+    font-size:0.85rem;
+    letter-spacing:0.5px;
+    color:#c9d68a;
+  }
+
+  /* News & Events */
+  .news-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:1.5rem;
+  }
+
+  .news-card{
+    background:var(--cream);
+    border:1px solid #e6ddc2;
+    border-radius:14px;
+    padding:1.4rem;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+  }
+
+  .news-card .news-date{
+    display:inline-block;
+    font-size:0.8rem;
+    letter-spacing:0.5px;
+    color:var(--cream);
+    background:var(--accent);
+    padding:0.2rem 0.7rem;
+    border-radius:20px;
+    margin-bottom:0.6rem;
+  }
+
+  .news-card h3{
+    color:var(--accent-dark);
+    margin-bottom:0.4rem;
+    font-size:1.1rem;
+  }
+
+  .news-card p{
+    color:#3e3d2f;
+    line-height:1.6;
+    font-size:0.95rem;
+  }
+
+  .empty-note{
+    color:#7c765f;
+    font-style:italic;
+  }
+
+  /* Hall availability */
+  .hall-slots{
+    margin-top:2rem;
+  }
+
+  .hall-slots h3{
+    color:var(--accent-dark);
+    margin-bottom:1rem;
+    font-size:1.2rem;
+    border-bottom:2px solid var(--accent);
+    display:inline-block;
+    padding-bottom:0.3rem;
+  }
+
+  .slot-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:1rem;
+    padding:0.7rem 1rem;
+    border-bottom:1px solid #ddd6bf;
+    font-size:0.95rem;
+    flex-wrap:wrap;
+  }
+
+  .slot-status{
+    font-size:0.78rem;
+    letter-spacing:0.4px;
+    padding:0.2rem 0.6rem;
+    border-radius:20px;
+    color:var(--cream);
+  }
+
+  .slot-status.available{ background:var(--accent); }
+  .slot-status.booked{ background:#a33; }
+
+  /* Admin */
+  #admin{
+    background:rgba(44,42,31,0.06);
+  }
+
+  #admin .panel{
+    position:relative;
+  }
+
+  .admin-close-btn{
+    position:absolute;
+    top:1.2rem;
+    right:1.2rem;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    border:none;
+    background:rgba(44,42,31,0.12);
+    color:var(--accent-dark);
+    font-size:1.1rem;
+    line-height:1;
+    cursor:pointer;
+  }
+
+  .admin-close-btn:hover{
+    background:rgba(44,42,31,0.22);
+  }
+
+  .admin-footer-link{
+    color:#8a8467;
+    text-decoration:underline;
+    cursor:pointer;
+    background:none;
+    border:none;
+    font-size:0.8rem;
+    padding:0;
+    margin-top:0.5rem;
+  }
+
+  .admin-login{
+    max-width:360px;
+    margin:0 auto;
+  }
+
+  .form-row{
+    display:flex;
+    flex-direction:column;
+    gap:0.4rem;
+    margin-bottom:1rem;
+    text-align:left;
+  }
+
+  .form-row label{
+    font-size:0.85rem;
+    color:var(--accent-dark);
+    font-weight:600;
+  }
+
+  .form-row input,
+  .form-row textarea,
+  .form-row select{
+    padding:0.6rem 0.8rem;
+    border:1px solid #d9d1b5;
+    border-radius:8px;
+    font-family:inherit;
+    font-size:0.95rem;
+    background:#fff;
+  }
+
+  .form-inline{
+    display:flex;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+
+  .form-inline .form-row{
+    flex:1 1 140px;
+  }
+
+  .admin-msg{
+    font-size:0.9rem;
+    margin-top:0.6rem;
+    min-height:1.2em;
+  }
+
+  .admin-msg.error{ color:#a33; }
+  .admin-msg.success{ color:var(--accent-dark); }
+
+  .admin-tabs{
+    display:flex;
+    gap:0.5rem;
+    flex-wrap:wrap;
+    margin-top:1.5rem;
+    margin-bottom:1.5rem;
+    border-bottom:2px solid #ddd6bf;
+    padding-bottom:0.5rem;
+  }
+
+  .admin-tab{
+    padding:0.5rem 1.1rem;
+    border-radius:20px;
+    border:1px solid var(--accent);
+    background:transparent;
+    color:var(--accent-dark);
+    font-family:inherit;
+    font-size:0.85rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+
+  .admin-tab:hover{
+    background:rgba(122,140,75,0.15);
+  }
+
+  .admin-tab.active{
+    background:var(--accent);
+    color:var(--cream);
+  }
+
+  .admin-tab-panel{
+    text-align:left;
+  }
+
+  .admin-list-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:0.8rem;
+    padding:0.7rem 0;
+    border-bottom:1px solid #ddd6bf;
+    font-size:0.9rem;
+  }
+
+  .admin-list-item .meta{
+    color:#7c765f;
+    font-size:0.8rem;
+  }
+
+  .btn-sm{
+    padding:0.35rem 0.8rem;
+    font-size:0.8rem;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    color:var(--cream);
+    background:var(--accent);
+  }
+
+  .btn-sm:hover{ background:var(--accent-dark); }
+
+  .btn-sm.danger{ background:#a33; }
+  .btn-sm.danger:hover{ background:#822; }
+
+  .order-item{
+    padding:0.9rem 0;
+    border-bottom:1px solid #ddd6bf;
+    font-size:0.9rem;
+  }
+
+  .order-item-highlight{
+    background:#fff6d8;
+    border:2px solid var(--gold);
+    border-radius:10px;
+    padding:0.9rem 1rem;
+    margin:0.3rem 0;
+  }
+
+  .order-item .order-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:0.6rem;
+  }
+
+  .order-item .order-lines{
+    margin:0.4rem 0;
+    color:#3e3d2f;
+    white-space:pre-line;
+  }
+
+  .order-item .meta{
+    color:#7c765f;
+    font-size:0.8rem;
+  }
+
+  .order-status{
+    font-size:0.75rem;
+    letter-spacing:0.3px;
+    padding:0.2rem 0.6rem;
+    border-radius:20px;
+    color:var(--cream);
+  }
+
+  .order-status.awaiting_payment{ background:#b08d3f; }
+  .order-status.paid{ background:var(--accent); }
+  .order-status.completed{ background:#4e5c2c; }
+  .order-status.cancelled{ background:#a33; }
+
+  .order-actions{
+    display:flex;
+    gap:0.4rem;
+    margin-top:0.5rem;
+    flex-wrap:wrap;
+  }
+
+  .order-date-filter{
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    flex-wrap:wrap;
+    margin-bottom:1.2rem;
+    font-size:0.85rem;
+    color:var(--accent-dark);
+  }
+
+  .order-date-filter input[type="date"]{
+    padding:0.4rem 0.6rem;
+    border-radius:8px;
+    border:1px solid #d9d1b5;
+    font-family:inherit;
+    font-size:0.9rem;
+  }
+
+  .order-stats{
+    display:flex;
+    gap:1rem;
+    flex-wrap:wrap;
+    margin-bottom:1.5rem;
+  }
+
+  .order-stat{
+    background:var(--accent);
+    color:var(--cream);
+    padding:1rem 1.4rem;
+    border-radius:12px;
+    text-align:center;
+    flex:1 1 140px;
+  }
+
+  .order-stat .num{
+    font-size:1.5rem;
+    font-weight:bold;
+  }
+
+  .order-stat .label{
+    font-size:0.8rem;
+    letter-spacing:0.4px;
+    margin-top:0.2rem;
+  }
+
+  .admin-top-bar{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:1rem;
+  }
+
   /* Contact / CTA */
   .cta{
     text-align:center;
@@ -684,11 +1186,11 @@
 <body class="splash-active">
 
 <div class="splash" id="splash">
-  <img class="splash-logo" src="logo-cafe.png" alt="Buddha Hut Cafe">
+  <img class="splash-logo" src="images/logo-cafe.png" alt="Buddha Hut Cafe">
 </div>
 
 <header>
-  <div class="logo"><img src="logo-cafe.png" alt="Buddha Hut Cafe logo">Buddha <span>Hut</span></div>
+  <div class="logo"><img src="images/logo-cafe.png" alt="Buddha Hut Cafe logo">Buddha <span>Hut</span></div>
   <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
     <span></span>
   </button>
@@ -697,7 +1199,9 @@
     <ul>
       <li><a href="#menu">Menu</a></li>
       <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#news">News</a></li>
       <li><a href="#about">About</a></li>
+      <li><a href="#hall">Hall</a></li>
       <li><a href="#hours">Hours &amp; Location</a></li>
       <li><a href="#contact">Order</a></li>
     </ul>
@@ -707,29 +1211,33 @@
 <section class="hero">
 
   <div class="hero-viewport">
+    <div class="news-ribbon-wrap" id="topAnnouncement" style="display:none;">
+      <a class="news-ribbon" id="topAnnouncementInner" href="#news"></a>
+    </div>
+
     <div class="hero-track" id="heroTrack">
 
       <div class="hero-card-wrap active" data-slide="0">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="hero-real1.jpg" alt="Deli sandwich">
+          <img class="hero-slide-img" src="images/hero-real1.jpg" alt="Deli sandwich">
         </div>
       </div>
 
       <div class="hero-card-wrap" data-slide="1">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="hero-real4.jpg" alt="Toasted deli sandwich">
+          <img class="hero-slide-img" src="images/hero-real4.jpg" alt="Toasted deli sandwich">
         </div>
       </div>
 
       <div class="hero-card-wrap" data-slide="2">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="hero-real2.jpg" alt="Corn cheese sandwich">
+          <img class="hero-slide-img" src="images/hero-real2.jpg" alt="Corn cheese sandwich">
         </div>
       </div>
 
       <div class="hero-card-wrap" data-slide="3">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="hero-real3.jpg" alt="Spicy chicken sandwich">
+          <img class="hero-slide-img" src="images/hero-real3.jpg" alt="Spicy chicken sandwich">
         </div>
       </div>
 
@@ -751,6 +1259,11 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   </div>
 </section>
 
+<section class="quote-banner" id="quoteBanner" style="display:none;">
+  <p class="quote-text" id="quoteText"></p>
+  <p class="quote-author" id="quoteAuthor"></p>
+</section>
+
 <section id="menu">
   <div class="panel">
     <h2 class="section-title">Our Menu</h2>
@@ -759,73 +1272,123 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     <div class="menu-category">Grilled Sandwiches</div>
     <div class="menu-grid">
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/plain-cheese.jpg" alt="Plain Cheese sandwich">
+        <img class="menu-item-img" src="images/menu/plain-cheese.jpg" alt="Plain Cheese sandwich">
         <div class="menu-item-body">
           <h3>Plain Cheese <span class="price">₹60</span></h3>
           <p>Melted cheese, grilled to a golden crisp.</p>
+          <div class="qty-stepper" data-name="Plain Cheese" data-price="60">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="hero-real3.jpg" alt="Chilli Cheese sandwich">
+        <img class="menu-item-img" src="images/hero-real3.jpg" alt="Chilli Cheese sandwich">
         <div class="menu-item-body">
           <h3>Chilli Cheese <span class="price">₹60</span></h3>
           <p>Cheese grilled with a kick of chopped green chillies.</p>
+          <div class="qty-stepper" data-name="Chilli Cheese" data-price="60">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="hero-real4.jpg" alt="Onion Cheese sandwich">
+        <img class="menu-item-img" src="images/hero-real4.jpg" alt="Onion Cheese sandwich">
         <div class="menu-item-body">
           <h3>Onion Cheese <span class="price">₹60</span></h3>
           <p>Cheese and fresh onions, grilled together.</p>
+          <div class="qty-stepper" data-name="Onion Cheese" data-price="60">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="hero-real1.jpg" alt="Capsicum Cheese sandwich">
+        <img class="menu-item-img" src="images/hero-real1.jpg" alt="Capsicum Cheese sandwich">
         <div class="menu-item-body">
           <h3>Capsicum Cheese <span class="price">₹60</span></h3>
           <p>Cheese with crunchy capsicum, grilled to melt.</p>
+          <div class="qty-stepper" data-name="Capsicum Cheese" data-price="60">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="hero-real2.jpg" alt="Corn Cheese sandwich">
+        <img class="menu-item-img" src="images/hero-real2.jpg" alt="Corn Cheese sandwich">
         <div class="menu-item-body">
           <h3>Corn Cheese <span class="price">₹70</span></h3>
           <p>Sweet corn kernels folded into melted cheese.</p>
+          <div class="qty-stepper" data-name="Corn Cheese" data-price="70">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/zucchini.jpg" alt="Zucchini Cheese sandwich">
+        <img class="menu-item-img" src="images/menu/zucchini.jpg" alt="Zucchini Cheese sandwich">
         <div class="menu-item-body">
           <h3>Zucchini Cheese <span class="price">₹70</span></h3>
           <p>Grilled zucchini layered with melted cheese.</p>
+          <div class="qty-stepper" data-name="Zucchini Cheese" data-price="70">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/masala.jpg" alt="Masala Cheese sandwich">
+        <img class="menu-item-img" src="images/menu/masala.jpg" alt="Masala Cheese sandwich">
         <div class="menu-item-body">
           <h3>Masala Cheese <span class="price">₹70</span></h3>
           <p>Cheese grilled with a blend of house spices.</p>
+          <div class="qty-stepper" data-name="Masala Cheese" data-price="70">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/mushroom.jpg" alt="Mushroom Cheese sandwich">
+        <img class="menu-item-img" src="images/menu/mushroom.jpg" alt="Mushroom Cheese sandwich">
         <div class="menu-item-body">
           <h3>Mushroom Cheese <span class="price">₹80</span></h3>
           <p>Sauteed mushrooms and melted cheese, grilled to order.</p>
+          <div class="qty-stepper" data-name="Mushroom Cheese" data-price="80">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="sandwich2.png" alt="B-Bean Cheese sandwich">
+        <img class="menu-item-img" src="images/sandwich2.png" alt="B-Bean Cheese sandwich">
         <div class="menu-item-body">
           <h3>B-Bean Cheese <span class="price">₹80</span></h3>
           <p>Baked beans and cheese, grilled until golden.</p>
+          <div class="qty-stepper" data-name="B-Bean Cheese" data-price="80">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="sandwich1.png" alt="Chicken Cheese sandwich">
+        <img class="menu-item-img" src="images/sandwich1.png" alt="Chicken Cheese sandwich">
         <div class="menu-item-body">
           <h3>Chicken Cheese <span class="price">₹110</span></h3>
           <p>Shredded chicken and melted cheese, grilled to perfection.</p>
+          <div class="qty-stepper" data-name="Chicken Cheese" data-price="110">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
     </div>
@@ -833,52 +1396,87 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     <div class="menu-category">Signature Sandwiches</div>
     <div class="menu-grid">
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/buddha-club.jpg" alt="The Buddha Club sandwich">
+        <img class="menu-item-img" src="images/menu/buddha-club.jpg" alt="The Buddha Club sandwich">
         <div class="menu-item-body">
           <h3>The Buddha Club <span class="price">₹150</span></h3>
           <p>Roast turkey, crispy bacon, avocado, lettuce, tomato, house aioli on toasted sourdough.</p>
+          <div class="qty-stepper" data-name="The Buddha Club" data-price="150">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="sandwich4.png" alt="Grove Veggie sandwich">
+        <img class="menu-item-img" src="images/sandwich4.png" alt="Grove Veggie sandwich">
         <div class="menu-item-body">
           <h3>Grove Veggie <span class="price">₹120</span></h3>
           <p>Grilled zucchini, roasted peppers, hummus, arugula, and feta on ciabatta.</p>
+          <div class="qty-stepper" data-name="Grove Veggie" data-price="120">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="sandwich1.png" alt="Smoked Brisket Stack sandwich">
+        <img class="menu-item-img" src="images/sandwich1.png" alt="Smoked Brisket Stack sandwich">
         <div class="menu-item-body">
           <h3>Smoked Brisket Stack <span class="price">₹180</span></h3>
           <p>Slow-smoked brisket, caramelized onions, sharp cheddar, tangy BBQ sauce on a pretzel bun.</p>
+          <div class="qty-stepper" data-name="Smoked Brisket Stack" data-price="180">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="sandwich3.png" alt="Zen Caprese sandwich">
+        <img class="menu-item-img" src="images/sandwich3.png" alt="Zen Caprese sandwich">
         <div class="menu-item-body">
           <h3>Zen Caprese <span class="price">₹130</span></h3>
           <p>Fresh mozzarella, heirloom tomato, basil pesto, balsamic glaze on focaccia.</p>
+          <div class="qty-stepper" data-name="Zen Caprese" data-price="130">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="sandwich2.png" alt="Corn Cheese Special sandwich">
+        <img class="menu-item-img" src="images/sandwich2.png" alt="Corn Cheese Special sandwich">
         <div class="menu-item-body">
           <h3>Corn Cheese Special <span class="price">₹100</span></h3>
           <p>Sweet corn and melted cheese loaded onto grilled sourdough with a hint of house spice.</p>
+          <div class="qty-stepper" data-name="Corn Cheese Special" data-price="100">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="hero-real3.jpg" alt="Chicken Cheese Special sandwich">
+        <img class="menu-item-img" src="images/hero-real3.jpg" alt="Chicken Cheese Special sandwich">
         <div class="menu-item-body">
           <h3>Chicken Cheese Special <span class="price">₹150</span></h3>
           <p>Shredded chicken, melted cheese, and peppers grilled together for a hearty bite.</p>
+          <div class="qty-stepper" data-name="Chicken Cheese Special" data-price="150">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/zucchini.jpg" alt="Zucchini Cheese Special sandwich">
+        <img class="menu-item-img" src="images/menu/zucchini.jpg" alt="Zucchini Cheese Special sandwich">
         <div class="menu-item-body">
           <h3>Zucchini Cheese Special <span class="price">₹110</span></h3>
           <p>Grilled zucchini and melted cheese layered on toasted bread with herbs.</p>
+          <div class="qty-stepper" data-name="Zucchini Cheese Special" data-price="110">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
     </div>
@@ -886,52 +1484,87 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     <div class="menu-category">Sides &amp; Drinks</div>
     <div class="menu-grid">
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/chips.jpg" alt="Sea Salt Chips">
+        <img class="menu-item-img" src="images/menu/chips.jpg" alt="Sea Salt Chips">
         <div class="menu-item-body">
           <h3>Sea Salt Chips <span class="price">₹60</span></h3>
           <p>Kettle-cooked, lightly salted.</p>
+          <div class="qty-stepper" data-name="Sea Salt Chips" data-price="60">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/slaw.jpg" alt="Miso Slaw">
+        <img class="menu-item-img" src="images/menu/slaw.jpg" alt="Miso Slaw">
         <div class="menu-item-body">
           <h3>Miso Slaw <span class="price">₹70</span></h3>
           <p>Crisp cabbage tossed in a light miso dressing.</p>
+          <div class="qty-stepper" data-name="Miso Slaw" data-price="70">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/tea.jpg" alt="Iced Green Tea">
+        <img class="menu-item-img" src="images/menu/tea.jpg" alt="Iced Green Tea">
         <div class="menu-item-body">
           <h3>Iced Green Tea <span class="price">₹40</span></h3>
           <p>Brewed fresh, lightly sweetened.</p>
+          <div class="qty-stepper" data-name="Iced Green Tea" data-price="40">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/lemonade.jpg" alt="Housemade Lemonade">
+        <img class="menu-item-img" src="images/menu/lemonade.jpg" alt="Housemade Lemonade">
         <div class="menu-item-body">
           <h3>Housemade Lemonade <span class="price">₹50</span></h3>
           <p>Fresh-squeezed, served over ice.</p>
+          <div class="qty-stepper" data-name="Housemade Lemonade" data-price="50">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/cocacola.jpg" alt="Coca-Cola">
+        <img class="menu-item-img" src="images/menu/cocacola.jpg" alt="Coca-Cola">
         <div class="menu-item-body">
           <h3>Coca-Cola <span class="price">₹40</span></h3>
           <p>Chilled and served over ice.</p>
+          <div class="qty-stepper" data-name="Coca-Cola" data-price="40">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="menu/pepsi.jpg" alt="Pepsi">
+        <img class="menu-item-img" src="images/menu/pepsi.jpg" alt="Pepsi">
         <div class="menu-item-body">
           <h3>Pepsi <span class="price">₹40</span></h3>
           <p>Chilled and served over ice.</p>
+          <div class="qty-stepper" data-name="Pepsi" data-price="40">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
       <div class="menu-item">
-        <img class="menu-item-img" src="capicino.png" alt="Cappuccino">
+        <img class="menu-item-img" src="images/capicino.png" alt="Cappuccino">
         <div class="menu-item-body">
           <h3>Cappuccino <span class="price">₹90</span></h3>
           <p>Rich espresso topped with steamed milk foam and a dusting of cocoa.</p>
+          <div class="qty-stepper" data-name="Cappuccino" data-price="90">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-val">0</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
         </div>
       </div>
     </div>
@@ -943,12 +1576,22 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     <h2 class="section-title">Gallery</h2>
     <p class="section-sub">A glimpse inside Buddha Hut</p>
     <div class="gallery-grid">
-      <div class="gallery-item"><img src="gallery/photo1.jpg" alt="Buddha Hut entrance"><div class="caption">Our Entrance</div></div>
-      <div class="gallery-item"><img src="gallery/photo2.jpg" alt="Cozy interior seating"><div class="caption">Cozy Interior</div></div>
-      <div class="gallery-item"><img src="gallery/photo3.jpg" alt="Buddha Hut, Pallavaram"><div class="caption">Buddha Hut, Pallavaram</div></div>
-      <div class="gallery-item"><img src="gallery/photo4.jpg" alt="Relaxed seating area"><div class="caption">Relaxed Seating</div></div>
-      <div class="gallery-item"><img src="gallery/photo5.jpg" alt="The counter"><div class="caption">The Counter</div></div>
-      <div class="gallery-item"><img src="gallery/photo6.jpg" alt="Chef special"><div class="caption">Chef Special</div></div>
+      <div class="gallery-item"><img src="images/gallery/photo1.jpg" alt="Buddha Hut entrance"><div class="caption">Our Entrance</div></div>
+      <div class="gallery-item"><img src="images/gallery/photo2.jpg" alt="Cozy interior seating"><div class="caption">Cozy Interior</div></div>
+      <div class="gallery-item"><img src="images/gallery/photo3.jpg" alt="Buddha Hut, Pallavaram"><div class="caption">Buddha Hut, Pallavaram</div></div>
+      <div class="gallery-item"><img src="images/gallery/photo4.jpg" alt="Relaxed seating area"><div class="caption">Relaxed Seating</div></div>
+      <div class="gallery-item"><img src="images/gallery/photo5.jpg" alt="The counter"><div class="caption">The Counter</div></div>
+      <div class="gallery-item"><img src="images/gallery/photo6.jpg" alt="Chef special"><div class="caption">Chef Special</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="news">
+  <div class="panel">
+    <h2 class="section-title">News &amp; Events</h2>
+    <p class="section-sub">What's happening at Buddha Hut</p>
+    <div class="news-grid" id="newsGrid">
+      <p class="empty-note">Loading...</p>
     </div>
   </div>
 </section>
@@ -966,6 +1609,32 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
         <div class="stat"><div class="num">10+</div><div class="label">Years Serving</div></div>
         <div class="stat"><div class="num">100%</div><div class="label">Fresh Daily</div></div>
         <div class="stat"><div class="num">15</div><div class="label">Menu Items</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hall">
+  <div class="panel">
+    <h2 class="section-title">First Floor Hall</h2>
+    <p class="section-sub">A calm space for yoga, meditation, dance &amp; meetings</p>
+    <div class="about-content">
+      <div class="text">
+        <p>Above the café, our first floor hall is a quiet, open space available for yoga sessions, meditation classes, dance practice, workshops, and small meetings. Bright, airy, and away from the café bustle — perfect for focused, mindful gatherings.</p>
+        <p>Note: this space is meant for classes, practice, and meetings — not a party or event hall. Contact us to check availability and book a slot.</p>
+      </div>
+      <div class="about-stats">
+        <div class="stat"><div class="num">🧘</div><div class="label">Yoga &amp; Meditation</div></div>
+        <div class="stat"><div class="num">💃</div><div class="label">Dance Classes</div></div>
+        <div class="stat"><div class="num">🤝</div><div class="label">Meetings &amp; Workshops</div></div>
+      </div>
+    </div>
+    <a href="tel:09710140150" class="btn" style="margin-top:2rem;display:inline-block;">Enquire About the Hall</a>
+
+    <div class="hall-slots">
+      <h3>Available Timings</h3>
+      <div id="hallSlotsList">
+        <p class="empty-note">Loading...</p>
       </div>
     </div>
   </div>
@@ -1010,9 +1679,131 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   </div>
 </section>
 
+<section id="admin" style="display:none;">
+  <div class="panel">
+    <button class="admin-close-btn" id="adminCloseBtn" type="button" aria-label="Close admin panel">&times;</button>
+    <h2 class="section-title">Admin</h2>
+    <p class="section-sub">Manage news, events &amp; hall availability</p>
+
+    <div id="adminLoginBox" class="admin-login">
+      <div class="form-row">
+        <label for="adminPassword">Password</label>
+        <input type="password" id="adminPassword" autocomplete="current-password">
+      </div>
+      <button class="btn" id="adminLoginBtn" type="button">Log In</button>
+      <p class="admin-msg" id="adminLoginMsg"></p>
+    </div>
+
+    <div id="adminPanelBox" style="display:none;">
+      <div class="admin-top-bar">
+        <button class="btn-sm" id="adminLogoutBtn" type="button">Log Out</button>
+      </div>
+
+      <div class="admin-tabs" id="adminTabs">
+        <button class="admin-tab active" data-tab="orders" type="button">Orders</button>
+        <button class="admin-tab" data-tab="news" type="button">News &amp; Events</button>
+        <button class="admin-tab" data-tab="hall" type="button">Hall</button>
+        <button class="admin-tab" data-tab="quotes" type="button">Quotes</button>
+      </div>
+
+      <div class="admin-tab-panel" data-tab-panel="orders">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.6rem;">
+          <h3 style="color:var(--accent-dark);">Orders</h3>
+          <button class="btn-sm" id="ordersRefreshBtn" type="button">Refresh</button>
+        </div>
+        <div class="order-date-filter">
+          <label for="ordersDateFilter">Showing orders for</label>
+          <input type="date" id="ordersDateFilter" autocomplete="off">
+          <button class="btn-sm" id="ordersTodayBtn" type="button">Today</button>
+        </div>
+        <div class="order-stats" id="orderStats"></div>
+        <div id="ordersAdminList"></div>
+      </div>
+
+      <div class="admin-tab-panel" data-tab-panel="news" style="display:none;text-align:left;">
+        <h3 style="color:var(--accent-dark);margin-bottom:1rem;">Add News / Event</h3>
+        <div class="form-row">
+          <label for="newsTitle">Title</label>
+          <input type="text" id="newsTitle">
+        </div>
+        <div class="form-row">
+          <label for="newsBody">Details</label>
+          <textarea id="newsBody" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="newsEventDate">Date (optional)</label>
+          <input type="date" id="newsEventDate">
+        </div>
+        <button class="btn" id="newsAddBtn" type="button">Add</button>
+        <p class="admin-msg" id="newsMsg"></p>
+        <div id="newsAdminList" style="margin-top:1.5rem;"></div>
+      </div>
+
+      <div class="admin-tab-panel" data-tab-panel="hall" style="display:none;text-align:left;">
+        <h3 style="color:var(--accent-dark);margin-bottom:1rem;">Add Hall Slot</h3>
+        <div class="form-row">
+          <label for="hallDate">Date</label>
+          <input type="date" id="hallDate">
+        </div>
+        <div class="form-inline">
+          <div class="form-row">
+            <label for="hallStart">Start Time</label>
+            <input type="time" id="hallStart">
+          </div>
+          <div class="form-row">
+            <label for="hallEnd">End Time</label>
+            <input type="time" id="hallEnd">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="hallStatus">Status</label>
+          <select id="hallStatus">
+            <option value="available">Available</option>
+            <option value="booked">Booked</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="hallNote">Note (optional)</label>
+          <input type="text" id="hallNote">
+        </div>
+        <button class="btn" id="hallAddBtn" type="button">Add</button>
+        <p class="admin-msg" id="hallMsg"></p>
+        <div id="hallAdminList" style="margin-top:1.5rem;"></div>
+      </div>
+
+      <div class="admin-tab-panel" data-tab-panel="quotes" style="display:none;text-align:left;">
+        <h3 style="color:var(--accent-dark);margin-bottom:1rem;">Add Positive Quote</h3>
+        <div class="form-inline">
+          <div class="form-row" style="flex:2 1 320px;">
+            <label for="quoteTextInput">Quote</label>
+            <textarea id="quoteTextInput" rows="2"></textarea>
+          </div>
+          <div class="form-row">
+            <label for="quoteAuthorInput">Author (optional)</label>
+            <input type="text" id="quoteAuthorInput">
+          </div>
+        </div>
+        <button class="btn" id="quoteAddBtn" type="button">Add</button>
+        <p class="admin-msg" id="quoteMsg"></p>
+        <div id="quoteAdminList" style="margin-top:1.5rem;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer>
   &copy; 2026 Buddha Hut Sandwiches. All rights reserved.
+  <div><button class="admin-footer-link" id="adminFooterLink" type="button">Admin Login</button></div>
 </footer>
+
+<div class="cart-bar" id="cartBar" style="display:none;">
+  <div class="cart-bar-summary" id="cartSummary"></div>
+  <div class="cart-bar-actions">
+    <input type="text" id="cartCustomerName" placeholder="Your name (optional)">
+    <button class="btn" id="cartOrderBtn" type="button">Order via WhatsApp</button>
+  </div>
+  <div class="cart-order-msg" id="cartOrderMsg"></div>
+</div>
 
 <script>
   (function(){
@@ -1027,7 +1818,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   (function(){
     const splash = document.getElementById('splash');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const delay = reduceMotion ? 300 : 2200;
+    const delay = reduceMotion ? 300 : 3400;
     setTimeout(() => {
       splash.classList.add('hide');
       document.body.classList.remove('splash-active');
@@ -1141,6 +1932,652 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
       panels.forEach(panel => panel.classList.add('in-view'));
     }, 800);
   });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://oujnbjwrjqodmpbunjaw.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_ydDQi-OOJ0LS6gSMJuFNxA_cQTbOyfR';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, storage: window.sessionStorage }
+  });
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function formatDate(d) {
+    if (!d) return '';
+    return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function formatTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':');
+    const hour = ((+h + 11) % 12) + 1;
+    const ampm = +h < 12 ? 'AM' : 'PM';
+    return `${hour}:${m} ${ampm}`;
+  }
+
+  // ---------- Public: News ribbon (diagonal corner badge) ----------
+  let ribbonCycleTimer = null;
+
+  async function loadTopAnnouncement() {
+    const wrap = document.getElementById('topAnnouncement');
+    const ribbon = document.getElementById('topAnnouncementInner');
+
+    if (ribbonCycleTimer) {
+      clearInterval(ribbonCycleTimer);
+      ribbonCycleTimer = null;
+    }
+
+    const { data, error } = await sb
+      .from('news_events')
+      .select('*')
+      .eq('is_active', true)
+      .order('event_date', { ascending: true, nullsFirst: false })
+      .order('created_at', { ascending: false });
+
+    if (error || !data || data.length === 0) {
+      wrap.style.display = 'none';
+      return;
+    }
+
+    let i = 0;
+    const showTitle = () => { ribbon.textContent = `📢 ${data[i].title}`; };
+    showTitle();
+    if (data.length > 1) {
+      ribbonCycleTimer = setInterval(() => {
+        i = (i + 1) % data.length;
+        showTitle();
+      }, 3500);
+    }
+
+    wrap.style.display = 'block';
+  }
+
+  // ---------- Public: News & Events ----------
+  async function loadPublicNews() {
+    const grid = document.getElementById('newsGrid');
+    const { data, error } = await sb
+      .from('news_events')
+      .select('*')
+      .eq('is_active', true)
+      .order('event_date', { ascending: true, nullsFirst: false })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      grid.innerHTML = `<p class="empty-note">Unable to load news right now.</p>`;
+      return;
+    }
+    if (!data || data.length === 0) {
+      grid.innerHTML = `<p class="empty-note">No news or events posted yet — check back soon.</p>`;
+      return;
+    }
+    grid.innerHTML = data.map(item => `
+      <div class="news-card">
+        ${item.event_date ? `<span class="news-date">${formatDate(item.event_date)}</span>` : ''}
+        <h3>${escapeHtml(item.title)}</h3>
+        ${item.body ? `<p>${escapeHtml(item.body)}</p>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // ---------- Public: Hall availability ----------
+  async function loadPublicHallSlots() {
+    const list = document.getElementById('hallSlotsList');
+    const today = new Date().toISOString().slice(0, 10);
+    const { data, error } = await sb
+      .from('hall_availability')
+      .select('*')
+      .gte('date', today)
+      .order('date', { ascending: true })
+      .order('start_time', { ascending: true });
+
+    if (error) {
+      list.innerHTML = `<p class="empty-note">Unable to load availability right now.</p>`;
+      return;
+    }
+    if (!data || data.length === 0) {
+      list.innerHTML = `<p class="empty-note">No upcoming slots posted yet — call us to check availability.</p>`;
+      return;
+    }
+    list.innerHTML = data.map(slot => `
+      <div class="slot-row">
+        <span>${formatDate(slot.date)} &middot; ${formatTime(slot.start_time)} – ${formatTime(slot.end_time)}${slot.note ? ` &middot; ${escapeHtml(slot.note)}` : ''}</span>
+        <span class="slot-status ${slot.status === 'booked' ? 'booked' : 'available'}">${slot.status === 'booked' ? 'Booked' : 'Available'}</span>
+      </div>
+    `).join('');
+  }
+
+  // ---------- Public: Quote banner ----------
+  async function loadPublicQuote() {
+    const banner = document.getElementById('quoteBanner');
+    const { data, error } = await sb
+      .from('quotes')
+      .select('*')
+      .eq('is_active', true);
+
+    if (error || !data || data.length === 0) return;
+    const pick = data[Math.floor(Math.random() * data.length)];
+    document.getElementById('quoteText').textContent = pick.quote_text;
+    document.getElementById('quoteAuthor').textContent = pick.author ? `— ${pick.author}` : '';
+    banner.style.display = 'block';
+  }
+
+  loadTopAnnouncement();
+  loadPublicNews();
+  loadPublicHallSlots();
+  loadPublicQuote();
+
+  // ---------- Cart & WhatsApp checkout ----------
+  const WHATSAPP_NUMBER = '919940456502'; // TEMP: testing number, revert to 919710140150 before going live
+  const cart = {};
+  const cartBar = document.getElementById('cartBar');
+  const cartSummary = document.getElementById('cartSummary');
+  const cartOrderMsg = document.getElementById('cartOrderMsg');
+
+  function renderCartBar() {
+    const names = Object.keys(cart).filter(name => cart[name].qty > 0);
+    if (names.length === 0) {
+      cartBar.style.display = 'none';
+      return;
+    }
+    const totalQty = names.reduce((sum, n) => sum + cart[n].qty, 0);
+    const totalPrice = names.reduce((sum, n) => sum + cart[n].qty * cart[n].price, 0);
+    cartSummary.innerHTML = `<strong>${totalQty}</strong> item${totalQty === 1 ? '' : 's'} &middot; <strong>₹${totalPrice}</strong>`;
+    cartBar.style.display = 'flex';
+  }
+
+  document.querySelectorAll('.qty-stepper').forEach(stepper => {
+    const name = stepper.getAttribute('data-name');
+    const price = parseFloat(stepper.getAttribute('data-price'));
+    const valEl = stepper.querySelector('.qty-val');
+    cart[name] = { price, qty: 0 };
+
+    stepper.querySelectorAll('.qty-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-action');
+        let qty = cart[name].qty;
+        qty = action === 'inc' ? qty + 1 : Math.max(0, qty - 1);
+        cart[name].qty = qty;
+        valEl.textContent = qty;
+        cartOrderMsg.textContent = '';
+        renderCartBar();
+      });
+    });
+  });
+
+  let pendingOrder = null;
+  const cartOrderBtn = document.getElementById('cartOrderBtn');
+
+  cartOrderBtn.addEventListener('click', () => {
+    if (cartOrderBtn.getAttribute('data-mode') === 'confirm') {
+      confirmPendingOrder();
+      return;
+    }
+
+    const items = Object.keys(cart)
+      .filter(name => cart[name].qty > 0)
+      .map(name => ({ name, price: cart[name].price, qty: cart[name].qty }));
+
+    if (items.length === 0) return;
+
+    const total = items.reduce((sum, it) => sum + it.price * it.qty, 0);
+    const customerName = document.getElementById('cartCustomerName').value.trim() || null;
+    const orderNo = 'BH-' + Date.now().toString().slice(-6);
+    pendingOrder = { orderNo, items, total, customerName };
+
+    const adminLink = `${location.origin}${location.pathname}?order=${encodeURIComponent(orderNo)}#admin`;
+    const lines = items.map(it => `${it.qty} x ${it.name} — ₹${it.price * it.qty}`).join('\n');
+    const message =
+      `New order ${orderNo}\n\n${lines}\n\nTotal: ₹${total}` +
+      (customerName ? `\nName: ${customerName}` : '') +
+      `\n\nManage this order: ${adminLink}`;
+
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+
+    cartOrderBtn.textContent = "I've sent it — Confirm Order";
+    cartOrderBtn.setAttribute('data-mode', 'confirm');
+    cartOrderMsg.textContent = `Order ${orderNo} — send the WhatsApp message, then come back and confirm here.`;
+  });
+
+  async function confirmPendingOrder() {
+    if (!pendingOrder) return;
+    cartOrderMsg.textContent = 'Confirming order...';
+
+    const { error } = await sb.from('orders').insert({
+      order_no: pendingOrder.orderNo,
+      items: pendingOrder.items,
+      total: pendingOrder.total,
+      upi_link: '',
+      customer_name: pendingOrder.customerName,
+      status: 'awaiting_payment'
+    });
+
+    if (error) {
+      cartOrderMsg.textContent = 'Could not confirm order: ' + error.message;
+      return;
+    }
+
+    cartOrderMsg.textContent = `Order ${pendingOrder.orderNo} confirmed — we'll be in touch on WhatsApp.`;
+    pendingOrder = null;
+    cartOrderBtn.textContent = 'Order via WhatsApp';
+    cartOrderBtn.removeAttribute('data-mode');
+    Object.keys(cart).forEach(name => { cart[name].qty = 0; });
+    document.querySelectorAll('.qty-stepper .qty-val').forEach(el => { el.textContent = '0'; });
+    document.getElementById('cartCustomerName').value = '';
+    renderCartBar();
+  }
+
+  // ---------- Admin ----------
+  const adminSection = document.getElementById('admin');
+  const adminLoginBox = document.getElementById('adminLoginBox');
+  const adminPanelBox = document.getElementById('adminPanelBox');
+  const adminLoginMsg = document.getElementById('adminLoginMsg');
+
+  document.getElementById('adminFooterLink').addEventListener('click', () => {
+    adminSection.style.display = 'block';
+    adminSection.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  const highlightOrderNo = new URLSearchParams(location.search).get('order');
+  if (highlightOrderNo) {
+    adminSection.style.display = 'block';
+  }
+
+  const ADMIN_EMAIL = 'hello@buddhahut.com';
+
+  document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+    const password = document.getElementById('adminPassword').value;
+    adminLoginMsg.textContent = '';
+    adminLoginMsg.className = 'admin-msg';
+    if (!password) {
+      adminLoginMsg.textContent = 'Enter password.';
+      adminLoginMsg.className = 'admin-msg error';
+      return;
+    }
+    const { error } = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
+    if (error) {
+      adminLoginMsg.textContent = error.message;
+      adminLoginMsg.className = 'admin-msg error';
+    }
+  });
+
+  function goHome() {
+    adminSection.style.display = 'none';
+    history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('adminLogoutBtn').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    goHome();
+  });
+
+  document.querySelectorAll('.admin-tab').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      const target = tabBtn.getAttribute('data-tab');
+      document.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('active', b === tabBtn));
+      document.querySelectorAll('.admin-tab-panel').forEach(panel => {
+        panel.style.display = panel.getAttribute('data-tab-panel') === target ? 'block' : 'none';
+      });
+    });
+  });
+
+  document.getElementById('adminCloseBtn').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    goHome();
+  });
+
+  let ordersAutoRefreshTimer = null;
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    if (session) {
+      adminLoginBox.style.display = 'none';
+      adminPanelBox.style.display = 'block';
+      loadAdminNews();
+      loadAdminHallSlots();
+      loadAdminQuotes();
+      loadAdminOrders();
+      if (!ordersAutoRefreshTimer) {
+        ordersAutoRefreshTimer = setInterval(loadAdminOrders, 30000);
+      }
+    } else {
+      adminLoginBox.style.display = 'block';
+      adminPanelBox.style.display = 'none';
+      if (ordersAutoRefreshTimer) {
+        clearInterval(ordersAutoRefreshTimer);
+        ordersAutoRefreshTimer = null;
+      }
+    }
+  });
+
+  document.getElementById('ordersRefreshBtn').addEventListener('click', loadAdminOrders);
+
+
+  // ---- Admin: News & Events CRUD ----
+  async function loadAdminNews() {
+    const list = document.getElementById('newsAdminList');
+    const { data, error } = await sb
+      .from('news_events')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
+      return;
+    }
+    list.innerHTML = (data || []).map(item => `
+      <div class="admin-list-item">
+        <div>
+          <strong>${escapeHtml(item.title)}</strong>
+          ${item.event_date ? `<div class="meta">${formatDate(item.event_date)}</div>` : ''}
+          ${!item.is_active ? `<div class="meta">(hidden)</div>` : ''}
+        </div>
+        <div style="display:flex;gap:0.4rem;">
+          <button class="btn-sm" data-toggle="${item.id}" data-active="${item.is_active}">${item.is_active ? 'Hide' : 'Show'}</button>
+          <button class="btn-sm danger" data-delete-news="${item.id}">Delete</button>
+        </div>
+      </div>
+    `).join('') || '<p class="empty-note">No news/events yet.</p>';
+
+    list.querySelectorAll('[data-toggle]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-toggle');
+        const isActive = btn.getAttribute('data-active') === 'true';
+        await sb.from('news_events').update({ is_active: !isActive }).eq('id', id);
+        loadAdminNews();
+        loadPublicNews();
+        loadTopAnnouncement();
+      });
+    });
+    list.querySelectorAll('[data-delete-news]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-delete-news');
+        if (!confirm('Delete this news/event?')) return;
+        await sb.from('news_events').delete().eq('id', id);
+        loadAdminNews();
+        loadPublicNews();
+        loadTopAnnouncement();
+      });
+    });
+  }
+
+  document.getElementById('newsAddBtn').addEventListener('click', async () => {
+    const title = document.getElementById('newsTitle').value.trim();
+    const body = document.getElementById('newsBody').value.trim();
+    const eventDate = document.getElementById('newsEventDate').value || null;
+    const msg = document.getElementById('newsMsg');
+    msg.textContent = '';
+    msg.className = 'admin-msg';
+    if (!title) {
+      msg.textContent = 'Title is required.';
+      msg.className = 'admin-msg error';
+      return;
+    }
+    const { error } = await sb.from('news_events').insert({ title, body, event_date: eventDate });
+    if (error) {
+      msg.textContent = error.message;
+      msg.className = 'admin-msg error';
+      return;
+    }
+    msg.textContent = 'Added.';
+    msg.className = 'admin-msg success';
+    document.getElementById('newsTitle').value = '';
+    document.getElementById('newsBody').value = '';
+    document.getElementById('newsEventDate').value = '';
+    loadAdminNews();
+    loadPublicNews();
+    loadTopAnnouncement();
+  });
+
+  // ---- Admin: Hall availability CRUD ----
+  async function loadAdminHallSlots() {
+    const list = document.getElementById('hallAdminList');
+    const { data, error } = await sb
+      .from('hall_availability')
+      .select('*')
+      .order('date', { ascending: true })
+      .order('start_time', { ascending: true });
+
+    if (error) {
+      list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
+      return;
+    }
+    list.innerHTML = (data || []).map(slot => `
+      <div class="admin-list-item">
+        <div>
+          <strong>${formatDate(slot.date)} &middot; ${formatTime(slot.start_time)} – ${formatTime(slot.end_time)}</strong>
+          <div class="meta">${slot.status}${slot.note ? ' · ' + escapeHtml(slot.note) : ''}</div>
+        </div>
+        <div style="display:flex;gap:0.4rem;">
+          <button class="btn-sm" data-toggle-slot="${slot.id}" data-status="${slot.status}">${slot.status === 'available' ? 'Mark Booked' : 'Mark Available'}</button>
+          <button class="btn-sm danger" data-delete-slot="${slot.id}">Delete</button>
+        </div>
+      </div>
+    `).join('') || '<p class="empty-note">No hall slots yet.</p>';
+
+    list.querySelectorAll('[data-toggle-slot]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-toggle-slot');
+        const status = btn.getAttribute('data-status');
+        await sb.from('hall_availability').update({ status: status === 'available' ? 'booked' : 'available' }).eq('id', id);
+        loadAdminHallSlots();
+        loadPublicHallSlots();
+      });
+    });
+    list.querySelectorAll('[data-delete-slot]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-delete-slot');
+        if (!confirm('Delete this slot?')) return;
+        await sb.from('hall_availability').delete().eq('id', id);
+        loadAdminHallSlots();
+        loadPublicHallSlots();
+      });
+    });
+  }
+
+  document.getElementById('hallAddBtn').addEventListener('click', async () => {
+    const date = document.getElementById('hallDate').value;
+    const start_time = document.getElementById('hallStart').value;
+    const end_time = document.getElementById('hallEnd').value;
+    const status = document.getElementById('hallStatus').value;
+    const note = document.getElementById('hallNote').value.trim() || null;
+    const msg = document.getElementById('hallMsg');
+    msg.textContent = '';
+    msg.className = 'admin-msg';
+    if (!date || !start_time || !end_time) {
+      msg.textContent = 'Date, start and end time are required.';
+      msg.className = 'admin-msg error';
+      return;
+    }
+    const { error } = await sb.from('hall_availability').insert({ date, start_time, end_time, status, note });
+    if (error) {
+      msg.textContent = error.message;
+      msg.className = 'admin-msg error';
+      return;
+    }
+    msg.textContent = 'Added.';
+    msg.className = 'admin-msg success';
+    document.getElementById('hallDate').value = '';
+    document.getElementById('hallStart').value = '';
+    document.getElementById('hallEnd').value = '';
+    document.getElementById('hallNote').value = '';
+    loadAdminHallSlots();
+    loadPublicHallSlots();
+  });
+
+  // ---- Admin: Quotes CRUD ----
+  async function loadAdminQuotes() {
+    const list = document.getElementById('quoteAdminList');
+    const { data, error } = await sb
+      .from('quotes')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
+      return;
+    }
+    list.innerHTML = (data || []).map(q => `
+      <div class="admin-list-item">
+        <div>
+          <strong>"${escapeHtml(q.quote_text)}"</strong>
+          ${q.author ? `<div class="meta">— ${escapeHtml(q.author)}</div>` : ''}
+          ${!q.is_active ? `<div class="meta">(hidden)</div>` : ''}
+        </div>
+        <div style="display:flex;gap:0.4rem;">
+          <button class="btn-sm" data-toggle-quote="${q.id}" data-active="${q.is_active}">${q.is_active ? 'Hide' : 'Show'}</button>
+          <button class="btn-sm danger" data-delete-quote="${q.id}">Delete</button>
+        </div>
+      </div>
+    `).join('') || '<p class="empty-note">No quotes yet.</p>';
+
+    list.querySelectorAll('[data-toggle-quote]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-toggle-quote');
+        const isActive = btn.getAttribute('data-active') === 'true';
+        await sb.from('quotes').update({ is_active: !isActive }).eq('id', id);
+        loadAdminQuotes();
+      });
+    });
+    list.querySelectorAll('[data-delete-quote]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-delete-quote');
+        if (!confirm('Delete this quote?')) return;
+        await sb.from('quotes').delete().eq('id', id);
+        loadAdminQuotes();
+      });
+    });
+  }
+
+  document.getElementById('quoteAddBtn').addEventListener('click', async () => {
+    const quote_text = document.getElementById('quoteTextInput').value.trim();
+    const author = document.getElementById('quoteAuthorInput').value.trim() || null;
+    const msg = document.getElementById('quoteMsg');
+    msg.textContent = '';
+    msg.className = 'admin-msg';
+    if (!quote_text) {
+      msg.textContent = 'Quote text is required.';
+      msg.className = 'admin-msg error';
+      return;
+    }
+    const { error } = await sb.from('quotes').insert({ quote_text, author });
+    if (error) {
+      msg.textContent = error.message;
+      msg.className = 'admin-msg error';
+      return;
+    }
+    msg.textContent = 'Added.';
+    msg.className = 'admin-msg success';
+    document.getElementById('quoteTextInput').value = '';
+    document.getElementById('quoteAuthorInput').value = '';
+    loadAdminQuotes();
+  });
+
+  // ---- Admin: Orders ----
+  function localDateKey(d) {
+    const dt = new Date(d);
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+
+  const ordersDateFilter = document.getElementById('ordersDateFilter');
+  ordersDateFilter.value = localDateKey(new Date());
+
+  document.getElementById('ordersTodayBtn').addEventListener('click', () => {
+    ordersDateFilter.value = localDateKey(new Date());
+    loadAdminOrders();
+  });
+  ordersDateFilter.addEventListener('change', () => loadAdminOrders());
+
+  async function loadAdminOrders() {
+    const list = document.getElementById('ordersAdminList');
+    const stats = document.getElementById('orderStats');
+    const { data, error } = await sb
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      stats.innerHTML = '';
+      list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
+      return;
+    }
+
+    const allOrders = data || [];
+    const todayKey = localDateKey(new Date());
+
+    // If a WhatsApp deep link is pointing at an order, jump the date filter to that order's day.
+    if (highlightOrderNo) {
+      const target = allOrders.find(o => o.order_no === highlightOrderNo);
+      if (target) ordersDateFilter.value = localDateKey(target.created_at);
+    }
+
+    const selectedDate = ordersDateFilter.value || todayKey;
+    const orders = allOrders.filter(o => localDateKey(o.created_at) === selectedDate);
+    const activeOrders = orders.filter(o => o.status !== 'cancelled');
+    const activeAllOrders = allOrders.filter(o => o.status !== 'cancelled');
+    const selectedRevenue = activeOrders.reduce((sum, o) => sum + Number(o.total), 0);
+    const allRevenue = activeAllOrders.reduce((sum, o) => sum + Number(o.total), 0);
+    const dateLabel = selectedDate === todayKey ? 'Today' : formatDate(selectedDate);
+
+    stats.innerHTML = `
+      <div class="order-stat"><div class="num">${activeOrders.length}</div><div class="label">Orders (${dateLabel})</div></div>
+      <div class="order-stat"><div class="num">₹${selectedRevenue}</div><div class="label">Total (${dateLabel})</div></div>
+      <div class="order-stat"><div class="num">${activeAllOrders.length}</div><div class="label">Total Orders</div></div>
+      <div class="order-stat"><div class="num">₹${allRevenue}</div><div class="label">Total Revenue</div></div>
+    `;
+
+    if (orders.length === 0) {
+      list.innerHTML = '<p class="empty-note">No orders for this date.</p>';
+      return;
+    }
+
+    list.innerHTML = orders.map(order => {
+      const lines = (order.items || [])
+        .map(it => `${it.qty} x ${escapeHtml(it.name)} — ₹${it.price * it.qty}`)
+        .join('\n');
+      const actions = [];
+      if (order.status === 'awaiting_payment') {
+        actions.push(`<button class="btn-sm" data-set-status="${order.id}" data-status="paid">Mark Paid</button>`);
+      }
+      if (order.status === 'paid') {
+        actions.push(`<button class="btn-sm" data-set-status="${order.id}" data-status="completed">Mark Completed</button>`);
+      }
+      if (order.status !== 'cancelled' && order.status !== 'completed') {
+        actions.push(`<button class="btn-sm danger" data-set-status="${order.id}" data-status="cancelled">Cancel</button>`);
+      }
+      const isHighlighted = highlightOrderNo && order.order_no === highlightOrderNo;
+      return `
+        <div class="order-item${isHighlighted ? ' order-item-highlight' : ''}" ${isHighlighted ? 'id="highlightedOrder"' : ''}>
+          <div class="order-top">
+            <strong>${escapeHtml(order.order_no)}</strong>
+            <span class="order-status ${order.status}">${order.status.replace('_', ' ')}</span>
+          </div>
+          <div class="order-lines">${lines}</div>
+          <div class="meta">Total: ₹${order.total}${order.customer_name ? ' · ' + escapeHtml(order.customer_name) : ''} · ${new Date(order.created_at).toLocaleString('en-IN')}</div>
+          ${actions.length ? `<div class="order-actions">${actions.join('')}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('[data-set-status]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-set-status');
+        const status = btn.getAttribute('data-status');
+        await sb.from('orders').update({ status }).eq('id', id);
+        loadAdminOrders();
+      });
+    });
+
+    if (highlightOrderNo) {
+      const el = document.getElementById('highlightedOrder');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
 </script>
 
 </body>
