@@ -75,56 +75,38 @@
 
   a{text-decoration:none; color:inherit;}
 
-  /* News ribbon (diagonal corner badge, pinned to the hero photo card) */
-  .news-ribbon-wrap{
-    position:absolute;
-    top:0;
-    left:0;
-    width:110px;
-    height:110px;
+  /* News marquee (running horizontal ticker above the hero carousel) */
+  .news-marquee{
     overflow:hidden;
-    z-index:20;
-    pointer-events:none;
-  }
-
-  .news-ribbon{
-    position:absolute;
-    top:22px;
-    left:-42px;
-    width:170px;
-    display:block;
     background:var(--gold);
-    color:#2c2a1f;
-    text-align:center;
-    font-weight:bold;
-    font-size:0.62rem;
-    letter-spacing:0.2px;
-    padding:0.28rem 0;
-    box-shadow:0 3px 10px rgba(0,0,0,0.35);
+    padding:0.5rem 0;
+    box-shadow:0 3px 10px rgba(0,0,0,0.25);
+    position:relative;
+    z-index:20;
+  }
+
+  .news-marquee-track{
+    display:inline-block;
     white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    transform:rotate(-45deg);
-    animation:announcementBlink 1.4s ease-in-out infinite;
-    pointer-events:auto;
+    padding-left:100%;
+    color:#2c2a1f;
+    font-weight:bold;
+    font-size:0.85rem;
+    letter-spacing:0.3px;
+    animation:newsMarqueeScroll 16s linear infinite;
   }
 
-  .news-ribbon:hover{
-    text-decoration:underline;
-  }
-
-  @keyframes announcementBlink{
-    0%, 100%{ opacity:1; }
-    50%{ opacity:0.35; }
+  @keyframes newsMarqueeScroll{
+    0%{ transform:translateX(0); }
+    100%{ transform:translateX(-100%); }
   }
 
   @media (prefers-reduced-motion: reduce){
-    .news-ribbon{ animation:none; }
+    .news-marquee-track{ animation:none; padding-left:1rem; }
   }
 
   @media (max-width:600px){
-    .news-ribbon-wrap{ width:100px; height:100px; }
-    .news-ribbon{ top:20px; left:-40px; width:150px; font-size:0.56rem; padding:0.24rem 0; }
+    .news-marquee-track{ font-size:0.75rem; }
   }
 
   /* Header */
@@ -1229,11 +1211,11 @@
 
 <section class="hero">
 
-  <div class="hero-viewport">
-    <div class="news-ribbon-wrap" id="topAnnouncement" style="display:none;">
-      <a class="news-ribbon" id="topAnnouncementInner" href="#news"></a>
-    </div>
+  <div class="news-marquee" id="topAnnouncement" style="display:none;">
+    <a class="news-marquee-track" id="topAnnouncementInner" href="#news"></a>
+  </div>
 
+  <div class="hero-viewport">
     <div class="hero-track" id="heroTrack">
 
       <div class="hero-card-wrap active" data-slide="0">
@@ -1980,17 +1962,10 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     return `${hour}:${m} ${ampm}`;
   }
 
-  // ---------- Public: News ribbon (diagonal corner badge) ----------
-  let ribbonCycleTimer = null;
-
+  // ---------- Public: News marquee (running horizontal ticker) ----------
   async function loadTopAnnouncement() {
     const wrap = document.getElementById('topAnnouncement');
-    const ribbon = document.getElementById('topAnnouncementInner');
-
-    if (ribbonCycleTimer) {
-      clearInterval(ribbonCycleTimer);
-      ribbonCycleTimer = null;
-    }
+    const track = document.getElementById('topAnnouncementInner');
 
     const { data, error } = await sb
       .from('news_events')
@@ -2004,16 +1979,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
       return;
     }
 
-    let i = 0;
-    const showTitle = () => { ribbon.textContent = `📢 ${data[i].title}`; };
-    showTitle();
-    if (data.length > 1) {
-      ribbonCycleTimer = setInterval(() => {
-        i = (i + 1) % data.length;
-        showTitle();
-      }, 3500);
-    }
-
+    track.textContent = data.map(item => `📢 ${item.title}`).join('     •     ');
     wrap.style.display = 'block';
   }
 
