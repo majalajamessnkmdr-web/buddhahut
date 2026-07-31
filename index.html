@@ -1979,7 +1979,9 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
       return;
     }
 
-    track.textContent = data.map(item => `📢 ${item.title}`).join('     •     ');
+    track.textContent = data
+      .map(item => `📢 ${item.title}${item.body ? ' — ' + item.body : ''}`)
+      .join('     •     ');
     wrap.style.display = 'block';
   }
 
