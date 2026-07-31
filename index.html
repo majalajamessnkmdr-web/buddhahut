@@ -640,10 +640,11 @@
   @media (max-width:600px){
     .cart-bar{
       flex-direction:column;
+      flex-wrap:nowrap;
       align-items:stretch;
       padding:0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
     }
-    .cart-bar-summary{ text-align:center; }
+    .cart-bar-summary{ display:block; width:100%; text-align:center; box-sizing:border-box; }
     .cart-bar-actions{ flex-direction:column; align-items:stretch; }
     .cart-bar input[type="text"]{ width:100%; box-sizing:border-box; }
     .cart-bar .btn{ width:100%; box-sizing:border-box; }
