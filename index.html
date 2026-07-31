@@ -26,9 +26,8 @@
     height:100dvh;
     width:100%;
     z-index:9999;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    display:grid;
+    place-items:center;
     background:radial-gradient(circle at center, #1c2013 0%, #0d0f09 75%);
     transition:opacity 0.7s ease, visibility 0.7s ease;
   }
@@ -639,13 +638,20 @@
 
   @media (max-width:600px){
     .cart-bar{
-      flex-direction:column;
-      flex-wrap:nowrap;
-      align-items:stretch;
+      display:grid;
+      grid-template-columns:1fr;
+      justify-items:stretch;
+      gap:0.7rem;
       padding:0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
     }
-    .cart-bar-summary{ display:block; width:100%; text-align:center; box-sizing:border-box; }
-    .cart-bar-actions{ flex-direction:column; align-items:stretch; }
+    .cart-bar-summary{
+      text-align:center;
+    }
+    .cart-bar-actions{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:0.6rem;
+    }
     .cart-bar input[type="text"]{ width:100%; box-sizing:border-box; }
     .cart-bar .btn{ width:100%; box-sizing:border-box; }
   }
@@ -2099,7 +2105,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     const totalQty = names.reduce((sum, n) => sum + cart[n].qty, 0);
     const totalPrice = names.reduce((sum, n) => sum + cart[n].qty * cart[n].price, 0);
     cartSummary.innerHTML = `<strong>${totalQty}</strong> item${totalQty === 1 ? '' : 's'} &middot; <strong>₹${totalPrice}</strong>`;
-    cartBar.style.display = 'flex';
+    cartBar.style.removeProperty('display');
   }
 
   document.querySelectorAll('.qty-stepper').forEach(stepper => {
