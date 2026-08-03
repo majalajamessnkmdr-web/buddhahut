@@ -288,8 +288,9 @@ revoke all on function prep_mark_all_done() from public;
 grant execute on function prep_mark_all_done() to authenticated;
 
 -- Row Level Security: public can read active items and read/insert orders
--- through the functions above; only the service role (used by the admin
--- API routes on the server) can write items directly.
+-- through the functions above; the logged-in admin manages items directly
+-- from the client (Menu tab) the same way news/quotes/hall_availability
+-- already work.
 alter table items enable row level security;
 alter table orders enable row level security;
 
@@ -299,9 +300,23 @@ create policy "Public can read active items" on items
 create policy "Public can read orders by id" on orders
   for select using (true);
 
--- No direct insert/update/delete policies for anon: writes to `items` and
--- `orders` (other than the RPC functions, which run as security definer)
--- are only performed by the server using the Supabase service role key.
+-- Admin (authenticated) can see hidden items too, and add/edit/hide/delete
+-- menu items from the admin Menu tab.
+create policy "Admin can read all items" on items
+  for select to authenticated using (true);
+
+create policy "Admin can insert items" on items
+  for insert to authenticated with check (true);
+
+create policy "Admin can update items" on items
+  for update to authenticated using (true) with check (true);
+
+create policy "Admin can delete items" on items
+  for delete to authenticated using (true);
+
+-- No direct write policies for anon: order writes go through the RPC
+-- functions above (which run as security definer); item writes are
+-- admin-only via the policies just above.
 
 -- News & Events (shown on the public site, managed from the admin panel)
 create table if not exists news_events (
@@ -396,3 +411,37 @@ create policy "Public can create orders" on orders
 
 create policy "Admin can update orders" on orders
   for update to authenticated using (true) with check (true);
+
+-- ONE-TIME SEED: migrates the previously-hardcoded static menu into the
+-- items table now that the public menu renders from the database (Menu
+-- admin tab). Safe to re-run — skips seeding if items already has rows.
+do $$
+begin
+  if not exists (select 1 from items limit 1) then
+    insert into items (name, description, price, image_url, category, stock, is_active) values
+      ('Plain Cheese', 'Melted cheese, grilled to a golden crisp.', 60, 'images/menu/plain-cheese.jpg', 'Grilled Sandwiches', 999, true),
+      ('Chilli Cheese', 'Cheese grilled with a kick of chopped green chillies.', 60, 'images/hero-real3.jpg', 'Grilled Sandwiches', 999, true),
+      ('Onion Cheese', 'Cheese and fresh onions, grilled together.', 60, 'images/hero-real4.jpg', 'Grilled Sandwiches', 999, true),
+      ('Capsicum Cheese', 'Cheese with crunchy capsicum, grilled to melt.', 60, 'images/hero-real1.jpg', 'Grilled Sandwiches', 999, true),
+      ('Corn Cheese', 'Sweet corn kernels folded into melted cheese.', 70, 'images/hero-real2.jpg', 'Grilled Sandwiches', 999, true),
+      ('Zucchini Cheese', 'Grilled zucchini layered with melted cheese.', 70, 'images/menu/zucchini.jpg', 'Grilled Sandwiches', 999, true),
+      ('Masala Cheese', 'Cheese grilled with a blend of house spices.', 70, 'images/menu/masala.jpg', 'Grilled Sandwiches', 999, true),
+      ('Mushroom Cheese', 'Sauteed mushrooms and melted cheese, grilled to order.', 80, 'images/menu/mushroom.jpg', 'Grilled Sandwiches', 999, true),
+      ('B-Bean Cheese', 'Baked beans and cheese, grilled until golden.', 80, 'images/sandwich2.png', 'Grilled Sandwiches', 999, true),
+      ('Chicken Cheese', 'Shredded chicken and melted cheese, grilled to perfection.', 110, 'images/sandwich1.png', 'Grilled Sandwiches', 999, true),
+      ('The Buddha Club', 'Roast turkey, crispy bacon, avocado, lettuce, tomato, house aioli on toasted sourdough.', 150, 'images/menu/buddha-club.jpg', 'Signature Sandwiches', 999, true),
+      ('Grove Veggie', 'Grilled zucchini, roasted peppers, hummus, arugula, and feta on ciabatta.', 120, 'images/sandwich4.png', 'Signature Sandwiches', 999, true),
+      ('Smoked Brisket Stack', 'Slow-smoked brisket, caramelized onions, sharp cheddar, tangy BBQ sauce on a pretzel bun.', 180, 'images/sandwich1.png', 'Signature Sandwiches', 999, true),
+      ('Zen Caprese', 'Fresh mozzarella, heirloom tomato, basil pesto, balsamic glaze on focaccia.', 130, 'images/sandwich3.png', 'Signature Sandwiches', 999, true),
+      ('Corn Cheese Special', 'Sweet corn and melted cheese loaded onto grilled sourdough with a hint of house spice.', 100, 'images/sandwich2.png', 'Signature Sandwiches', 999, true),
+      ('Chicken Cheese Special', 'Shredded chicken, melted cheese, and peppers grilled together for a hearty bite.', 150, 'images/hero-real3.jpg', 'Signature Sandwiches', 999, true),
+      ('Zucchini Cheese Special', 'Grilled zucchini and melted cheese layered on toasted bread with herbs.', 110, 'images/menu/zucchini.jpg', 'Signature Sandwiches', 999, true),
+      ('Sea Salt Chips', 'Kettle-cooked, lightly salted.', 60, 'images/menu/chips.jpg', 'Sides & Drinks', 999, true),
+      ('Miso Slaw', 'Crisp cabbage tossed in a light miso dressing.', 70, 'images/menu/slaw.jpg', 'Sides & Drinks', 999, true),
+      ('Iced Green Tea', 'Brewed fresh, lightly sweetened.', 40, 'images/menu/tea.jpg', 'Sides & Drinks', 999, true),
+      ('Housemade Lemonade', 'Fresh-squeezed, served over ice.', 50, 'images/menu/lemonade.jpg', 'Sides & Drinks', 999, true),
+      ('Coca-Cola', 'Chilled and served over ice.', 40, 'images/menu/cocacola.jpg', 'Sides & Drinks', 999, true),
+      ('Pepsi', 'Chilled and served over ice.', 40, 'images/menu/pepsi.jpg', 'Sides & Drinks', 999, true),
+      ('Cappuccino', 'Rich espresso topped with steamed milk foam and a dusting of cocoa.', 90, 'images/capicino.png', 'Sides & Drinks', 999, true);
+  end if;
+end $$;
