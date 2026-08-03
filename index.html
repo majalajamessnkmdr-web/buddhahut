@@ -553,6 +553,29 @@
       margin-top:0.4rem;
       padding-top:0.4rem;
     }
+    .cart-payment-method{
+      width:100%;
+      display:flex;
+      gap:0.6rem;
+      flex-wrap:wrap;
+    }
+    .payment-method-btn{
+      flex:1 1 140px;
+      padding:0.5rem 0.8rem;
+      border-radius:8px;
+      border:1px solid #55523f;
+      background:#232016;
+      color:var(--cream);
+      font-family:inherit;
+      font-size:0.9rem;
+      cursor:pointer;
+    }
+    .payment-method-btn.active{
+      background:var(--accent);
+      border-color:var(--accent);
+      color:#fff;
+      font-weight:700;
+    }
     @media (max-width:600px){
       .cart-bar{
         display:grid;
@@ -1521,6 +1544,7 @@
 <div class="cart-bar" id="cartBar" style="display:none;">
   <div class="cart-bar-summary" id="cartSummary"></div>
   <div class="cart-order-review" id="cartOrderReview" style="display:none;"></div>
+  <div class="cart-payment-method" id="cartPaymentMethod" style="display:none;"></div>
   <div class="cart-bar-actions">
     <input type="text" id="cartCustomerName" placeholder="Your name (optional)">
     <button class="btn" id="cartOrderBtn" type="button">Review Order</button>
@@ -1859,28 +1883,54 @@ setInterval(() => {
   loadPublicMenu();
 
   // Checkout is a 3-step flow driven by cartOrderBtn's data-mode:
-  //   (no mode) -> "review": show an itemized summary before any money moves.
-  //   "review"  -> "sent":   open the UPI app to collect payment.
+  //   (no mode) -> "review": show an itemized summary and a Cash/UPI choice
+  //                          before any money moves.
+  //   "review"  -> "sent":   (UPI only) open the UPI app to collect payment.
+  //                          Cash skips straight from "review" to done.
   //   "sent"    -> done:     customer confirms they paid, we save the order
   //                          and send the WhatsApp notification in one shot —
   //                          nothing to reconfirm after that WhatsApp message.
-  // UPI_CHECKOUT_ENABLED lets the UPI-pay step be switched off without
-  // ripping the flow out — with it false, Review goes straight to sending
-  // the order via WhatsApp, same as before UPI was wired in. Payment then
-  // gets arranged/confirmed however you like, and marked Paid in admin.
-  const UPI_CHECKOUT_ENABLED = false;
   const UPI_VPA = 'majalajames@okhdfcbank';
   const UPI_PAYEE_NAME = 'Buddha Hut';
 
   let pendingOrder = null;
+  let selectedPaymentMethod = 'cash'; // 'cash' | 'upi' — chosen in the review step
   const cartOrderBtn = document.getElementById('cartOrderBtn');
   const cartOrderReview = document.getElementById('cartOrderReview');
+  const cartPaymentMethod = document.getElementById('cartPaymentMethod');
   const cartCancelBtn = document.getElementById('cartCancelBtn');
+
+  function renderPaymentMethodChooser() {
+    cartPaymentMethod.innerHTML = `
+      <button type="button" class="payment-method-btn${selectedPaymentMethod === 'cash' ? ' active' : ''}" data-method="cash">💵 Pay with Cash</button>
+      <button type="button" class="payment-method-btn${selectedPaymentMethod === 'upi' ? ' active' : ''}" data-method="upi">📱 Pay with UPI</button>
+    `;
+  }
+
+  function updateOrderButtonForMethod() {
+    if (!pendingOrder) return;
+    cartOrderBtn.textContent = selectedPaymentMethod === 'upi'
+      ? `Pay ₹${pendingOrder.total} via UPI`
+      : 'Send Order via WhatsApp';
+    cartOrderMsg.textContent = selectedPaymentMethod === 'upi'
+      ? `Order ${pendingOrder.orderNo} — check the items above, then pay to continue.`
+      : `Order ${pendingOrder.orderNo} — check the items above, then send to continue.`;
+  }
+
+  cartPaymentMethod.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-method]');
+    if (!btn) return;
+    // Lock the choice once payment has actually started (UPI link opened).
+    if (cartOrderBtn.getAttribute('data-mode') !== 'review') return;
+    selectedPaymentMethod = btn.getAttribute('data-method');
+    renderPaymentMethodChooser();
+    updateOrderButtonForMethod();
+  });
 
   cartOrderBtn.addEventListener('click', () => {
     const mode = cartOrderBtn.getAttribute('data-mode');
     if (mode === 'review') {
-      if (UPI_CHECKOUT_ENABLED) payPendingOrder();
+      if (selectedPaymentMethod === 'upi') payPendingOrder();
       else finalizePendingOrder();
     } else if (mode === 'sent') {
       finalizePendingOrder();
@@ -1901,8 +1951,11 @@ setInterval(() => {
   function resetCheckoutFlow() {
     if (!pendingOrder) return;
     pendingOrder = null;
+    selectedPaymentMethod = 'cash';
     cartOrderReview.style.display = 'none';
     cartOrderReview.innerHTML = '';
+    cartPaymentMethod.style.display = 'none';
+    cartPaymentMethod.innerHTML = '';
     cartOrderBtn.textContent = 'Review Order';
     cartOrderBtn.removeAttribute('data-mode');
     cartCancelBtn.style.display = 'none';
@@ -1965,10 +2018,7 @@ setInterval(() => {
     pendingOrder.total = total;
 
     cartOrderReview.innerHTML = renderReviewLines(items) + `<div class="review-total"><span>Total</span><span>₹${total}</span></div>`;
-    cartOrderBtn.textContent = UPI_CHECKOUT_ENABLED ? `Pay ₹${total} via UPI` : 'Send Order via WhatsApp';
-    cartOrderMsg.textContent = UPI_CHECKOUT_ENABLED
-      ? `Order ${pendingOrder.orderNo} — check the items above, then pay to continue.`
-      : `Order ${pendingOrder.orderNo} — check the items above, then send to continue.`;
+    updateOrderButtonForMethod();
   }
 
   cartOrderReview.addEventListener('click', (e) => {
@@ -1990,15 +2040,16 @@ setInterval(() => {
     const customerName = document.getElementById('cartCustomerName').value.trim() || null;
     const orderNo = 'BH-' + Date.now().toString().slice(-6);
     pendingOrder = { orderNo, items, total, customerName };
+    selectedPaymentMethod = 'cash';
 
     cartOrderReview.innerHTML = renderReviewLines(items) + `<div class="review-total"><span>Total</span><span>₹${total}</span></div>`;
     cartOrderReview.style.removeProperty('display');
 
-    cartOrderBtn.textContent = UPI_CHECKOUT_ENABLED ? `Pay ₹${total} via UPI` : 'Send Order via WhatsApp';
+    renderPaymentMethodChooser();
+    cartPaymentMethod.style.removeProperty('display');
+
     cartOrderBtn.setAttribute('data-mode', 'review');
-    cartOrderMsg.textContent = UPI_CHECKOUT_ENABLED
-      ? `Order ${orderNo} — check the items above, then pay to continue.`
-      : `Order ${orderNo} — check the items above, then send to continue.`;
+    updateOrderButtonForMethod();
     cartCancelBtn.style.removeProperty('display');
   }
 
@@ -2019,17 +2070,17 @@ setInterval(() => {
     cartOrderBtn.disabled = true;
     cartOrderMsg.textContent = 'Saving your order...';
 
-    // Saved as awaiting_payment either way — if the UPI step ran, a bare
-    // upi:// deep link has no callback so there's no way to confirm the
-    // customer actually completed payment; if the UPI step is skipped,
-    // payment hasn't been attempted through the site at all. Either way
-    // this reuses the existing admin "Mark Paid" verification step instead
-    // of trusting the checkout flow itself as proof of payment.
+    // Saved as awaiting_payment either way — for UPI, a bare upi:// deep
+    // link has no callback so there's no way to confirm the customer
+    // actually completed payment; for cash, payment hasn't happened yet at
+    // all. Either way this reuses the existing admin "Mark Paid"
+    // verification step instead of trusting the checkout flow as proof.
+    const isUpi = selectedPaymentMethod === 'upi';
     const { error } = await sb.from('orders').insert({
       order_no: pendingOrder.orderNo,
       items: pendingOrder.items,
       total: pendingOrder.total,
-      upi_link: UPI_CHECKOUT_ENABLED ? UPI_VPA : '',
+      upi_link: isUpi ? UPI_VPA : '',
       customer_name: pendingOrder.customerName,
       status: 'awaiting_payment'
     });
@@ -2043,13 +2094,13 @@ setInterval(() => {
 
     const adminLink = `${location.origin}${location.pathname}?order=${encodeURIComponent(pendingOrder.orderNo)}#admin`;
     const lines = pendingOrder.items.map(it => `${it.qty} x ${it.name} — ₹${it.price * it.qty}`).join('\n');
-    const paymentNote = UPI_CHECKOUT_ENABLED
-      ? ` — ₹${pendingOrder.total} (UPI payment CLAIMED, not yet verified)`
-      : '';
+    const paymentNote = isUpi
+      ? ` — UPI payment CLAIMED, not yet verified`
+      : ` — Payment: Cash (pay on pickup/delivery)`;
     const message =
       `New order ${pendingOrder.orderNo}${paymentNote}\n\n${lines}\n\nTotal: ₹${pendingOrder.total}` +
       (pendingOrder.customerName ? `\nName: ${pendingOrder.customerName}` : '') +
-      (UPI_CHECKOUT_ENABLED
+      (isUpi
         ? `\n\n⚠️ Check your UPI/bank app for ₹${pendingOrder.total} with note "Order ${pendingOrder.orderNo}" before preparing.`
         : '') +
       `\n\nManage this order: ${adminLink}`;
@@ -2059,8 +2110,11 @@ setInterval(() => {
     const sentOrderNo = pendingOrder.orderNo;
     cartOrderMsg.textContent = `Order ${sentOrderNo} sent — we'll get started on it!`;
     pendingOrder = null;
+    selectedPaymentMethod = 'cash';
     cartOrderReview.style.display = 'none';
     cartOrderReview.innerHTML = '';
+    cartPaymentMethod.style.display = 'none';
+    cartPaymentMethod.innerHTML = '';
     cartOrderBtn.textContent = 'Review Order';
     cartOrderBtn.removeAttribute('data-mode');
     cartCancelBtn.style.display = 'none';
