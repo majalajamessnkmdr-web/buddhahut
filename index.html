@@ -1936,13 +1936,17 @@ setInterval(() => {
     cartOrderBtn.disabled = true;
     cartOrderMsg.textContent = 'Saving your order...';
 
+    // Saved as awaiting_payment (not paid) — a bare upi:// deep link has no
+    // callback, so there's no way to confirm the customer actually completed
+    // payment. This reuses the existing admin "Mark Paid" verification step
+    // instead of trusting the "I've Paid" click as proof.
     const { error } = await sb.from('orders').insert({
       order_no: pendingOrder.orderNo,
       items: pendingOrder.items,
       total: pendingOrder.total,
       upi_link: UPI_VPA,
       customer_name: pendingOrder.customerName,
-      status: 'paid'
+      status: 'awaiting_payment'
     });
 
     cartOrderBtn.disabled = false;
@@ -1955,8 +1959,9 @@ setInterval(() => {
     const adminLink = `${location.origin}${location.pathname}?order=${encodeURIComponent(pendingOrder.orderNo)}#admin`;
     const lines = pendingOrder.items.map(it => `${it.qty} x ${it.name} — ₹${it.price * it.qty}`).join('\n');
     const message =
-      `New order ${pendingOrder.orderNo} — PAID via UPI\n\n${lines}\n\nTotal: ₹${pendingOrder.total}` +
+      `New order ${pendingOrder.orderNo} — ₹${pendingOrder.total} (UPI payment CLAIMED, not yet verified)\n\n${lines}\n\nTotal: ₹${pendingOrder.total}` +
       (pendingOrder.customerName ? `\nName: ${pendingOrder.customerName}` : '') +
+      `\n\n⚠️ Check your UPI/bank app for ₹${pendingOrder.total} with note "Order ${pendingOrder.orderNo}" before preparing.` +
       `\n\nManage this order: ${adminLink}`;
 
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
