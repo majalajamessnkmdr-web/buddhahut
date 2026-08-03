@@ -570,7 +570,7 @@
         gap:0.6rem;
       }
       .cart-bar input[type="text"]{ width:100%; box-sizing:border-box; }
-      .cart-bar .btn{ width:100%; box-sizing:border-box; }
+      .cart-bar .btn, .cart-bar .btn-sm{ width:100%; box-sizing:border-box; }
     }
     .menu-category{
       margin-top:2.5rem;
@@ -1758,6 +1758,7 @@
   <div class="cart-bar-actions">
     <input type="text" id="cartCustomerName" placeholder="Your name (optional)">
     <button class="btn" id="cartOrderBtn" type="button">Review Order</button>
+    <button class="btn-sm danger" id="cartCancelBtn" type="button" style="display:none;">Cancel / Start Over</button>
   </div>
   <div class="cart-order-msg" id="cartOrderMsg"></div>
 </div>
@@ -2044,6 +2045,7 @@ setInterval(() => {
   let pendingOrder = null;
   const cartOrderBtn = document.getElementById('cartOrderBtn');
   const cartOrderReview = document.getElementById('cartOrderReview');
+  const cartCancelBtn = document.getElementById('cartCancelBtn');
 
   cartOrderBtn.addEventListener('click', () => {
     const mode = cartOrderBtn.getAttribute('data-mode');
@@ -2056,6 +2058,15 @@ setInterval(() => {
     }
   });
 
+  // Lets a customer back out after opening the UPI app (e.g. they cancelled
+  // or backed out of payment) instead of being forced to falsely claim
+  // "I've Paid" just to get past the screen — nothing was saved to the
+  // order table yet at this point, so there's nothing to undo server-side.
+  cartCancelBtn.addEventListener('click', () => {
+    resetCheckoutFlow();
+    cartOrderMsg.textContent = 'Order cancelled — adjust your cart and try again whenever you\'re ready.';
+  });
+
   function resetCheckoutFlow() {
     if (!pendingOrder) return;
     pendingOrder = null;
@@ -2063,6 +2074,7 @@ setInterval(() => {
     cartOrderReview.innerHTML = '';
     cartOrderBtn.textContent = 'Review Order';
     cartOrderBtn.removeAttribute('data-mode');
+    cartCancelBtn.style.display = 'none';
   }
 
   function startReview() {
@@ -2086,13 +2098,14 @@ setInterval(() => {
     cartOrderBtn.textContent = `Pay ₹${total} via UPI`;
     cartOrderBtn.setAttribute('data-mode', 'review');
     cartOrderMsg.textContent = `Order ${orderNo} — check the items above, then pay to continue.`;
+    cartCancelBtn.style.removeProperty('display');
   }
 
   function payPendingOrder() {
     if (!pendingOrder) return;
 
     const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}` +
-      `&am=${pendingOrder.total}&cu=INR&tn=${encodeURIComponent('Order ' + pendingOrder.orderNo)}`;
+      `&am=${pendingOrder.total.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Order ' + pendingOrder.orderNo)}`;
     window.location.href = upiLink;
 
     cartOrderBtn.textContent = "I've Paid — Send Order";
@@ -2137,6 +2150,7 @@ setInterval(() => {
     cartOrderReview.innerHTML = '';
     cartOrderBtn.textContent = 'Review Order';
     cartOrderBtn.removeAttribute('data-mode');
+    cartCancelBtn.style.display = 'none';
 
     // Keep the confirmation visible for a few seconds before clearing the
     // cart — clearing it immediately would hide the whole bar (renderCartBar
