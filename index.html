@@ -1202,12 +1202,12 @@
       </div>
       <div class="hero-card-wrap" data-slide="2">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="images/hero-real2.jpg" alt="Corn cheese sandwich">
+          <img class="hero-slide-img" src="images/corncheese.png" alt="Corn cheese sandwich">
         </div>
       </div>
       <div class="hero-card-wrap" data-slide="3">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="images/hero-real3.jpg" alt="Spicy chicken sandwich">
+          <img class="hero-slide-img" src="images/chickencheese.png" alt="Spicy chicken sandwich">
         </div>
       </div>
     </div>
@@ -1251,7 +1251,7 @@
       <div class="gallery-item"><img src="images/gallery/photo3.jpg" alt="Buddha Hut, Pallavaram"><div class="caption">Buddha Hut, Pallavaram</div></div>
       <div class="gallery-item"><img src="images/gallery/photo4.jpg" alt="Relaxed seating area"><div class="caption">Relaxed Seating</div></div>
       <div class="gallery-item"><img src="images/gallery/photo5.jpg" alt="The counter"><div class="caption">The Counter</div></div>
-      <div class="gallery-item"><img src="images/gallery/photo6.jpg" alt="Chef special"><div class="caption">Chef Special</div></div>
+      <div class="gallery-item"><img src="images/chickencheese.png" alt="Chef special"><div class="caption">Chef Special</div></div>
     </div>
   </div>
 </section>
@@ -1401,20 +1401,22 @@
         <button class="btn" id="menuItemAddBtn" type="button">Add Item</button>
         <p class="admin-msg" id="menuItemMsg"></p>
 
-        <h3 style="color:var(--accent-dark);margin:1.5rem 0 0.8rem;">All Items</h3>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin:1.5rem 0 0.8rem;flex-wrap:wrap;gap:0.5rem;">
+          <h3 style="color:var(--accent-dark);">All Items</h3>
+          <span class="prep-stat" id="menuItemsCount"></span>
+        </div>
+        <input type="text" id="menuItemSearch" placeholder="Search by name or category…" style="width:100%;box-sizing:border-box;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid #ddd6bf;margin-bottom:0.8rem;font-family:inherit;">
         <div class="prep-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Category</th>
+                <th style="min-width:180px;">Item</th>
                 <th style="text-align:center;">Price (₹)</th>
-                <th style="text-align:center;">Status</th>
                 <th style="text-align:center;">Actions</th>
               </tr>
             </thead>
             <tbody id="menuItemsTbody">
-              <tr><td colspan="5" class="prep-empty">Loading menu items…</td></tr>
+              <tr><td colspan="3" class="prep-empty">Loading menu items…</td></tr>
             </tbody>
           </table>
         </div>
@@ -1754,8 +1756,9 @@ setInterval(() => {
 
   // ===== CART =====
   const WHATSAPP_NUMBER = '919940456502';
-  const MENU_IMG_PLACEHOLDER =
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect width='100%25' height='100%25' fill='%23ddd6bf'/%3E%3C/svg%3E";
+  // Used for items added without an image URL — the corn cheese photo,
+  // rather than a blank box, since that's what most menu items are.
+  const MENU_IMG_PLACEHOLDER = 'images/hero-real2.jpg';
   const MENU_CATEGORY_ORDER = ['Grilled Sandwiches', 'Signature Sandwiches', 'Sides & Drinks'];
   const cart = {};
   const cartBar = document.getElementById('cartBar');
@@ -2242,6 +2245,8 @@ setInterval(() => {
   });
 
   // ---- Admin: Menu items (add / edit rate / hide from public menu) ----
+  let adminMenuItemsCache = [];
+
   async function loadAdminMenuItems() {
     const tbody = document.getElementById('menuItemsTbody');
     const { data, error } = await sb
@@ -2250,23 +2255,49 @@ setInterval(() => {
       .order('category', { ascending: true })
       .order('name', { ascending: true });
 
-    if (error) { tbody.innerHTML = `<tr><td colspan="5" class="prep-empty">${escapeHtml(error.message)}</td></tr>`; return; }
-    if (!data || data.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="prep-empty">No menu items yet.</td></tr>`; return; }
+    if (error) { tbody.innerHTML = `<tr><td colspan="3" class="prep-empty">${escapeHtml(error.message)}</td></tr>`; return; }
 
-    tbody.innerHTML = data.map(item => `
+    adminMenuItemsCache = data || [];
+    renderMenuItemsTable(document.getElementById('menuItemSearch').value);
+  }
+
+  function renderMenuItemsTable(filterText) {
+    const tbody = document.getElementById('menuItemsTbody');
+    const countEl = document.getElementById('menuItemsCount');
+    const q = (filterText || '').trim().toLowerCase();
+    const items = q
+      ? adminMenuItemsCache.filter(item =>
+          item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q))
+      : adminMenuItemsCache;
+
+    if (countEl) {
+      const hiddenCount = adminMenuItemsCache.filter(item => !item.is_active).length;
+      let text = `${adminMenuItemsCache.length} item${adminMenuItemsCache.length === 1 ? '' : 's'}`;
+      if (hiddenCount > 0) text += ` · ${hiddenCount} hidden`;
+      if (q) text += ` · ${items.length} matching`;
+      countEl.textContent = text;
+    }
+
+    if (adminMenuItemsCache.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="3" class="prep-empty">No menu items yet.</td></tr>`;
+      return;
+    }
+    if (items.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="3" class="prep-empty">No items match "${escapeHtml(filterText)}".</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = items.map(item => `
       <tr>
         <td>
-          <strong>${escapeHtml(item.name)}</strong>
-          ${item.description ? `<div class="meta">${escapeHtml(item.description)}</div>` : ''}
+          <input type="text" class="menu-name-input" data-item-id="${item.id}" value="${escapeHtml(item.name)}" style="width:100%;box-sizing:border-box;font-family:inherit;">
         </td>
-        <td>${escapeHtml(item.category)}</td>
         <td style="text-align:center;">
           <input type="number" class="menu-price-input" data-item-id="${item.id}" value="${item.price}" min="0" step="1" style="width:70px;">
         </td>
-        <td style="text-align:center;">${item.is_active ? 'Visible' : 'Hidden'}</td>
         <td style="text-align:center;">
           <div style="display:flex;gap:0.3rem;justify-content:center;flex-wrap:wrap;">
-            <button class="btn-sm" data-save-price="${item.id}">Save</button>
+            <button class="btn-sm" data-save-item="${item.id}">Save</button>
             <button class="btn-sm" data-toggle-item="${item.id}" data-active="${item.is_active}">${item.is_active ? 'Hide' : 'Show'}</button>
             <button class="btn-sm danger" data-delete-item="${item.id}">Delete</button>
           </div>
@@ -2274,13 +2305,18 @@ setInterval(() => {
       </tr>
     `).join('');
 
-    tbody.querySelectorAll('[data-save-price]').forEach(btn => {
+    tbody.querySelectorAll('[data-save-item]').forEach(btn => {
       btn.addEventListener('click', async () => {
-        const id = btn.getAttribute('data-save-price');
-        const input = tbody.querySelector(`.menu-price-input[data-item-id="${id}"]`);
-        const newPrice = parseFloat(input.value);
-        if (isNaN(newPrice) || newPrice < 0) { alert('Enter a valid price.'); return; }
-        await sb.from('items').update({ price: newPrice }).eq('id', id);
+        const id = btn.getAttribute('data-save-item');
+        const name = tbody.querySelector(`.menu-name-input[data-item-id="${id}"]`).value.trim();
+        const price = parseFloat(tbody.querySelector(`.menu-price-input[data-item-id="${id}"]`).value);
+
+        if (!name || isNaN(price) || price < 0) {
+          alert('Enter a valid name and price.');
+          return;
+        }
+
+        await sb.from('items').update({ name, price }).eq('id', id);
         loadAdminMenuItems();
         loadPublicMenu();
       });
@@ -2306,6 +2342,10 @@ setInterval(() => {
       });
     });
   }
+
+  document.getElementById('menuItemSearch').addEventListener('input', (e) => {
+    renderMenuItemsTable(e.target.value);
+  });
 
   document.getElementById('menuItemAddBtn').addEventListener('click', async () => {
     const name = document.getElementById('menuItemName').value.trim();
