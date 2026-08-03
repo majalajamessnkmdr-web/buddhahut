@@ -1384,11 +1384,16 @@
             <label for="menuItemCategory">Category</label>
             <input type="text" id="menuItemCategory" list="menuCategoryOptions" placeholder="e.g. Sides & Drinks">
             <datalist id="menuCategoryOptions">
+              <option value="Combos">
               <option value="Grilled Sandwiches">
               <option value="Signature Sandwiches">
               <option value="Sides & Drinks">
             </datalist>
           </div>
+        </div>
+        <div class="form-row">
+          <label>Combo includes (optional — check items to auto-fill description &amp; image below)</label>
+          <div id="menuComboItemsList" style="max-height:150px;overflow-y:auto;border:1px solid #ddd6bf;border-radius:8px;padding:0.5rem;background:#fff;font-size:0.85rem;"></div>
         </div>
         <div class="form-row">
           <label for="menuItemDescription">Description (optional)</label>
@@ -1397,6 +1402,7 @@
         <div class="form-row">
           <label for="menuItemImage">Image URL (optional)</label>
           <input type="text" id="menuItemImage" placeholder="images/menu/example.jpg">
+          <img id="menuComboPreview" style="display:none;max-width:100%;max-height:150px;border-radius:8px;margin-top:0.4rem;object-fit:cover;" alt="Combo image preview">
         </div>
         <button class="btn" id="menuItemAddBtn" type="button">Add Item</button>
         <p class="admin-msg" id="menuItemMsg"></p>
@@ -1759,7 +1765,7 @@ setInterval(() => {
   // Used for items added without an image URL — the corn cheese photo,
   // rather than a blank box, since that's what most menu items are.
   const MENU_IMG_PLACEHOLDER = 'images/hero-real2.jpg';
-  const MENU_CATEGORY_ORDER = ['Grilled Sandwiches', 'Signature Sandwiches', 'Sides & Drinks'];
+  const MENU_CATEGORY_ORDER = ['Grilled Sandwiches', 'Combos', 'Signature Sandwiches', 'Sides & Drinks'];
   const cart = {};
   const cartBar = document.getElementById('cartBar');
   const cartSummary = document.getElementById('cartSummary');
@@ -1784,8 +1790,9 @@ setInterval(() => {
     document.querySelectorAll('.qty-stepper').forEach(stepper => {
       const name = stepper.getAttribute('data-name');
       const price = parseFloat(stepper.getAttribute('data-price'));
+      const description = stepper.getAttribute('data-description') || '';
       const valEl = stepper.querySelector('.qty-val');
-      if (!cart[name]) cart[name] = { price, qty: 0 };
+      if (!cart[name]) cart[name] = { price, description, qty: 0 };
 
       stepper.querySelectorAll('.qty-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1835,7 +1842,7 @@ setInterval(() => {
             <div class="menu-item-body">
               <h3>${escapeHtml(item.name)} <span class="price">₹${item.price}</span></h3>
               <p>${escapeHtml(item.description || '')}</p>
-              <div class="qty-stepper" data-name="${escapeHtml(item.name)}" data-price="${item.price}">
+              <div class="qty-stepper" data-name="${escapeHtml(item.name)}" data-price="${item.price}" data-description="${escapeHtml(item.description || '')}">
                 <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
                 <span class="qty-val">0</span>
                 <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
@@ -1857,6 +1864,11 @@ setInterval(() => {
   //   "sent"    -> done:     customer confirms they paid, we save the order
   //                          and send the WhatsApp notification in one shot —
   //                          nothing to reconfirm after that WhatsApp message.
+  // UPI_CHECKOUT_ENABLED lets the UPI-pay step be switched off without
+  // ripping the flow out — with it false, Review goes straight to sending
+  // the order via WhatsApp, same as before UPI was wired in. Payment then
+  // gets arranged/confirmed however you like, and marked Paid in admin.
+  const UPI_CHECKOUT_ENABLED = false;
   const UPI_VPA = 'majalajames@okhdfcbank';
   const UPI_PAYEE_NAME = 'Buddha Hut';
 
@@ -1868,7 +1880,8 @@ setInterval(() => {
   cartOrderBtn.addEventListener('click', () => {
     const mode = cartOrderBtn.getAttribute('data-mode');
     if (mode === 'review') {
-      payPendingOrder();
+      if (UPI_CHECKOUT_ENABLED) payPendingOrder();
+      else finalizePendingOrder();
     } else if (mode === 'sent') {
       finalizePendingOrder();
     } else {
@@ -1895,10 +1908,81 @@ setInterval(() => {
     cartCancelBtn.style.display = 'none';
   }
 
+  // Renders each review line with its own +/- controls so quantities can be
+  // adjusted right there in the review step, instead of forcing the
+  // customer back out to the menu steppers (which would also reset the
+  // whole review — see initMenuCart's resetCheckoutFlow() call).
+  function renderReviewLines(items) {
+    return items.map(it => `
+      <div class="review-line" data-review-item="${escapeHtml(it.name)}">
+        <span>${escapeHtml(it.name)}</span>
+        <span class="qty-stepper" style="margin:0;gap:0.5rem;">
+          <button type="button" class="qty-btn" data-review-action="dec" aria-label="Decrease quantity">&minus;</button>
+          <span class="qty-val">${it.qty}</span>
+          <button type="button" class="qty-btn" data-review-action="inc" aria-label="Increase quantity">+</button>
+        </span>
+        <span>₹${it.price * it.qty}</span>
+      </div>
+    `).join('');
+  }
+
+  // Keeps the corresponding menu-card stepper in sync with a review-panel
+  // quantity change, without a CSS-selector-escaping footgun for names
+  // containing special characters.
+  function syncMenuStepperDisplay(name, qty) {
+    document.querySelectorAll('.qty-stepper').forEach(stepper => {
+      if (stepper.getAttribute('data-name') !== name) return;
+      const valEl = stepper.querySelector('.qty-val');
+      if (valEl) valEl.textContent = qty;
+    });
+  }
+
+  function updateReviewQty(name, delta) {
+    if (!pendingOrder) return;
+    // Freeze editing once the UPI link has already been generated for the
+    // old total — avoids a mismatch between what was requested via UPI and
+    // what actually gets saved/sent afterward.
+    if (cartOrderBtn.getAttribute('data-mode') !== 'review') return;
+    if (!cart[name]) return;
+
+    const qty = Math.max(0, cart[name].qty + delta);
+    cart[name].qty = qty;
+    syncMenuStepperDisplay(name, qty);
+    renderCartBar();
+
+    const items = Object.keys(cart)
+      .filter(n => cart[n].qty > 0)
+      .map(n => ({ name: n, price: cart[n].price, qty: cart[n].qty, description: cart[n].description || '' }));
+
+    if (items.length === 0) {
+      resetCheckoutFlow();
+      cartOrderMsg.textContent = 'Cart is empty — add items to order again.';
+      return;
+    }
+
+    const total = items.reduce((sum, it) => sum + it.price * it.qty, 0);
+    pendingOrder.items = items;
+    pendingOrder.total = total;
+
+    cartOrderReview.innerHTML = renderReviewLines(items) + `<div class="review-total"><span>Total</span><span>₹${total}</span></div>`;
+    cartOrderBtn.textContent = UPI_CHECKOUT_ENABLED ? `Pay ₹${total} via UPI` : 'Send Order via WhatsApp';
+    cartOrderMsg.textContent = UPI_CHECKOUT_ENABLED
+      ? `Order ${pendingOrder.orderNo} — check the items above, then pay to continue.`
+      : `Order ${pendingOrder.orderNo} — check the items above, then send to continue.`;
+  }
+
+  cartOrderReview.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-review-action]');
+    if (!btn) return;
+    const line = btn.closest('[data-review-item]');
+    if (!line) return;
+    updateReviewQty(line.getAttribute('data-review-item'), btn.getAttribute('data-review-action') === 'inc' ? 1 : -1);
+  });
+
   function startReview() {
     const items = Object.keys(cart)
       .filter(name => cart[name].qty > 0)
-      .map(name => ({ name, price: cart[name].price, qty: cart[name].qty }));
+      .map(name => ({ name, price: cart[name].price, qty: cart[name].qty, description: cart[name].description || '' }));
 
     if (items.length === 0) return;
 
@@ -1907,15 +1991,14 @@ setInterval(() => {
     const orderNo = 'BH-' + Date.now().toString().slice(-6);
     pendingOrder = { orderNo, items, total, customerName };
 
-    const lines = items.map(it =>
-      `<div class="review-line"><span>${it.qty} x ${escapeHtml(it.name)}</span><span>₹${it.price * it.qty}</span></div>`
-    ).join('');
-    cartOrderReview.innerHTML = lines + `<div class="review-total"><span>Total</span><span>₹${total}</span></div>`;
+    cartOrderReview.innerHTML = renderReviewLines(items) + `<div class="review-total"><span>Total</span><span>₹${total}</span></div>`;
     cartOrderReview.style.removeProperty('display');
 
-    cartOrderBtn.textContent = `Pay ₹${total} via UPI`;
+    cartOrderBtn.textContent = UPI_CHECKOUT_ENABLED ? `Pay ₹${total} via UPI` : 'Send Order via WhatsApp';
     cartOrderBtn.setAttribute('data-mode', 'review');
-    cartOrderMsg.textContent = `Order ${orderNo} — check the items above, then pay to continue.`;
+    cartOrderMsg.textContent = UPI_CHECKOUT_ENABLED
+      ? `Order ${orderNo} — check the items above, then pay to continue.`
+      : `Order ${orderNo} — check the items above, then send to continue.`;
     cartCancelBtn.style.removeProperty('display');
   }
 
@@ -1936,15 +2019,17 @@ setInterval(() => {
     cartOrderBtn.disabled = true;
     cartOrderMsg.textContent = 'Saving your order...';
 
-    // Saved as awaiting_payment (not paid) — a bare upi:// deep link has no
-    // callback, so there's no way to confirm the customer actually completed
-    // payment. This reuses the existing admin "Mark Paid" verification step
-    // instead of trusting the "I've Paid" click as proof.
+    // Saved as awaiting_payment either way — if the UPI step ran, a bare
+    // upi:// deep link has no callback so there's no way to confirm the
+    // customer actually completed payment; if the UPI step is skipped,
+    // payment hasn't been attempted through the site at all. Either way
+    // this reuses the existing admin "Mark Paid" verification step instead
+    // of trusting the checkout flow itself as proof of payment.
     const { error } = await sb.from('orders').insert({
       order_no: pendingOrder.orderNo,
       items: pendingOrder.items,
       total: pendingOrder.total,
-      upi_link: UPI_VPA,
+      upi_link: UPI_CHECKOUT_ENABLED ? UPI_VPA : '',
       customer_name: pendingOrder.customerName,
       status: 'awaiting_payment'
     });
@@ -1958,10 +2043,15 @@ setInterval(() => {
 
     const adminLink = `${location.origin}${location.pathname}?order=${encodeURIComponent(pendingOrder.orderNo)}#admin`;
     const lines = pendingOrder.items.map(it => `${it.qty} x ${it.name} — ₹${it.price * it.qty}`).join('\n');
+    const paymentNote = UPI_CHECKOUT_ENABLED
+      ? ` — ₹${pendingOrder.total} (UPI payment CLAIMED, not yet verified)`
+      : '';
     const message =
-      `New order ${pendingOrder.orderNo} — ₹${pendingOrder.total} (UPI payment CLAIMED, not yet verified)\n\n${lines}\n\nTotal: ₹${pendingOrder.total}` +
+      `New order ${pendingOrder.orderNo}${paymentNote}\n\n${lines}\n\nTotal: ₹${pendingOrder.total}` +
       (pendingOrder.customerName ? `\nName: ${pendingOrder.customerName}` : '') +
-      `\n\n⚠️ Check your UPI/bank app for ₹${pendingOrder.total} with note "Order ${pendingOrder.orderNo}" before preparing.` +
+      (UPI_CHECKOUT_ENABLED
+        ? `\n\n⚠️ Check your UPI/bank app for ₹${pendingOrder.total} with note "Order ${pendingOrder.orderNo}" before preparing.`
+        : '') +
       `\n\nManage this order: ${adminLink}`;
 
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
@@ -2264,6 +2354,99 @@ setInterval(() => {
 
     adminMenuItemsCache = data || [];
     renderMenuItemsTable(document.getElementById('menuItemSearch').value);
+    renderComboItemsPicker();
+  }
+
+  // Lets admin check off existing items when adding a combo — auto-fills
+  // Description (item names) and Image URL (a generated side-by-side
+  // collage of the checked items' photos) so combos don't need a
+  // manually-typed description or a hunted-down image every time.
+  function renderComboItemsPicker() {
+    const container = document.getElementById('menuComboItemsList');
+    if (!container) return;
+    const eligible = adminMenuItemsCache.filter(i => i.category !== 'Combos');
+
+    if (eligible.length === 0) {
+      container.innerHTML = '<p class="empty-note" style="margin:0;">Add regular menu items first, then combos can be built from them.</p>';
+      return;
+    }
+
+    container.innerHTML = eligible.map(item => `
+      <label style="display:flex;align-items:center;gap:0.4rem;padding:0.2rem 0;">
+        <input type="checkbox" class="combo-item-check" data-name="${escapeHtml(item.name)}" data-image="${escapeHtml(item.image_url || '')}">
+        ${escapeHtml(item.name)} — ₹${item.price}
+      </label>
+    `).join('');
+
+    container.querySelectorAll('.combo-item-check').forEach(cb => {
+      cb.addEventListener('change', async () => {
+        const checked = [...container.querySelectorAll('.combo-item-check:checked')];
+        if (checked.length === 0) return;
+        document.getElementById('menuItemDescription').value = checked.map(c => c.getAttribute('data-name')).join(' + ');
+
+        const imagePaths = checked.map(c => c.getAttribute('data-image')).filter(Boolean);
+        if (imagePaths.length === 0) return;
+
+        const preview = document.getElementById('menuComboPreview');
+        const imageInput = document.getElementById('menuItemImage');
+        const collage = await generateComboCollage(imagePaths);
+        // Falls back to the first item's plain image if the collage can't be
+        // generated (e.g. a cross-origin image taints the canvas) — better
+        // than leaving the field blank.
+        imageInput.value = collage || imagePaths[0];
+        if (preview) {
+          preview.src = imageInput.value;
+          preview.style.display = 'block';
+        }
+      });
+    });
+  }
+
+  // Draws each image into an equal-width tile (cropped to fill, like
+  // CSS object-fit:cover) side by side on a canvas, then exports it as a
+  // data URL — stored directly in image_url since there's no backend here
+  // to write a new file to the images/ folder.
+  function generateComboCollage(imagePaths) {
+    const width = 800, height = 300;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    const tileWidth = width / imagePaths.length;
+
+    const loadImage = (src) => new Promise((resolve) => {
+      const img = new Image();
+      // Cross-origin images (e.g. an external URL like Unsplash) taint the
+      // canvas and silently block toDataURL() unless explicitly requested
+      // with CORS — this makes that request; if the remote server doesn't
+      // support it the image just fails to load (skipped below) instead of
+      // corrupting the whole collage.
+      if (!/^(\/|\.|images\/)/.test(src)) img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+
+    return Promise.all(imagePaths.map(loadImage)).then((images) => {
+      images.forEach((img, i) => {
+        if (!img) return;
+        const x = i * tileWidth;
+        const scale = Math.max(tileWidth / img.width, height / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, 0, tileWidth, height);
+        ctx.clip();
+        ctx.drawImage(img, x + (tileWidth - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+        ctx.restore();
+      });
+      try {
+        return canvas.toDataURL('image/jpeg', 0.82);
+      } catch (e) {
+        return null; // canvas got tainted by a cross-origin image — caller falls back
+      }
+    });
   }
 
   function renderMenuItemsTable(filterText) {
@@ -2385,6 +2568,8 @@ setInterval(() => {
     document.getElementById('menuItemCategory').value = '';
     document.getElementById('menuItemDescription').value = '';
     document.getElementById('menuItemImage').value = '';
+    const preview = document.getElementById('menuComboPreview');
+    if (preview) { preview.style.display = 'none'; preview.src = ''; }
     loadAdminMenuItems();
     loadPublicMenu();
   });
@@ -2510,7 +2695,7 @@ setInterval(() => {
   let prepGroupedMap = new Map();    // key: itemName, value: { remaining, orderIds: Set }
   let prepBusy = false;              // guards against double-firing while an RPC is in flight
 
-  function buildPrepList(orders) {
+  function buildPrepList(orders, currentDescriptions) {
     const map = new Map();
     for (const order of orders) {
       if (!order.items || !Array.isArray(order.items)) continue;
@@ -2522,11 +2707,18 @@ setInterval(() => {
         if (remaining <= 0) continue;
         const name = line.name || 'Unnamed';
         if (!map.has(name)) {
-          map.set(name, { remaining: 0, orderIds: new Set() });
+          map.set(name, { remaining: 0, orderIds: new Set(), description: '' });
         }
         const entry = map.get(name);
         entry.remaining += remaining;
         entry.orderIds.add(order.id);
+        // Only show a description for known combo items — currentDescriptions
+        // is pre-filtered to Combos, so a regular item's own saved
+        // description (if any) is deliberately ignored here, not just the
+        // fallback lookup.
+        if (!entry.description && currentDescriptions && currentDescriptions.has(name)) {
+          entry.description = line.description || currentDescriptions.get(name) || '';
+        }
       }
     }
     return new Map([...map.entries()].sort((a, b) => a[0].localeCompare(b[0])));
@@ -2552,6 +2744,7 @@ setInterval(() => {
             ${escapeHtml(name)}
             <span class="prep-order-badge">${orderCount} order${orderCount > 1 ? 's' : ''}</span>
           </span>
+          ${entry.description ? `<div class="meta">${escapeHtml(entry.description)}</div>` : ''}
         </td>
         <td style="text-align:center;"><span class="prep-item-qty">${qty}</span></td>
         <td style="text-align:center;">
@@ -2627,10 +2820,22 @@ setInterval(() => {
       return;
     }
 
+    // Only combo items need their contents spelled out in prep — regular
+    // items (Iced Green Tea, etc.) don't need their menu description
+    // repeated here. Older combo orders were saved before line items
+    // carried their own description, so this looks it up from the current
+    // menu as a fallback, restricted to Combos only.
+    const { data: itemsData } = await sb.from('items').select('name, description, category');
+    const currentDescriptions = new Map(
+      (itemsData || [])
+        .filter(i => i.category === 'Combos')
+        .map(i => [i.name, i.description || ''])
+    );
+
     const all = data || [];
     // Only include orders that are NOT cancelled AND NOT completed (active orders)
     const activeOrders = all.filter(o => o.status !== 'cancelled' && o.status !== 'completed');
-    prepGroupedMap = buildPrepList(activeOrders);
+    prepGroupedMap = buildPrepList(activeOrders, currentDescriptions);
     renderPrepTable();
   }
 
