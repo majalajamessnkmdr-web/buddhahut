@@ -1922,14 +1922,17 @@ setInterval(() => {
     `;
   }
 
+  // Both Cash and UPI go straight to sending the order via WhatsApp for
+  // now — payPendingOrder()'s upi:// deep link is left in place below but
+  // unused, since GPay is currently flagging/limiting website-initiated
+  // UPI intents (see conversation), making that step unreliable. The
+  // customer's UPI choice is still recorded (shows in admin as a UPI badge
+  // and in the WhatsApp message) so the intent to pay by UPI isn't lost —
+  // it just isn't collected through an in-page payment attempt right now.
   function updateOrderButtonForMethod() {
     if (!pendingOrder) return;
-    cartOrderBtn.textContent = selectedPaymentMethod === 'upi'
-      ? `Pay ₹${pendingOrder.total} via UPI`
-      : 'Send Order via WhatsApp';
-    cartOrderMsg.textContent = selectedPaymentMethod === 'upi'
-      ? `Order ${pendingOrder.orderNo} — check the items above, then pay to continue.`
-      : `Order ${pendingOrder.orderNo} — check the items above, then send to continue.`;
+    cartOrderBtn.textContent = 'Send Order via WhatsApp';
+    cartOrderMsg.textContent = `Order ${pendingOrder.orderNo} — check the items above, then send to continue.`;
   }
 
   cartPaymentMethod.addEventListener('click', (e) => {
@@ -1945,8 +1948,7 @@ setInterval(() => {
   cartOrderBtn.addEventListener('click', () => {
     const mode = cartOrderBtn.getAttribute('data-mode');
     if (mode === 'review') {
-      if (selectedPaymentMethod === 'upi') payPendingOrder();
-      else finalizePendingOrder();
+      finalizePendingOrder();
     } else if (mode === 'sent') {
       finalizePendingOrder();
     } else {
@@ -2109,14 +2111,18 @@ setInterval(() => {
 
     const adminLink = `${location.origin}${location.pathname}?order=${encodeURIComponent(pendingOrder.orderNo)}#admin`;
     const lines = pendingOrder.items.map(it => `${it.qty} x ${it.name} — ₹${it.price * it.qty}`).join('\n');
+    // No in-page UPI payment attempt happens right now (see
+    // updateOrderButtonForMethod's comment), so this just records the
+    // customer's stated preference rather than claiming a payment attempt
+    // already occurred — arrange UPI details with the customer directly.
     const paymentNote = isUpi
-      ? ` — UPI payment CLAIMED, not yet verified`
+      ? ` — Payment: UPI preferred`
       : ` — Payment: Cash (pay on pickup/delivery)`;
     const message =
       `New order ${pendingOrder.orderNo}${paymentNote}\n\n${lines}\n\nTotal: ₹${pendingOrder.total}` +
       (pendingOrder.customerName ? `\nName: ${pendingOrder.customerName}` : '') +
       (isUpi
-        ? `\n\n⚠️ Check your UPI/bank app for ₹${pendingOrder.total} with note "Order ${pendingOrder.orderNo}" before preparing.`
+        ? `\n\nCustomer wants to pay via UPI — share/confirm your UPI ID with them to collect payment.`
         : '') +
       `\n\nManage this order: ${adminLink}`;
 
