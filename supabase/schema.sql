@@ -18,7 +18,7 @@ create table if not exists items (
 create table if not exists orders (
   id uuid primary key default gen_random_uuid(),
   order_no text not null unique,
-  items jsonb not null,              -- snapshot: [{item_id, name, price, qty}]
+  items jsonb not null,              -- snapshot: [{item_id, name, price, qty, prepared}] (prepared = qty units kitchen has finished, set by the admin Prep List)
   total numeric(10, 2) not null,
   status text not null default 'awaiting_payment',
   -- awaiting_payment | paid | preparing | completed | cancelled
@@ -127,6 +127,165 @@ begin
   update orders set status = 'cancelled' where id = p_order_id;
 end;
 $$;
+
+-- Kitchen Prep List: marks line items as prepared. These run as
+-- security definer with `for update` row locks so that concurrent taps
+-- from multiple admin devices can't both grab the same unprepared unit
+-- or lose an update — the row selection and mutation happen atomically
+-- inside Postgres instead of being decided client-side.
+
+-- Marks one more (p_delta = -1) or one fewer (p_delta = 1) unit of
+-- p_item_name as prepared, picking the correct order line itself.
+create or replace function prep_adjust_qty(p_item_name text, p_delta int) returns void
+language plpgsql
+security definer
+as $$
+declare
+  v_order record;
+  v_items jsonb;
+  v_line jsonb;
+  v_idx int;
+  v_qty int;
+  v_prepared int;
+  v_found boolean := false;
+begin
+  if p_delta not in (-1, 1) then
+    raise exception 'p_delta must be -1 or 1';
+  end if;
+
+  if p_delta < 0 then
+    -- Mark one unit prepared: earliest order first that still needs it.
+    for v_order in
+      select id, items from orders
+      where status not in ('cancelled', 'completed')
+      order by created_at asc
+      for update
+    loop
+      v_items := v_order.items;
+      for v_idx in 0 .. jsonb_array_length(v_items) - 1 loop
+        v_line := v_items -> v_idx;
+        if coalesce(v_line->>'name', 'Unnamed') = p_item_name then
+          v_qty := coalesce((v_line->>'qty')::int, 0);
+          v_prepared := coalesce((v_line->>'prepared')::int, 0);
+          if v_prepared < v_qty then
+            v_items := jsonb_set(v_items, array[v_idx::text, 'prepared'], to_jsonb(v_prepared + 1));
+            update orders set items = v_items where id = v_order.id;
+            v_found := true;
+            exit;
+          end if;
+        end if;
+      end loop;
+      exit when v_found;
+    end loop;
+  else
+    -- Undo: most recent order first that has a prepared unit to revert.
+    for v_order in
+      select id, items from orders
+      where status not in ('cancelled', 'completed')
+      order by created_at desc
+      for update
+    loop
+      v_items := v_order.items;
+      for v_idx in 0 .. jsonb_array_length(v_items) - 1 loop
+        v_line := v_items -> v_idx;
+        if coalesce(v_line->>'name', 'Unnamed') = p_item_name then
+          v_prepared := coalesce((v_line->>'prepared')::int, 0);
+          if v_prepared > 0 then
+            v_items := jsonb_set(v_items, array[v_idx::text, 'prepared'], to_jsonb(v_prepared - 1));
+            update orders set items = v_items where id = v_order.id;
+            v_found := true;
+            exit;
+          end if;
+        end if;
+      end loop;
+      exit when v_found;
+    end loop;
+  end if;
+end;
+$$;
+
+-- Marks every remaining unit of p_item_name (across all active orders) as prepared.
+create or replace function prep_mark_item_done(p_item_name text) returns void
+language plpgsql
+security definer
+as $$
+declare
+  v_order record;
+  v_items jsonb;
+  v_line jsonb;
+  v_idx int;
+  v_qty int;
+  v_changed boolean;
+begin
+  for v_order in
+    select id, items from orders
+    where status not in ('cancelled', 'completed')
+    for update
+  loop
+    v_items := v_order.items;
+    v_changed := false;
+    for v_idx in 0 .. jsonb_array_length(v_items) - 1 loop
+      v_line := v_items -> v_idx;
+      if coalesce(v_line->>'name', 'Unnamed') = p_item_name then
+        v_qty := coalesce((v_line->>'qty')::int, 0);
+        if coalesce((v_line->>'prepared')::int, 0) < v_qty then
+          v_items := jsonb_set(v_items, array[v_idx::text, 'prepared'], to_jsonb(v_qty));
+          v_changed := true;
+        end if;
+      end if;
+    end loop;
+    if v_changed then
+      update orders set items = v_items where id = v_order.id;
+    end if;
+  end loop;
+end;
+$$;
+
+-- Marks every remaining unit of every item (across all active orders) as prepared.
+create or replace function prep_mark_all_done() returns void
+language plpgsql
+security definer
+as $$
+declare
+  v_order record;
+  v_items jsonb;
+  v_line jsonb;
+  v_idx int;
+  v_qty int;
+  v_changed boolean;
+begin
+  for v_order in
+    select id, items from orders
+    where status not in ('cancelled', 'completed')
+    for update
+  loop
+    v_items := v_order.items;
+    v_changed := false;
+    for v_idx in 0 .. jsonb_array_length(v_items) - 1 loop
+      v_line := v_items -> v_idx;
+      v_qty := coalesce((v_line->>'qty')::int, 0);
+      if coalesce((v_line->>'prepared')::int, 0) < v_qty then
+        v_items := jsonb_set(v_items, array[v_idx::text, 'prepared'], to_jsonb(v_qty));
+        v_changed := true;
+      end if;
+    end loop;
+    if v_changed then
+      update orders set items = v_items where id = v_order.id;
+    end if;
+  end loop;
+end;
+$$;
+
+-- Only the logged-in admin may call these (unlike place_order/cancel_order,
+-- these aren't part of the public checkout flow).
+revoke all on function prep_adjust_qty(text, int) from public;
+grant execute on function prep_adjust_qty(text, int) to authenticated;
+
+revoke all on function prep_mark_item_done(text) from public;
+grant execute on function prep_mark_item_done(text) to authenticated;
+
+revoke all on function prep_mark_all_done() from public;
+grant execute on function prep_mark_all_done() to authenticated;
 
 -- Row Level Security: public can read active items and read/insert orders
 -- through the functions above; only the service role (used by the admin

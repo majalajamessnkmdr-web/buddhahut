@@ -1,1195 +1,1170 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Buddha Hut Sandwiches</title>
-<style>
-  :root{
-    --cream:#f6efe0;
-    --dark:#2c2a1f;
-    --accent:#7a8c4b;
-    --accent-dark:#4e5c2c;
-    --gold:#b08d3f;
-  }
-
-  *{box-sizing:border-box; margin:0; padding:0;}
-
-  html{scroll-behavior:smooth; scroll-padding-top:90px; overflow-x:hidden;}
-
-  body.splash-active{ overflow:hidden; }
-
-  .splash{
-    position:fixed;
-    inset:0;
-    height:calc(var(--vh, 1vh) * 100);
-    height:100dvh;
-    width:100%;
-    z-index:9999;
-    display:grid;
-    place-items:center;
-    background:radial-gradient(circle at center, #1c2013 0%, #0d0f09 75%);
-    transition:opacity 0.7s ease, visibility 0.7s ease;
-  }
-
-  .splash.hide{
-    opacity:0;
-    visibility:hidden;
-    pointer-events:none;
-  }
-
-  .splash-logo{
-    display:block;
-    width:min(280px, 70vw);
-    height:auto;
-    margin:0 auto;
-    opacity:0;
-    transform:scale(0.55);
-    animation:splashIn 1s cubic-bezier(0.34,1.56,0.64,1) forwards, splashPulse 2s ease-in-out 1s infinite;
-  }
-
-  @keyframes splashIn{
-    to{ opacity:1; transform:scale(1); }
-  }
-
-  @keyframes splashPulse{
-    0%, 100%{ box-shadow:0 0 40px rgba(216,226,150,0.35), 0 0 0 rgba(216,226,150,0); }
-    50%{ box-shadow:0 0 70px rgba(216,226,150,0.65), 0 0 20px rgba(216,226,150,0.3); }
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    .splash-logo{ animation:none; opacity:1; transform:scale(1); }
-  }
-
-  body{
-    font-family: 'Georgia', 'Times New Roman', serif;
-    color:var(--dark);
-    background-image: url('images/bamboo.png');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    overflow-x:hidden;
-    width:100%;
-  }
-
-  a{text-decoration:none; color:inherit;}
-
-  /* News marquee (running horizontal ticker above the hero carousel) */
-  .news-marquee{
-    overflow:hidden;
-    background:var(--gold);
-    padding:0.5rem 0;
-    box-shadow:0 3px 10px rgba(0,0,0,0.25);
-    position:relative;
-    z-index:20;
-  }
-
-  .news-marquee-track{
-    display:inline-block;
-    white-space:nowrap;
-    padding-left:100%;
-    color:#2c2a1f;
-    font-weight:bold;
-    font-size:0.85rem;
-    letter-spacing:0.3px;
-    animation:newsMarqueeScroll 16s linear infinite;
-  }
-
-  @keyframes newsMarqueeScroll{
-    0%{ transform:translateX(0); }
-    100%{ transform:translateX(-100%); }
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    .news-marquee-track{ animation:none; padding-left:1rem; }
-  }
-
-  @media (max-width:600px){
-    .news-marquee-track{ font-size:0.75rem; }
-  }
-
-  /* Header */
-  header{
-    position:sticky;
-    top:0;
-    z-index:100;
-    background:rgba(44,42,31,0.88);
-    backdrop-filter: blur(4px);
-    color:var(--cream);
-    padding:1rem 2rem;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-  }
-
-  header .logo{
-    display:flex;
-    align-items:center;
-    gap:0.6rem;
-    font-size:1.6rem;
-    letter-spacing:1px;
-    font-weight:bold;
-  }
-
-  header .logo img{
-    height:48px;
-    width:auto;
-  }
-
-  header .logo span{color:#c9d68a;}
-
-  .nav-toggle{
-    display:none;
-    width:38px;
-    height:32px;
-    background:none;
-    border:none;
-    cursor:pointer;
-    padding:0;
-    position:relative;
-    z-index:101;
-  }
-
-  .nav-toggle span,
-  .nav-toggle span::before,
-  .nav-toggle span::after{
-    content:'';
-    position:absolute;
-    left:0;
-    width:100%;
-    height:2px;
-    background:var(--cream);
-    transition:transform 0.25s ease, opacity 0.25s ease, top 0.25s ease;
-  }
-
-  .nav-toggle span{ top:15px; }
-  .nav-toggle span::before{ top:-10px; }
-  .nav-toggle span::after{ top:10px; }
-
-  .nav-toggle.open span{ background:transparent; }
-  .nav-toggle.open span::before{ top:0; transform:rotate(45deg); }
-  .nav-toggle.open span::after{ top:0; transform:rotate(-45deg); }
-
-  nav ul{
-    list-style:none;
-    display:flex;
-    gap:1.8rem;
-    flex-wrap:wrap;
-  }
-
-  @media (max-width:760px){
-    .nav-toggle{ display:block; }
-
-    nav{
-      position:fixed;
-      top:0; right:0;
-      height:100vh;
-      width:min(280px, 78vw);
-      background:rgba(20,19,13,0.97);
-      backdrop-filter:blur(8px);
-      transform:translateX(100%);
-      transition:transform 0.35s ease;
-      z-index:100;
-      padding:6rem 2rem 2rem;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Buddha Hut · Admin + Prep List</title>
+  <style>
+    /* ===== YOUR EXISTING STYLES (kept intact) ===== */
+    :root{
+      --cream:#f6efe0;
+      --dark:#2c2a1f;
+      --accent:#7a8c4b;
+      --accent-dark:#4e5c2c;
+      --gold:#b08d3f;
     }
-
-    nav.open{
-      transform:translateX(0);
-    }
-
-    nav ul{
-      flex-direction:column;
-      gap:1.4rem;
-    }
-
-    nav a{
-      font-size:1.1rem;
-    }
-
-    .nav-backdrop{
-      display:none;
+    *{box-sizing:border-box; margin:0; padding:0;}
+    html{scroll-behavior:smooth; scroll-padding-top:90px; overflow-x:hidden;}
+    body.splash-active{ overflow:hidden; }
+    .splash{
       position:fixed;
       inset:0;
-      background:rgba(0,0,0,0.5);
-      z-index:99;
+      height:calc(var(--vh, 1vh) * 100);
+      height:100dvh;
+      width:100%;
+      z-index:9999;
+      display:grid;
+      place-items:center;
+      background:radial-gradient(circle at center, #1c2013 0%, #0d0f09 75%);
+      transition:opacity 0.7s ease, visibility 0.7s ease;
     }
-
-    .nav-backdrop.open{
+    .splash.hide{
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+    }
+    .splash-logo{
       display:block;
+      width:min(280px, 70vw);
+      height:auto;
+      margin:0 auto;
+      opacity:0;
+      transform:scale(0.55);
+      animation:splashIn 1s cubic-bezier(0.34,1.56,0.64,1) forwards, splashPulse 2s ease-in-out 1s infinite;
     }
-  }
-
-  nav a{
-    position:relative;
-    font-size:0.95rem;
-    letter-spacing:0.5px;
-    transition:color 0.2s ease;
-  }
-
-  nav a::after{
-    content:'';
-    position:absolute;
-    left:0; bottom:-4px;
-    width:0%;
-    height:2px;
-    background:#c9d68a;
-    transition:width 0.25s ease;
-  }
-
-  nav a:hover{color:#c9d68a;}
-  nav a:hover::after{width:100%;}
-
-  /* Hero */
-  .hero{
-    position:relative;
-    padding:2rem 0 2.8rem;
-    background:linear-gradient(90deg, rgba(44,42,31,0.55) 0%, rgba(44,42,31,0.15) 60%, rgba(44,42,31,0) 100%);
-  }
-
-  .hero-intro{
-    max-width:640px;
-    margin:1rem auto 0;
-    padding:0 6vw;
-    text-align:center;
-    opacity:0;
-    transform:translateY(24px);
-    animation:heroTextIn 0.9s ease 0.15s forwards;
-  }
-
-  .hero-tag{
-    display:inline-block;
-    color:#d7e2a0;
-    text-transform:uppercase;
-    letter-spacing:3px;
-    font-size:0.72rem;
-    font-weight:bold;
-    padding-bottom:0.3rem;
-    margin-bottom:0.5rem;
-    border-bottom:2px solid #d7e2a0;
-  }
-
-  .hero-viewport{
-    position:relative;
-    width:100%;
-    max-width:1200px;
-    margin:0 auto;
-    height:400px;
-    padding:0 3rem;
-    perspective:1600px;
-  }
-
-  .hero-viewport::before{
-    content:'';
-    position:absolute;
-    top:50%; left:50%;
-    width:min(700px, 90%);
-    height:220px;
-    transform:translate(-50%,-50%);
-    background:radial-gradient(ellipse at center, rgba(20,19,13,0.45) 0%, rgba(20,19,13,0.18) 45%, rgba(20,19,13,0) 75%);
-    border-radius:50%;
-    z-index:0;
-    pointer-events:none;
-  }
-
-  .hero-track{
-    position:relative;
-    width:100%;
-    height:100%;
-    transform-style:preserve-3d;
-  }
-
-  .hero-card-wrap{
-    position:absolute;
-    top:50%;
-    left:50%;
-    width:240px;
-    z-index:1;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity 0.7s ease;
-    cursor:default;
-  }
-
-  .hero-card-wrap.active{
-    z-index:10;
-    opacity:1;
-    pointer-events:auto;
-  }
-
-  .hero-frame{
-    position:relative;
-    width:100%;
-    max-width:240px;
-    aspect-ratio:1/1;
-    margin:0 auto;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    overflow:hidden;
-    background:radial-gradient(circle at 35% 30%, rgba(201,214,138,0.18), rgba(201,214,138,0.02) 70%);
-    border:3px solid rgba(201,214,138,0.5);
-    border-radius:18px;
-    box-shadow:0 10px 24px rgba(0,0,0,0.4);
-    transition:border-color 0.4s ease, box-shadow 0.4s ease;
-  }
-
-  .hero-card-wrap.active .hero-frame{
-    border-color:#e8f0b8;
-    box-shadow:0 22px 50px rgba(0,0,0,0.55), 0 0 0 6px rgba(201,214,138,0.18), 0 0 34px rgba(216,226,150,0.55);
-  }
-
-  .hero-slide-img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-  }
-
-  .hero-dots{
-    display:flex;
-    justify-content:center;
-    gap:0.7rem;
-    margin-top:1.6rem;
-    position:relative;
-    z-index:5;
-  }
-
-  .hero-dot{
-    width:10px; height:10px;
-    border-radius:50%;
-    border:2px solid var(--cream);
-    background:transparent;
-    cursor:pointer;
-    padding:0;
-    transition:background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  .hero-dot:hover{
-    transform:scale(1.2);
-  }
-
-  .hero-dot.active{
-    background:#d7e2a0;
-    border-color:#d7e2a0;
-    transform:scale(1.3);
-    box-shadow:0 0 10px rgba(216,226,150,0.8);
-  }
-
-  @keyframes heroTextIn{
-    to{ opacity:1; transform:translateY(0); }
-  }
-
-  @keyframes heroImageIn{
-    from{ opacity:0; transform:scale(0.88) rotate(-4deg); }
-    to{ opacity:1; transform:scale(1) rotate(0deg); }
-  }
-
-  .hero h1{
-    font-size:clamp(1.6rem, 3.2vw, 2.4rem);
-    color:var(--cream);
-    line-height:1.2;
-    text-shadow:0 2px 10px rgba(0,0,0,0.5);
-    max-width:100%;
-  }
-
-  .hero h1 em{
-    font-style:italic;
-    color:#d7e2a0;
-  }
-
-  .hero p{
-    margin-top:0.6rem;
-    font-size:0.95rem;
-    line-height:1.5;
-    color:var(--cream);
-    max-width:100%;
-    text-shadow:0 1px 6px rgba(0,0,0,0.5);
-  }
-
-  .btn{
-    display:inline-block;
-    margin-top:1.1rem;
-    padding:0.9rem 2rem;
-    background:var(--accent);
-    color:var(--cream);
-    border-radius:30px;
-    font-size:1rem;
-    letter-spacing:0.5px;
-    box-shadow:0 4px 14px rgba(0,0,0,0.3);
-    transition:transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-    position:relative;
-    overflow:hidden;
-  }
-
-  .btn:hover{
-    background:var(--accent-dark);
-    transform:translateY(-2px);
-    box-shadow:0 8px 20px rgba(0,0,0,0.4);
-  }
-
-  .btn::after{
-    content:'';
-    position:absolute;
-    top:0; left:-60%;
-    width:40%; height:100%;
-    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
-    transform:skewX(-20deg);
-    transition:left 0.6s ease;
-  }
-
-  .btn:hover::after{
-    left:130%;
-  }
-
-  /* Section shared */
-  section{
-    padding:5rem 6vw;
-  }
-
-  .panel{
-    background:rgba(246,239,224,0.92);
-    border-radius:18px;
-    padding:3rem 2.5rem;
-    box-shadow:0 8px 30px rgba(0,0,0,0.25);
-    max-width:1100px;
-    margin:0 auto;
-    opacity:0;
-    transform:translateY(36px);
-    transition:opacity 0.8s ease, transform 0.8s ease;
-  }
-
-  .panel.in-view{
-    opacity:1;
-    transform:translateY(0);
-  }
-
-  .section-title{
-    text-align:center;
-    font-size:2.2rem;
-    color:var(--accent-dark);
-    margin-bottom:0.5rem;
-  }
-
-  .section-sub{
-    text-align:center;
-    color:#6b6b55;
-    font-style:italic;
-    margin-bottom:3rem;
-  }
-
-  /* Menu */
-  .menu-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
-    gap:2rem;
-  }
-
-  .menu-item{
-    background:#fffdf7;
-    border:1px solid #e6ddc2;
-    border-radius:14px;
-    overflow:hidden;
-    box-shadow:0 4px 14px rgba(0,0,0,0.08);
-    transition:transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .menu-item:hover{
-    transform:translateY(-4px);
-    box-shadow:0 10px 24px rgba(0,0,0,0.15);
-  }
-
-  .menu-item .menu-item-img{
-    width:100%;
-    aspect-ratio:4/3;
-    object-fit:cover;
-    display:block;
-    transition:transform 0.4s ease;
-  }
-
-  .menu-item:hover .menu-item-img{
-    transform:scale(1.08);
-  }
-
-  .menu-item .menu-item-body{
-    padding:1.2rem 1.4rem;
-  }
-
-  .menu-item h3{
-    display:flex;
-    justify-content:space-between;
-    font-size:1.15rem;
-    color:var(--dark);
-    margin-bottom:0.4rem;
-  }
-
-  .menu-item h3 span.price{
-    color:var(--gold);
-    font-weight:bold;
-  }
-
-  .menu-item p{
-    color:#5b5b48;
-    font-size:0.95rem;
-    line-height:1.4;
-  }
-
-  .qty-stepper{
-    display:flex;
-    align-items:center;
-    gap:0.8rem;
-    margin-top:0.9rem;
-  }
-
-  .qty-btn{
-    width:30px;
-    height:30px;
-    border-radius:50%;
-    border:1px solid var(--accent);
-    background:var(--cream);
-    color:var(--accent-dark);
-    font-size:1.1rem;
-    line-height:1;
-    cursor:pointer;
-  }
-
-  .qty-btn:hover{
-    background:var(--accent);
-    color:var(--cream);
-  }
-
-  .qty-val{
-    min-width:1.4rem;
-    text-align:center;
-    font-weight:bold;
-  }
-
-  /* Floating cart bar */
-  .cart-bar{
-    position:fixed;
-    left:0; right:0; bottom:0;
-    z-index:200;
-    background:rgba(20,19,13,0.96);
-    color:var(--cream);
-    padding:0.9rem 1.5rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:1rem;
-    flex-wrap:wrap;
-    box-shadow:0 -4px 16px rgba(0,0,0,0.3);
-    max-height:80vh;
-    overflow-y:auto;
-  }
-
-  .cart-bar-summary{
-    font-size:0.95rem;
-    text-align:center;
-  }
-
-  .cart-bar-summary strong{
-    color:#c9d68a;
-  }
-
-  .cart-bar-actions{
-    display:flex;
-    align-items:center;
-    gap:0.7rem;
-    flex-wrap:wrap;
-  }
-
-  .cart-bar input[type="text"]{
-    padding:0.5rem 0.7rem;
-    border-radius:8px;
-    border:1px solid #55523f;
-    background:#232016;
-    color:var(--cream);
-    font-family:inherit;
-    font-size:0.9rem;
-    width:160px;
-  }
-
-  .cart-bar .btn{
-    padding:0.6rem 1.2rem;
-    font-size:0.9rem;
-  }
-
-  .cart-order-msg{
-    width:100%;
-    font-size:0.85rem;
-    color:#c9d68a;
-  }
-
-  @media (max-width:600px){
-    .cart-bar{
-      display:grid;
-      grid-template-columns:1fr;
-      justify-items:stretch;
-      gap:0.7rem;
-      padding:0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
+    @keyframes splashIn{
+      to{ opacity:1; transform:scale(1); }
     }
-    .cart-bar-summary{
-      text-align:center;
+    @keyframes splashPulse{
+      0%, 100%{ box-shadow:0 0 40px rgba(216,226,150,0.35), 0 0 0 rgba(216,226,150,0); }
+      50%{ box-shadow:0 0 70px rgba(216,226,150,0.65), 0 0 20px rgba(216,226,150,0.3); }
     }
-    .cart-bar-actions{
-      display:grid;
-      grid-template-columns:1fr;
+    @media (prefers-reduced-motion: reduce){
+      .splash-logo{ animation:none; opacity:1; transform:scale(1); }
+    }
+    body{
+      font-family: 'Georgia', 'Times New Roman', serif;
+      color:var(--dark);
+      background-image: url('images/bamboo.png');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      overflow-x:hidden;
+      width:100%;
+    }
+    a{text-decoration:none; color:inherit;}
+    .news-marquee{
+      overflow:hidden;
+      background:var(--gold);
+      padding:0.5rem 0;
+      box-shadow:0 3px 10px rgba(0,0,0,0.25);
+      position:relative;
+      z-index:20;
+    }
+    .news-marquee-track{
+      display:inline-block;
+      white-space:nowrap;
+      padding-left:100%;
+      color:#2c2a1f;
+      font-weight:bold;
+      font-size:0.85rem;
+      letter-spacing:0.3px;
+      animation:newsMarqueeScroll 16s linear infinite;
+    }
+    @keyframes newsMarqueeScroll{
+      0%{ transform:translateX(0); }
+      100%{ transform:translateX(-100%); }
+    }
+    @media (prefers-reduced-motion: reduce){
+      .news-marquee-track{ animation:none; padding-left:1rem; }
+    }
+    @media (max-width:600px){
+      .news-marquee-track{ font-size:0.75rem; }
+    }
+    header{
+      position:sticky;
+      top:0;
+      z-index:100;
+      background:rgba(44,42,31,0.88);
+      backdrop-filter: blur(4px);
+      color:var(--cream);
+      padding:1rem 2rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    header .logo{
+      display:flex;
+      align-items:center;
       gap:0.6rem;
+      font-size:1.6rem;
+      letter-spacing:1px;
+      font-weight:bold;
     }
-    .cart-bar input[type="text"]{ width:100%; box-sizing:border-box; }
-    .cart-bar .btn{ width:100%; box-sizing:border-box; }
-  }
-
-  .menu-category{
-    margin-top:2.5rem;
-    font-size:1.3rem;
-    color:var(--accent);
-    text-transform:uppercase;
-    letter-spacing:2px;
-    border-left:4px solid var(--accent);
-    padding-left:0.8rem;
-    margin-bottom:1.2rem;
-  }
-
-  .menu-category:first-of-type{margin-top:0;}
-
-  /* Gallery */
-  .gallery-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
-    gap:1.4rem;
-  }
-
-  .gallery-item{
-    position:relative;
-    overflow:hidden;
-    border-radius:14px;
-    box-shadow:0 6px 18px rgba(0,0,0,0.25);
-    aspect-ratio:4/3;
-  }
-
-  .gallery-item img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    display:block;
-    transition:transform 0.35s ease;
-  }
-
-  .gallery-item:hover img{
-    transform:scale(1.07);
-  }
-
-  .gallery-item .caption{
-    position:absolute;
-    left:0; right:0; bottom:0;
-    padding:0.6rem 0.9rem;
-    background:linear-gradient(to top, rgba(20,19,13,0.85), transparent);
-    color:var(--cream);
-    font-size:0.9rem;
-    letter-spacing:0.3px;
-  }
-
-  /* About */
-  .about-content{
-    display:flex;
-    gap:3rem;
-    flex-wrap:wrap;
-    align-items:center;
-  }
-
-  .about-content .text{
-    flex:1 1 320px;
-  }
-
-  .about-content .text p{
-    line-height:1.7;
-    color:#3e3d2f;
-    margin-bottom:1rem;
-  }
-
-  .about-stats{
-    display:flex;
-    gap:2rem;
-    flex:1 1 260px;
-    flex-wrap:wrap;
-  }
-
-  .stat{
-    background:var(--accent);
-    color:var(--cream);
-    padding:1.5rem;
-    border-radius:12px;
-    text-align:center;
-    flex:1 1 100px;
-  }
-
-  .stat .num{
-    font-size:1.8rem;
-    font-weight:bold;
-  }
-
-  .stat .label{
-    font-size:0.85rem;
-    letter-spacing:0.5px;
-    margin-top:0.3rem;
-  }
-
-  /* Hours & Location */
-  .info-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:2.5rem;
-  }
-
-  @media (max-width:700px){
-    .info-grid{grid-template-columns:1fr;}
-  }
-
-  .info-block h3{
-    color:var(--accent-dark);
-    margin-bottom:1rem;
-    font-size:1.3rem;
-    border-bottom:2px solid var(--accent);
-    display:inline-block;
-    padding-bottom:0.3rem;
-  }
-
-  .hours-row{
-    display:flex;
-    justify-content:space-between;
-    padding:0.4rem 0;
-    border-bottom:1px solid #ddd6bf;
-    font-size:0.95rem;
-  }
-
-  .info-block p{
-    line-height:1.7;
-    color:#3e3d2f;
-  }
-
-  .map-frame{
-    margin-top:2.5rem;
-    width:100%;
-    height:340px;
-    border-radius:16px;
-    overflow:hidden;
-    box-shadow:0 8px 24px rgba(0,0,0,0.18);
-    border:1px solid #e6ddc2;
-  }
-
-  /* Quote banner */
-  .quote-banner{
-    text-align:center;
-    padding:2.2rem 1.5rem;
-    background:rgba(44,42,31,0.85);
-    color:var(--cream);
-  }
-
-  .quote-text{
-    max-width:700px;
-    margin:0 auto;
-    font-size:1.3rem;
-    font-style:italic;
-    line-height:1.6;
-  }
-
-  .quote-text::before{ content:'\201C'; }
-  .quote-text::after{ content:'\201D'; }
-
-  .quote-author{
-    margin-top:0.7rem;
-    font-size:0.85rem;
-    letter-spacing:0.5px;
-    color:#c9d68a;
-  }
-
-  /* News & Events */
-  .news-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
-    gap:1.5rem;
-  }
-
-  .news-card{
-    background:var(--cream);
-    border:1px solid #e6ddc2;
-    border-radius:14px;
-    padding:1.4rem;
-    box-shadow:0 6px 18px rgba(0,0,0,0.08);
-  }
-
-  .news-card .news-date{
-    display:inline-block;
-    font-size:0.8rem;
-    letter-spacing:0.5px;
-    color:var(--cream);
-    background:var(--accent);
-    padding:0.2rem 0.7rem;
-    border-radius:20px;
-    margin-bottom:0.6rem;
-  }
-
-  .news-card h3{
-    color:var(--accent-dark);
-    margin-bottom:0.4rem;
-    font-size:1.1rem;
-  }
-
-  .news-card p{
-    color:#3e3d2f;
-    line-height:1.6;
-    font-size:0.95rem;
-  }
-
-  .empty-note{
-    color:#7c765f;
-    font-style:italic;
-  }
-
-  /* Hall availability */
-  .hall-slots{
-    margin-top:2rem;
-  }
-
-  .hall-slots h3{
-    color:var(--accent-dark);
-    margin-bottom:1rem;
-    font-size:1.2rem;
-    border-bottom:2px solid var(--accent);
-    display:inline-block;
-    padding-bottom:0.3rem;
-  }
-
-  .slot-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:1rem;
-    padding:0.7rem 1rem;
-    border-bottom:1px solid #ddd6bf;
-    font-size:0.95rem;
-    flex-wrap:wrap;
-  }
-
-  .slot-status{
-    font-size:0.78rem;
-    letter-spacing:0.4px;
-    padding:0.2rem 0.6rem;
-    border-radius:20px;
-    color:var(--cream);
-  }
-
-  .slot-status.available{ background:var(--accent); }
-  .slot-status.booked{ background:#a33; }
-
-  /* Admin */
-  #admin{
-    background:rgba(44,42,31,0.06);
-  }
-
-  #admin .panel{
-    position:relative;
-  }
-
-  .admin-close-btn{
-    position:absolute;
-    top:1.2rem;
-    right:1.2rem;
-    width:34px;
-    height:34px;
-    border-radius:50%;
-    border:none;
-    background:rgba(44,42,31,0.12);
-    color:var(--accent-dark);
-    font-size:1.1rem;
-    line-height:1;
-    cursor:pointer;
-  }
-
-  .admin-close-btn:hover{
-    background:rgba(44,42,31,0.22);
-  }
-
-  .admin-footer-link{
-    color:#8a8467;
-    text-decoration:underline;
-    cursor:pointer;
-    background:none;
-    border:none;
-    font-size:0.8rem;
-    padding:0;
-    margin-top:0.5rem;
-  }
-
-  .admin-login{
-    max-width:360px;
-    margin:0 auto;
-  }
-
-  .form-row{
-    display:flex;
-    flex-direction:column;
-    gap:0.4rem;
-    margin-bottom:1rem;
-    text-align:left;
-  }
-
-  .form-row label{
-    font-size:0.85rem;
-    color:var(--accent-dark);
-    font-weight:600;
-  }
-
-  .form-row input,
-  .form-row textarea,
-  .form-row select{
-    padding:0.6rem 0.8rem;
-    border:1px solid #d9d1b5;
-    border-radius:8px;
-    font-family:inherit;
-    font-size:0.95rem;
-    background:#fff;
-  }
-
-  .form-inline{
-    display:flex;
-    gap:1rem;
-    flex-wrap:wrap;
-  }
-
-  .form-inline .form-row{
-    flex:1 1 140px;
-  }
-
-  .admin-msg{
-    font-size:0.9rem;
-    margin-top:0.6rem;
-    min-height:1.2em;
-  }
-
-  .admin-msg.error{ color:#a33; }
-  .admin-msg.success{ color:var(--accent-dark); }
-
-  .admin-tabs{
-    display:flex;
-    gap:0.5rem;
-    flex-wrap:wrap;
-    margin-top:1.5rem;
-    margin-bottom:1.5rem;
-    border-bottom:2px solid #ddd6bf;
-    padding-bottom:0.5rem;
-  }
-
-  .admin-tab{
-    padding:0.5rem 1.1rem;
-    border-radius:20px;
-    border:1px solid var(--accent);
-    background:transparent;
-    color:var(--accent-dark);
-    font-family:inherit;
-    font-size:0.85rem;
-    font-weight:600;
-    cursor:pointer;
-  }
-
-  .admin-tab:hover{
-    background:rgba(122,140,75,0.15);
-  }
-
-  .admin-tab.active{
-    background:var(--accent);
-    color:var(--cream);
-  }
-
-  .admin-tab-panel{
-    text-align:left;
-  }
-
-  .admin-list-item{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:0.8rem;
-    padding:0.7rem 0;
-    border-bottom:1px solid #ddd6bf;
-    font-size:0.9rem;
-  }
-
-  .admin-list-item .meta{
-    color:#7c765f;
-    font-size:0.8rem;
-  }
-
-  .btn-sm{
-    padding:0.35rem 0.8rem;
-    font-size:0.8rem;
-    border-radius:8px;
-    border:none;
-    cursor:pointer;
-    color:var(--cream);
-    background:var(--accent);
-  }
-
-  .btn-sm:hover{ background:var(--accent-dark); }
-
-  .btn-sm.danger{ background:#a33; }
-  .btn-sm.danger:hover{ background:#822; }
-
-  .order-item{
-    padding:0.9rem 0;
-    border-bottom:1px solid #ddd6bf;
-    font-size:0.9rem;
-  }
-
-  .order-item-highlight{
-    background:#fff6d8;
-    border:2px solid var(--gold);
-    border-radius:10px;
-    padding:0.9rem 1rem;
-    margin:0.3rem 0;
-  }
-
-  .order-item .order-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:0.6rem;
-  }
-
-  .order-item .order-lines{
-    margin:0.4rem 0;
-    color:#3e3d2f;
-    white-space:pre-line;
-  }
-
-  .order-item .meta{
-    color:#7c765f;
-    font-size:0.8rem;
-  }
-
-  .order-status{
-    font-size:0.75rem;
-    letter-spacing:0.3px;
-    padding:0.2rem 0.6rem;
-    border-radius:20px;
-    color:var(--cream);
-  }
-
-  .order-status.awaiting_payment{ background:#b08d3f; }
-  .order-status.paid{ background:var(--accent); }
-  .order-status.completed{ background:#4e5c2c; }
-  .order-status.cancelled{ background:#a33; }
-
-  .order-actions{
-    display:flex;
-    gap:0.4rem;
-    margin-top:0.5rem;
-    flex-wrap:wrap;
-  }
-
-  .order-date-filter{
-    display:flex;
-    align-items:center;
-    gap:0.6rem;
-    flex-wrap:wrap;
-    margin-bottom:1.2rem;
-    font-size:0.85rem;
-    color:var(--accent-dark);
-  }
-
-  .order-date-filter input[type="date"]{
-    padding:0.4rem 0.6rem;
-    border-radius:8px;
-    border:1px solid #d9d1b5;
-    font-family:inherit;
-    font-size:0.9rem;
-  }
-
-  .order-stats{
-    display:flex;
-    gap:1rem;
-    flex-wrap:wrap;
-    margin-bottom:1.5rem;
-  }
-
-  .order-stat{
-    background:var(--accent);
-    color:var(--cream);
-    padding:1rem 1.4rem;
-    border-radius:12px;
-    text-align:center;
-    flex:1 1 140px;
-  }
-
-  .order-stat .num{
-    font-size:1.5rem;
-    font-weight:bold;
-  }
-
-  .order-stat .label{
-    font-size:0.8rem;
-    letter-spacing:0.4px;
-    margin-top:0.2rem;
-  }
-
-  .admin-top-bar{
-    display:flex;
-    justify-content:flex-end;
-    margin-bottom:1rem;
-  }
-
-  /* Contact / CTA */
-  .cta{
-    text-align:center;
-    background:rgba(44,42,31,0.85);
-    color:var(--cream);
-  }
-
-  .cta .panel{
-    background:transparent;
-    box-shadow:none;
-  }
-
-  .cta h2{
-    font-size:2rem;
-    margin-bottom:1rem;
-  }
-
-  .cta p{
-    max-width:520px;
-    margin:0 auto 1.5rem;
-    color:#e5decb;
-  }
-
-  footer{
-    text-align:center;
-    padding:2rem 1rem;
-    background:rgba(20,19,13,0.92);
-    color:#cfc9b3;
-    font-size:0.85rem;
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    .hero-intro, .hero-slide-img, .panel{
-      animation:none !important;
-      transition:none !important;
-      opacity:1 !important;
-      transform:none !important;
+    header .logo img{
+      height:48px;
+      width:auto;
+    }
+    header .logo span{color:#c9d68a;}
+    .nav-toggle{
+      display:none;
+      width:38px;
+      height:32px;
+      background:none;
+      border:none;
+      cursor:pointer;
+      padding:0;
+      position:relative;
+      z-index:101;
+    }
+    .nav-toggle span,
+    .nav-toggle span::before,
+    .nav-toggle span::after{
+      content:'';
+      position:absolute;
+      left:0;
+      width:100%;
+      height:2px;
+      background:var(--cream);
+      transition:transform 0.25s ease, opacity 0.25s ease, top 0.25s ease;
+    }
+    .nav-toggle span{ top:15px; }
+    .nav-toggle span::before{ top:-10px; }
+    .nav-toggle span::after{ top:10px; }
+    .nav-toggle.open span{ background:transparent; }
+    .nav-toggle.open span::before{ top:0; transform:rotate(45deg); }
+    .nav-toggle.open span::after{ top:0; transform:rotate(-45deg); }
+    nav ul{
+      list-style:none;
+      display:flex;
+      gap:1.8rem;
+      flex-wrap:wrap;
+    }
+    @media (max-width:760px){
+      .nav-toggle{ display:block; }
+      nav{
+        position:fixed;
+        top:0; right:0;
+        height:100vh;
+        width:min(280px, 78vw);
+        background:rgba(20,19,13,0.97);
+        backdrop-filter:blur(8px);
+        transform:translateX(100%);
+        transition:transform 0.35s ease;
+        z-index:100;
+        padding:6rem 2rem 2rem;
+      }
+      nav.open{
+        transform:translateX(0);
+      }
+      nav ul{
+        flex-direction:column;
+        gap:1.4rem;
+      }
+      nav a{
+        font-size:1.1rem;
+      }
+      .nav-backdrop{
+        display:none;
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,0.5);
+        z-index:99;
+      }
+      .nav-backdrop.open{
+        display:block;
+      }
+    }
+    nav a{
+      position:relative;
+      font-size:0.95rem;
+      letter-spacing:0.5px;
+      transition:color 0.2s ease;
+    }
+    nav a::after{
+      content:'';
+      position:absolute;
+      left:0; bottom:-4px;
+      width:0%;
+      height:2px;
+      background:#c9d68a;
+      transition:width 0.25s ease;
+    }
+    nav a:hover{color:#c9d68a;}
+    nav a:hover::after{width:100%;}
+    .hero{
+      position:relative;
+      padding:2rem 0 2.8rem;
+      background:linear-gradient(90deg, rgba(44,42,31,0.55) 0%, rgba(44,42,31,0.15) 60%, rgba(44,42,31,0) 100%);
+    }
+    .hero-intro{
+      max-width:640px;
+      margin:1rem auto 0;
+      padding:0 6vw;
+      text-align:center;
+      opacity:0;
+      transform:translateY(24px);
+      animation:heroTextIn 0.9s ease 0.15s forwards;
+    }
+    .hero-tag{
+      display:inline-block;
+      color:#d7e2a0;
+      text-transform:uppercase;
+      letter-spacing:3px;
+      font-size:0.72rem;
+      font-weight:bold;
+      padding-bottom:0.3rem;
+      margin-bottom:0.5rem;
+      border-bottom:2px solid #d7e2a0;
+    }
+    .hero-viewport{
+      position:relative;
+      width:100%;
+      max-width:1200px;
+      margin:0 auto;
+      height:400px;
+      padding:0 3rem;
+      perspective:1600px;
+    }
+    .hero-viewport::before{
+      content:'';
+      position:absolute;
+      top:50%; left:50%;
+      width:min(700px, 90%);
+      height:220px;
+      transform:translate(-50%,-50%);
+      background:radial-gradient(ellipse at center, rgba(20,19,13,0.45) 0%, rgba(20,19,13,0.18) 45%, rgba(20,19,13,0) 75%);
+      border-radius:50%;
+      z-index:0;
+      pointer-events:none;
+    }
+    .hero-track{
+      position:relative;
+      width:100%;
+      height:100%;
+      transform-style:preserve-3d;
     }
     .hero-card-wrap{
-      transition:none !important;
+      position:absolute;
+      top:50%;
+      left:50%;
+      width:240px;
+      z-index:1;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity 0.7s ease;
+      cursor:default;
     }
-  }
-</style>
+    .hero-card-wrap.active{
+      z-index:10;
+      opacity:1;
+      pointer-events:auto;
+    }
+    .hero-frame{
+      position:relative;
+      width:100%;
+      max-width:240px;
+      aspect-ratio:1/1;
+      margin:0 auto;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+      background:radial-gradient(circle at 35% 30%, rgba(201,214,138,0.18), rgba(201,214,138,0.02) 70%);
+      border:3px solid rgba(201,214,138,0.5);
+      border-radius:18px;
+      box-shadow:0 10px 24px rgba(0,0,0,0.4);
+      transition:border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .hero-card-wrap.active .hero-frame{
+      border-color:#e8f0b8;
+      box-shadow:0 22px 50px rgba(0,0,0,0.55), 0 0 0 6px rgba(201,214,138,0.18), 0 0 34px rgba(216,226,150,0.55);
+    }
+    .hero-slide-img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+    .hero-dots{
+      display:flex;
+      justify-content:center;
+      gap:0.7rem;
+      margin-top:1.6rem;
+      position:relative;
+      z-index:5;
+    }
+    .hero-dot{
+      width:10px; height:10px;
+      border-radius:50%;
+      border:2px solid var(--cream);
+      background:transparent;
+      cursor:pointer;
+      padding:0;
+      transition:background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .hero-dot:hover{
+      transform:scale(1.2);
+    }
+    .hero-dot.active{
+      background:#d7e2a0;
+      border-color:#d7e2a0;
+      transform:scale(1.3);
+      box-shadow:0 0 10px rgba(216,226,150,0.8);
+    }
+    @keyframes heroTextIn{
+      to{ opacity:1; transform:translateY(0); }
+    }
+    @keyframes heroImageIn{
+      from{ opacity:0; transform:scale(0.88) rotate(-4deg); }
+      to{ opacity:1; transform:scale(1) rotate(0deg); }
+    }
+    .hero h1{
+      font-size:clamp(1.6rem, 3.2vw, 2.4rem);
+      color:var(--cream);
+      line-height:1.2;
+      text-shadow:0 2px 10px rgba(0,0,0,0.5);
+      max-width:100%;
+    }
+    .hero h1 em{
+      font-style:italic;
+      color:#d7e2a0;
+    }
+    .hero p{
+      margin-top:0.6rem;
+      font-size:0.95rem;
+      line-height:1.5;
+      color:var(--cream);
+      max-width:100%;
+      text-shadow:0 1px 6px rgba(0,0,0,0.5);
+    }
+    .btn{
+      display:inline-block;
+      margin-top:1.1rem;
+      padding:0.9rem 2rem;
+      background:var(--accent);
+      color:var(--cream);
+      border-radius:30px;
+      font-size:1rem;
+      letter-spacing:0.5px;
+      box-shadow:0 4px 14px rgba(0,0,0,0.3);
+      transition:transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .btn:hover{
+      background:var(--accent-dark);
+      transform:translateY(-2px);
+      box-shadow:0 8px 20px rgba(0,0,0,0.4);
+    }
+    .btn::after{
+      content:'';
+      position:absolute;
+      top:0; left:-60%;
+      width:40%; height:100%;
+      background:linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform:skewX(-20deg);
+      transition:left 0.6s ease;
+    }
+    .btn:hover::after{
+      left:130%;
+    }
+    section{
+      padding:5rem 6vw;
+    }
+    .panel{
+      background:rgba(246,239,224,0.92);
+      border-radius:18px;
+      padding:3rem 2.5rem;
+      box-shadow:0 8px 30px rgba(0,0,0,0.25);
+      max-width:1100px;
+      margin:0 auto;
+      opacity:0;
+      transform:translateY(36px);
+      transition:opacity 0.8s ease, transform 0.8s ease;
+    }
+    .panel.in-view{
+      opacity:1;
+      transform:translateY(0);
+    }
+    .section-title{
+      text-align:center;
+      font-size:2.2rem;
+      color:var(--accent-dark);
+      margin-bottom:0.5rem;
+    }
+    .section-sub{
+      text-align:center;
+      color:#6b6b55;
+      font-style:italic;
+      margin-bottom:3rem;
+    }
+    .menu-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+      gap:2rem;
+    }
+    .menu-item{
+      background:#fffdf7;
+      border:1px solid #e6ddc2;
+      border-radius:14px;
+      overflow:hidden;
+      box-shadow:0 4px 14px rgba(0,0,0,0.08);
+      transition:transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .menu-item:hover{
+      transform:translateY(-4px);
+      box-shadow:0 10px 24px rgba(0,0,0,0.15);
+    }
+    .menu-item .menu-item-img{
+      width:100%;
+      aspect-ratio:4/3;
+      object-fit:cover;
+      display:block;
+      transition:transform 0.4s ease;
+    }
+    .menu-item:hover .menu-item-img{
+      transform:scale(1.08);
+    }
+    .menu-item .menu-item-body{
+      padding:1.2rem 1.4rem;
+    }
+    .menu-item h3{
+      display:flex;
+      justify-content:space-between;
+      font-size:1.15rem;
+      color:var(--dark);
+      margin-bottom:0.4rem;
+    }
+    .menu-item h3 span.price{
+      color:var(--gold);
+      font-weight:bold;
+    }
+    .menu-item p{
+      color:#5b5b48;
+      font-size:0.95rem;
+      line-height:1.4;
+    }
+    .qty-stepper{
+      display:flex;
+      align-items:center;
+      gap:0.8rem;
+      margin-top:0.9rem;
+    }
+    .qty-btn{
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      border:1px solid var(--accent);
+      background:var(--cream);
+      color:var(--accent-dark);
+      font-size:1.1rem;
+      line-height:1;
+      cursor:pointer;
+    }
+    .qty-btn:hover{
+      background:var(--accent);
+      color:var(--cream);
+    }
+    .qty-val{
+      min-width:1.4rem;
+      text-align:center;
+      font-weight:bold;
+    }
+    .cart-bar{
+      position:fixed;
+      left:0; right:0; bottom:0;
+      z-index:200;
+      background:rgba(20,19,13,0.96);
+      color:var(--cream);
+      padding:0.9rem 1.5rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+      flex-wrap:wrap;
+      box-shadow:0 -4px 16px rgba(0,0,0,0.3);
+      max-height:80vh;
+      overflow-y:auto;
+    }
+    .cart-bar-summary{
+      font-size:0.95rem;
+      text-align:center;
+    }
+    .cart-bar-summary strong{
+      color:#c9d68a;
+    }
+    .cart-bar-actions{
+      display:flex;
+      align-items:center;
+      gap:0.7rem;
+      flex-wrap:wrap;
+    }
+    .cart-bar input[type="text"]{
+      padding:0.5rem 0.7rem;
+      border-radius:8px;
+      border:1px solid #55523f;
+      background:#232016;
+      color:var(--cream);
+      font-family:inherit;
+      font-size:0.9rem;
+      width:160px;
+    }
+    .cart-bar .btn{
+      padding:0.6rem 1.2rem;
+      font-size:0.9rem;
+    }
+    .cart-order-msg{
+      width:100%;
+      font-size:0.85rem;
+      color:#c9d68a;
+    }
+    .cart-order-review{
+      width:100%;
+      background:#232016;
+      border:1px solid #55523f;
+      border-radius:10px;
+      padding:0.7rem 0.9rem;
+      font-size:0.85rem;
+    }
+    .cart-order-review .review-line{
+      display:flex;
+      justify-content:space-between;
+      gap:0.6rem;
+      padding:0.15rem 0;
+    }
+    .cart-order-review .review-total{
+      display:flex;
+      justify-content:space-between;
+      font-weight:700;
+      color:#c9d68a;
+      border-top:1px solid #55523f;
+      margin-top:0.4rem;
+      padding-top:0.4rem;
+    }
+    @media (max-width:600px){
+      .cart-bar{
+        display:grid;
+        grid-template-columns:1fr;
+        justify-items:stretch;
+        gap:0.7rem;
+        padding:0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
+      }
+      .cart-bar-summary{
+        text-align:center;
+      }
+      .cart-bar-actions{
+        display:grid;
+        grid-template-columns:1fr;
+        gap:0.6rem;
+      }
+      .cart-bar input[type="text"]{ width:100%; box-sizing:border-box; }
+      .cart-bar .btn{ width:100%; box-sizing:border-box; }
+    }
+    .menu-category{
+      margin-top:2.5rem;
+      font-size:1.3rem;
+      color:var(--accent);
+      text-transform:uppercase;
+      letter-spacing:2px;
+      border-left:4px solid var(--accent);
+      padding-left:0.8rem;
+      margin-bottom:1.2rem;
+    }
+    .menu-category:first-of-type{margin-top:0;}
+    .gallery-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+      gap:1.4rem;
+    }
+    .gallery-item{
+      position:relative;
+      overflow:hidden;
+      border-radius:14px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.25);
+      aspect-ratio:4/3;
+    }
+    .gallery-item img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      transition:transform 0.35s ease;
+    }
+    .gallery-item:hover img{
+      transform:scale(1.07);
+    }
+    .gallery-item .caption{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      padding:0.6rem 0.9rem;
+      background:linear-gradient(to top, rgba(20,19,13,0.85), transparent);
+      color:var(--cream);
+      font-size:0.9rem;
+      letter-spacing:0.3px;
+    }
+    .about-content{
+      display:flex;
+      gap:3rem;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .about-content .text{
+      flex:1 1 320px;
+    }
+    .about-content .text p{
+      line-height:1.7;
+      color:#3e3d2f;
+      margin-bottom:1rem;
+    }
+    .about-stats{
+      display:flex;
+      gap:2rem;
+      flex:1 1 260px;
+      flex-wrap:wrap;
+    }
+    .stat{
+      background:var(--accent);
+      color:var(--cream);
+      padding:1.5rem;
+      border-radius:12px;
+      text-align:center;
+      flex:1 1 100px;
+    }
+    .stat .num{
+      font-size:1.8rem;
+      font-weight:bold;
+    }
+    .stat .label{
+      font-size:0.85rem;
+      letter-spacing:0.5px;
+      margin-top:0.3rem;
+    }
+    .info-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:2.5rem;
+    }
+    @media (max-width:700px){
+      .info-grid{grid-template-columns:1fr;}
+    }
+    .info-block h3{
+      color:var(--accent-dark);
+      margin-bottom:1rem;
+      font-size:1.3rem;
+      border-bottom:2px solid var(--accent);
+      display:inline-block;
+      padding-bottom:0.3rem;
+    }
+    .hours-row{
+      display:flex;
+      justify-content:space-between;
+      padding:0.4rem 0;
+      border-bottom:1px solid #ddd6bf;
+      font-size:0.95rem;
+    }
+    .info-block p{
+      line-height:1.7;
+      color:#3e3d2f;
+    }
+    .map-frame{
+      margin-top:2.5rem;
+      width:100%;
+      height:340px;
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:0 8px 24px rgba(0,0,0,0.18);
+      border:1px solid #e6ddc2;
+    }
+    .quote-banner{
+      text-align:center;
+      padding:2.2rem 1.5rem;
+      background:rgba(44,42,31,0.85);
+      color:var(--cream);
+    }
+    .quote-text{
+      max-width:700px;
+      margin:0 auto;
+      font-size:1.3rem;
+      font-style:italic;
+      line-height:1.6;
+    }
+    .quote-text::before{ content:'\201C'; }
+    .quote-text::after{ content:'\201D'; }
+    .quote-author{
+      margin-top:0.7rem;
+      font-size:0.85rem;
+      letter-spacing:0.5px;
+      color:#c9d68a;
+    }
+    .news-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+      gap:1.5rem;
+    }
+    .news-card{
+      background:var(--cream);
+      border:1px solid #e6ddc2;
+      border-radius:14px;
+      padding:1.4rem;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    }
+    .news-card .news-date{
+      display:inline-block;
+      font-size:0.8rem;
+      letter-spacing:0.5px;
+      color:var(--cream);
+      background:var(--accent);
+      padding:0.2rem 0.7rem;
+      border-radius:20px;
+      margin-bottom:0.6rem;
+    }
+    .news-card h3{
+      color:var(--accent-dark);
+      margin-bottom:0.4rem;
+      font-size:1.1rem;
+    }
+    .news-card p{
+      color:#3e3d2f;
+      line-height:1.6;
+      font-size:0.95rem;
+    }
+    .empty-note{
+      color:#7c765f;
+      font-style:italic;
+    }
+    .hall-slots{
+      margin-top:2rem;
+    }
+    .hall-slots h3{
+      color:var(--accent-dark);
+      margin-bottom:1rem;
+      font-size:1.2rem;
+      border-bottom:2px solid var(--accent);
+      display:inline-block;
+      padding-bottom:0.3rem;
+    }
+    .slot-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:1rem;
+      padding:0.7rem 1rem;
+      border-bottom:1px solid #ddd6bf;
+      font-size:0.95rem;
+      flex-wrap:wrap;
+    }
+    .slot-status{
+      font-size:0.78rem;
+      letter-spacing:0.4px;
+      padding:0.2rem 0.6rem;
+      border-radius:20px;
+      color:var(--cream);
+    }
+    .slot-status.available{ background:var(--accent); }
+    .slot-status.booked{ background:#a33; }
+    #admin{
+      background:rgba(44,42,31,0.06);
+    }
+    #admin .panel{
+      position:relative;
+    }
+    .admin-close-btn{
+      position:absolute;
+      top:1.2rem;
+      right:1.2rem;
+      width:34px;
+      height:34px;
+      border-radius:50%;
+      border:none;
+      background:rgba(44,42,31,0.12);
+      color:var(--accent-dark);
+      font-size:1.1rem;
+      line-height:1;
+      cursor:pointer;
+    }
+    .admin-close-btn:hover{
+      background:rgba(44,42,31,0.22);
+    }
+    .admin-footer-link{
+      color:#8a8467;
+      text-decoration:underline;
+      cursor:pointer;
+      background:none;
+      border:none;
+      font-size:0.8rem;
+      padding:0;
+      margin-top:0.5rem;
+    }
+    .admin-login{
+      max-width:360px;
+      margin:0 auto;
+    }
+    .form-row{
+      display:flex;
+      flex-direction:column;
+      gap:0.4rem;
+      margin-bottom:1rem;
+      text-align:left;
+    }
+    .form-row label{
+      font-size:0.85rem;
+      color:var(--accent-dark);
+      font-weight:600;
+    }
+    .form-row input,
+    .form-row textarea,
+    .form-row select{
+      padding:0.6rem 0.8rem;
+      border:1px solid #d9d1b5;
+      border-radius:8px;
+      font-family:inherit;
+      font-size:0.95rem;
+      background:#fff;
+    }
+    .form-inline{
+      display:flex;
+      gap:1rem;
+      flex-wrap:wrap;
+    }
+    .form-inline .form-row{
+      flex:1 1 140px;
+    }
+    .admin-msg{
+      font-size:0.9rem;
+      margin-top:0.6rem;
+      min-height:1.2em;
+    }
+    .admin-msg.error{ color:#a33; }
+    .admin-msg.success{ color:var(--accent-dark); }
+    .admin-tabs{
+      display:flex;
+      gap:0.5rem;
+      flex-wrap:wrap;
+      margin-top:1.5rem;
+      margin-bottom:1.5rem;
+      border-bottom:2px solid #ddd6bf;
+      padding-bottom:0.5rem;
+    }
+    .admin-tab{
+      padding:0.5rem 1.1rem;
+      border-radius:20px;
+      border:1px solid var(--accent);
+      background:transparent;
+      color:var(--accent-dark);
+      font-family:inherit;
+      font-size:0.85rem;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .admin-tab:hover{
+      background:rgba(122,140,75,0.15);
+    }
+    .admin-tab.active{
+      background:var(--accent);
+      color:var(--cream);
+    }
+    .admin-tab-panel{
+      text-align:left;
+    }
+    .admin-list-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:0.8rem;
+      padding:0.7rem 0;
+      border-bottom:1px solid #ddd6bf;
+      font-size:0.9rem;
+    }
+    .admin-list-item .meta{
+      color:#7c765f;
+      font-size:0.8rem;
+    }
+    .btn-sm{
+      padding:0.35rem 0.8rem;
+      font-size:0.8rem;
+      border-radius:8px;
+      border:none;
+      cursor:pointer;
+      color:var(--cream);
+      background:var(--accent);
+    }
+    .btn-sm:hover{ background:var(--accent-dark); }
+    .btn-sm.danger{ background:#a33; }
+    .btn-sm.danger:hover{ background:#822; }
+    .order-item{
+      padding:0.9rem 0;
+      border-bottom:1px solid #ddd6bf;
+      font-size:0.9rem;
+    }
+    .order-item-highlight{
+      background:#fff6d8;
+      border:2px solid var(--gold);
+      border-radius:10px;
+      padding:0.9rem 1rem;
+      margin:0.3rem 0;
+    }
+    .order-item .order-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:0.6rem;
+    }
+    .order-item .order-lines{
+      margin:0.4rem 0;
+      color:#3e3d2f;
+      white-space:pre-line;
+    }
+    .order-item .meta{
+      color:#7c765f;
+      font-size:0.8rem;
+    }
+    .order-status{
+      font-size:0.75rem;
+      letter-spacing:0.3px;
+      padding:0.2rem 0.6rem;
+      border-radius:20px;
+      color:var(--cream);
+    }
+    .order-status.awaiting_payment{ background:#b08d3f; }
+    .order-status.paid{ background:var(--accent); }
+    .order-status.completed{ background:#4e5c2c; }
+    .order-status.cancelled{ background:#a33; }
+    .order-actions{
+      display:flex;
+      gap:0.4rem;
+      margin-top:0.5rem;
+      flex-wrap:wrap;
+    }
+    .order-date-filter{
+      display:flex;
+      align-items:center;
+      gap:0.6rem;
+      flex-wrap:wrap;
+      margin-bottom:1.2rem;
+      font-size:0.85rem;
+      color:var(--accent-dark);
+    }
+    .order-date-filter input[type="date"]{
+      padding:0.4rem 0.6rem;
+      border-radius:8px;
+      border:1px solid #d9d1b5;
+      font-family:inherit;
+      font-size:0.9rem;
+    }
+    .order-stats{
+      display:flex;
+      gap:1rem;
+      flex-wrap:wrap;
+      margin-bottom:1.5rem;
+    }
+    .order-stat{
+      background:var(--accent);
+      color:var(--cream);
+      padding:1rem 1.4rem;
+      border-radius:12px;
+      text-align:center;
+      flex:1 1 140px;
+    }
+    .order-stat .num{
+      font-size:1.5rem;
+      font-weight:bold;
+    }
+    .order-stat .label{
+      font-size:0.8rem;
+      letter-spacing:0.4px;
+      margin-top:0.2rem;
+    }
+    .admin-top-bar{
+      display:flex;
+      justify-content:flex-end;
+      margin-bottom:1rem;
+    }
+    .cta{
+      text-align:center;
+      background:rgba(44,42,31,0.85);
+      color:var(--cream);
+    }
+    .cta .panel{
+      background:transparent;
+      box-shadow:none;
+    }
+    .cta h2{
+      font-size:2rem;
+      margin-bottom:1rem;
+    }
+    .cta p{
+      max-width:520px;
+      margin:0 auto 1.5rem;
+      color:#e5decb;
+    }
+    footer{
+      text-align:center;
+      padding:2rem 1rem;
+      background:rgba(20,19,13,0.92);
+      color:#cfc9b3;
+      font-size:0.85rem;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .hero-intro, .hero-slide-img, .panel{
+        animation:none !important;
+        transition:none !important;
+        opacity:1 !important;
+        transform:none !important;
+      }
+      .hero-card-wrap{
+        transition:none !important;
+      }
+    }
+
+    /* ===== NEW PREP LIST STYLES (mobile friendly) ===== */
+    .prep-stats {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+    }
+    .prep-stat {
+      background: #ede7d4;
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      color: #2c2a1f;
+    }
+    .prep-stat strong {
+      color: #4e5c2c;
+    }
+    .prep-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 14px;
+      border: 1px solid #ddd6bf;
+      background: #fffdf7;
+      margin: 0.5rem 0 1rem;
+    }
+    .prep-table-wrap table {
+      width: 100%;
+      min-width: 320px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: #fffdf7;
+    }
+    .prep-table-wrap th {
+      background: #e8e0cc;
+      color: #3d3b2b;
+      font-weight: 600;
+      padding: 0.6rem 0.5rem;
+      text-align: left;
+      border-bottom: 2px solid #cfc5aa;
+      white-space: nowrap;
+    }
+    .prep-table-wrap td {
+      padding: 0.5rem 0.5rem;
+      border-bottom: 1px solid #ede7d4;
+      vertical-align: middle;
+    }
+    .prep-table-wrap tr:last-child td { border-bottom: none; }
+    .prep-item-name {
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .prep-item-qty {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #4e5c2c;
+      text-align: center;
+      min-width: 2.2rem;
+    }
+    .prep-qty-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .prep-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #cfc5aa;
+      background: #ede7d4;
+      color: #2c2a1f;
+      font-size: 1rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.1s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .prep-btn:active { transform: scale(0.92); }
+    .prep-btn.inc { background: #d4e0c0; border-color: #7a8c4b; color: #2c4a1e; }
+    .prep-btn.dec { background: #ede7d4; }
+    .prep-btn.done { background: #f3d7d7; border-color: #b88; color: #a33; }
+    .prep-order-badge {
+      font-size: 0.6rem;
+      background: #b08d3f;
+      color: #fff;
+      padding: 0.1rem 0.5rem;
+      border-radius: 20px;
+      margin-left: 0.2rem;
+    }
+    .prep-empty {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: #7c765f;
+      font-style: italic;
+    }
+    .prep-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.8rem;
+    }
+    @media (max-width: 480px) {
+      .prep-table-wrap th,
+      .prep-table-wrap td {
+        padding: 0.4rem 0.3rem;
+        font-size: 0.8rem;
+      }
+      .prep-btn {
+        width: 26px;
+        height: 26px;
+        font-size: 0.9rem;
+      }
+      .prep-item-qty {
+        font-size: 0.95rem;
+        min-width: 1.8rem;
+      }
+    }
+  </style>
 </head>
 <body class="splash-active">
 
+<!-- ===== SPLASH SCREEN ===== -->
 <div class="splash" id="splash">
   <img class="splash-logo" src="images/logo-cafe.png" alt="Buddha Hut Cafe">
 </div>
 
+<!-- ===== HEADER ===== -->
 <header>
   <div class="logo"><img src="images/logo-cafe.png" alt="Buddha Hut Cafe logo">Buddha <span>Hut</span></div>
   <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
@@ -1202,74 +1177,65 @@
       <li><a href="#gallery">Gallery</a></li>
       <li><a href="#news">News</a></li>
       <li><a href="#about">About</a></li>
-      <li><a href="#hall">Hall</a></li>
       <li><a href="#hours">Hours &amp; Location</a></li>
       <li><a href="#contact">Order</a></li>
     </ul>
   </nav>
 </header>
 
+<!-- ===== HERO ===== -->
 <section class="hero">
-
   <div class="news-marquee" id="topAnnouncement" style="display:none;">
     <a class="news-marquee-track" id="topAnnouncementInner" href="#news"></a>
   </div>
-
   <div class="hero-viewport">
     <div class="hero-track" id="heroTrack">
-
       <div class="hero-card-wrap active" data-slide="0">
         <div class="hero-frame">
           <img class="hero-slide-img" src="images/hero-real1.jpg" alt="Deli sandwich">
         </div>
       </div>
-
       <div class="hero-card-wrap" data-slide="1">
         <div class="hero-frame">
           <img class="hero-slide-img" src="images/hero-real4.jpg" alt="Toasted deli sandwich">
         </div>
       </div>
-
       <div class="hero-card-wrap" data-slide="2">
         <div class="hero-frame">
           <img class="hero-slide-img" src="images/hero-real2.jpg" alt="Corn cheese sandwich">
         </div>
       </div>
-
       <div class="hero-card-wrap" data-slide="3">
         <div class="hero-frame">
           <img class="hero-slide-img" src="images/hero-real3.jpg" alt="Spicy chicken sandwich">
         </div>
       </div>
-
     </div>
   </div>
-
   <div class="hero-dots">
     <button class="hero-dot active" data-dot="0" aria-label="Slide 1"></button>
     <button class="hero-dot" data-dot="1" aria-label="Slide 2"></button>
     <button class="hero-dot" data-dot="2" aria-label="Slide 3"></button>
     <button class="hero-dot" data-dot="3" aria-label="Slide 4"></button>
   </div>
-
   <div class="hero-intro">
     <h1>Fresh Sandwiches, <em>Rooted</em> in Simplicity</h1>
-    <p>Fresh bread. Premium ingredients. Amazing taste.
-Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.</p>
+    <p>Fresh bread. Premium ingredients. Amazing taste. Handcrafted with care for every customer. Enjoy the perfect sandwich, every time.</p>
     <a href="#menu" class="btn">View the Menu</a>
   </div>
 </section>
 
+<!-- ===== QUOTE BANNER ===== -->
 <section class="quote-banner" id="quoteBanner" style="display:none;">
   <p class="quote-text" id="quoteText"></p>
   <p class="quote-author" id="quoteAuthor"></p>
 </section>
 
+<!-- ===== MENU ===== -->
 <section id="menu">
   <div class="panel">
     <h2 class="section-title">Our Menu</h2>
     <p class="section-sub">Crafted daily, served fresh</p>
-
     <div class="menu-category">Grilled Sandwiches</div>
     <div class="menu-grid">
       <div class="menu-item">
@@ -1393,7 +1359,6 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
         </div>
       </div>
     </div>
-
     <div class="menu-category">Signature Sandwiches</div>
     <div class="menu-grid">
       <div class="menu-item">
@@ -1481,7 +1446,6 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
         </div>
       </div>
     </div>
-
     <div class="menu-category">Sides &amp; Drinks</div>
     <div class="menu-grid">
       <div class="menu-item">
@@ -1572,6 +1536,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   </div>
 </section>
 
+<!-- ===== GALLERY ===== -->
 <section id="gallery">
   <div class="panel">
     <h2 class="section-title">Gallery</h2>
@@ -1587,6 +1552,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   </div>
 </section>
 
+<!-- ===== NEWS ===== -->
 <section id="news">
   <div class="panel">
     <h2 class="section-title">News &amp; Events</h2>
@@ -1597,6 +1563,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   </div>
 </section>
 
+<!-- ===== ABOUT ===== -->
 <section id="about">
   <div class="panel">
     <h2 class="section-title">About Buddha Hut</h2>
@@ -1615,32 +1582,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   </div>
 </section>
 
-<section id="hall">
-  <div class="panel">
-    <h2 class="section-title">First Floor Hall</h2>
-    <p class="section-sub">A calm space for yoga, meditation, dance &amp; meetings</p>
-    <div class="about-content">
-      <div class="text">
-        <p>Above the café, our first floor hall is a quiet, open space available for yoga sessions, meditation classes, dance practice, workshops, and small meetings. Bright, airy, and away from the café bustle — perfect for focused, mindful gatherings.</p>
-        <p>Note: this space is meant for classes, practice, and meetings — not a party or event hall. Contact us to check availability and book a slot.</p>
-      </div>
-      <div class="about-stats">
-        <div class="stat"><div class="num">🧘</div><div class="label">Yoga &amp; Meditation</div></div>
-        <div class="stat"><div class="num">💃</div><div class="label">Dance Classes</div></div>
-        <div class="stat"><div class="num">🤝</div><div class="label">Meetings &amp; Workshops</div></div>
-      </div>
-    </div>
-    <a href="tel:09710140150" class="btn" style="margin-top:2rem;display:inline-block;">Enquire About the Hall</a>
-
-    <div class="hall-slots">
-      <h3>Available Timings</h3>
-      <div id="hallSlotsList">
-        <p class="empty-note">Loading...</p>
-      </div>
-    </div>
-  </div>
-</section>
-
+<!-- ===== HOURS & LOCATION ===== -->
 <section id="hours">
   <div class="panel">
     <h2 class="section-title">Hours &amp; Location</h2>
@@ -1663,15 +1605,12 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
       </div>
     </div>
     <div class="map-frame">
-      <iframe
-        src="https://www.google.com/maps?q=2A,+Ponniamman+Koil+St,+C.Pallavaram,+Mallika+Nagar,+Pallavaram,+Chennai,+Tamil+Nadu+600043&output=embed"
-        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade" title="Buddha Hut location map">
-      </iframe>
+      <iframe src="https://www.google.com/maps?q=2A,+Ponniamman+Koil+St,+C.Pallavaram,+Mallika+Nagar,+Pallavaram,+Chennai,+Tamil+Nadu+600043&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Buddha Hut location map"></iframe>
     </div>
   </div>
 </section>
 
+<!-- ===== CTA ===== -->
 <section class="cta" id="contact">
   <div class="panel">
     <h2>Ready to Order?</h2>
@@ -1680,11 +1619,12 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   </div>
 </section>
 
+<!-- ===== ADMIN PANEL (with Prep List tab) ===== -->
 <section id="admin" style="display:none;">
   <div class="panel">
     <button class="admin-close-btn" id="adminCloseBtn" type="button" aria-label="Close admin panel">&times;</button>
     <h2 class="section-title">Admin</h2>
-    <p class="section-sub">Manage news, events &amp; hall availability</p>
+    <p class="section-sub">Manage orders, news, quotes &amp; prep</p>
 
     <div id="adminLoginBox" class="admin-login">
       <div class="form-row">
@@ -1700,13 +1640,15 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
         <button class="btn-sm" id="adminLogoutBtn" type="button">Log Out</button>
       </div>
 
+      <!-- Tabs: Orders, News, Quotes, Prep -->
       <div class="admin-tabs" id="adminTabs">
         <button class="admin-tab active" data-tab="orders" type="button">Orders</button>
         <button class="admin-tab" data-tab="news" type="button">News &amp; Events</button>
-        <button class="admin-tab" data-tab="hall" type="button">Hall</button>
         <button class="admin-tab" data-tab="quotes" type="button">Quotes</button>
+        <button class="admin-tab" data-tab="prep" type="button">🧑‍🍳 Prep List</button>
       </div>
 
+      <!-- ORDERS TAB -->
       <div class="admin-tab-panel" data-tab-panel="orders">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.6rem;">
           <h3 style="color:var(--accent-dark);">Orders</h3>
@@ -1721,6 +1663,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
         <div id="ordersAdminList"></div>
       </div>
 
+      <!-- NEWS TAB -->
       <div class="admin-tab-panel" data-tab-panel="news" style="display:none;text-align:left;">
         <h3 style="color:var(--accent-dark);margin-bottom:1rem;">Add News / Event</h3>
         <div class="form-row">
@@ -1740,38 +1683,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
         <div id="newsAdminList" style="margin-top:1.5rem;"></div>
       </div>
 
-      <div class="admin-tab-panel" data-tab-panel="hall" style="display:none;text-align:left;">
-        <h3 style="color:var(--accent-dark);margin-bottom:1rem;">Add Hall Slot</h3>
-        <div class="form-row">
-          <label for="hallDate">Date</label>
-          <input type="date" id="hallDate">
-        </div>
-        <div class="form-inline">
-          <div class="form-row">
-            <label for="hallStart">Start Time</label>
-            <input type="time" id="hallStart">
-          </div>
-          <div class="form-row">
-            <label for="hallEnd">End Time</label>
-            <input type="time" id="hallEnd">
-          </div>
-        </div>
-        <div class="form-row">
-          <label for="hallStatus">Status</label>
-          <select id="hallStatus">
-            <option value="available">Available</option>
-            <option value="booked">Booked</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label for="hallNote">Note (optional)</label>
-          <input type="text" id="hallNote">
-        </div>
-        <button class="btn" id="hallAddBtn" type="button">Add</button>
-        <p class="admin-msg" id="hallMsg"></p>
-        <div id="hallAdminList" style="margin-top:1.5rem;"></div>
-      </div>
-
+      <!-- QUOTES TAB -->
       <div class="admin-tab-panel" data-tab-panel="quotes" style="display:none;text-align:left;">
         <h3 style="color:var(--accent-dark);margin-bottom:1rem;">Add Positive Quote</h3>
         <div class="form-inline">
@@ -1788,25 +1700,72 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
         <p class="admin-msg" id="quoteMsg"></p>
         <div id="quoteAdminList" style="margin-top:1.5rem;"></div>
       </div>
+
+      <!-- ===== PREP LIST TAB (NEW) ===== -->
+      <div class="admin-tab-panel" data-tab-panel="prep" style="display:none;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.6rem;">
+          <h3 style="color:var(--accent-dark);">🧑‍🍳 Kitchen Prep List</h3>
+          <div style="display:flex;gap:0.4rem;">
+            <button class="btn-sm" id="prepRefreshBtn" type="button">⟳ Refresh</button>
+            <button class="btn-sm danger" id="prepClearAllBtn" type="button">✓ All Done</button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="prep-stats">
+          <span class="prep-stat">📦 Orders: <strong id="prepOrderCount">0</strong></span>
+          <span class="prep-stat">🧾 Total items: <strong id="prepTotalItems">0</strong></span>
+          <span class="prep-stat">⏳ To prepare: <strong id="prepPendingCount">0</strong></span>
+        </div>
+
+        <!-- Table -->
+        <div class="prep-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40%;">Item</th>
+                <th style="width:15%;text-align:center;">Qty</th>
+                <th style="width:45%;text-align:center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="prepTbody">
+              <tr><td colspan="3" class="prep-empty">Loading orders…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:0.7rem;color:#8a8467;text-align:right;padding:0.2rem 0.2rem 0;">← swipe →</div>
+
+        <div class="prep-actions-bar">
+          <span style="font-size:0.75rem;color:#7c765f;">tap + / − to adjust, ✓ to mark done</span>
+          <span style="font-size:0.7rem;color:#7c765f;">auto-refreshes every 30s</span>
+        </div>
+      </div>
+      <!-- end prep tab -->
     </div>
   </div>
 </section>
 
+<!-- ===== FOOTER ===== -->
 <footer>
   &copy; 2026 Buddha Hut Sandwiches. All rights reserved.
   <div><button class="admin-footer-link" id="adminFooterLink" type="button">Admin Login</button></div>
 </footer>
 
+<!-- ===== CART BAR ===== -->
 <div class="cart-bar" id="cartBar" style="display:none;">
   <div class="cart-bar-summary" id="cartSummary"></div>
+  <div class="cart-order-review" id="cartOrderReview" style="display:none;"></div>
   <div class="cart-bar-actions">
     <input type="text" id="cartCustomerName" placeholder="Your name (optional)">
-    <button class="btn" id="cartOrderBtn" type="button">Order via WhatsApp</button>
+    <button class="btn" id="cartOrderBtn" type="button">Review Order</button>
   </div>
   <div class="cart-order-msg" id="cartOrderMsg"></div>
 </div>
 
+<!-- ===== SCRIPTS ===== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  // ===== EXISTING SPLASH / NAV / HERO / CART LOGIC (kept) =====
   (function(){
     function setViewportHeight() {
       document.documentElement.style.setProperty('--vh', window.innerHeight * 0.01 + 'px');
@@ -1833,30 +1792,25 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   const navToggle = document.getElementById('navToggle');
   const siteNav = document.getElementById('siteNav');
   const navBackdrop = document.getElementById('navBackdrop');
-
   function closeNav() {
     navToggle.classList.remove('open');
     navToggle.setAttribute('aria-expanded', 'false');
     siteNav.classList.remove('open');
     navBackdrop.classList.remove('open');
   }
-
   navToggle.addEventListener('click', () => {
     const isOpen = siteNav.classList.toggle('open');
     navToggle.classList.toggle('open', isOpen);
     navBackdrop.classList.toggle('open', isOpen);
     navToggle.setAttribute('aria-expanded', String(isOpen));
   });
-
   navBackdrop.addEventListener('click', closeNav);
   siteNav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNav));
 
   const heroTrack = document.getElementById('heroTrack');
   const heroSlides = document.querySelectorAll('.hero-card-wrap');
   const heroDots = document.querySelectorAll('.hero-dot');
-  const heroViewport = document.querySelector('.hero-viewport');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   let heroIndex = 0;
   let heroTimer;
   const heroCount = heroSlides.length;
@@ -1867,7 +1821,6 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     heroSlides.forEach((slide, i) => {
       let diff = i - heroIndex;
       diff = ((diff + heroCount / 2 + heroCount) % heroCount) - heroCount / 2;
-
       if (reduceMotion) {
         const x = diff * 130;
         const scale = diff === 0 ? 1.1 : 0.8;
@@ -1888,7 +1841,10 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     heroDots[heroIndex].classList.add('active');
     updateHeroRing();
   }
-
+setInterval(() => {
+  loadAdminOrders();
+  loadPrepOrders();  // Refreshes prep list
+}, 30000);
   function startHeroTimer() {
     if (reduceMotion || heroSlides.length < 2) return;
     heroTimer = setInterval(() => goToSlide(heroIndex + 1), 4500);
@@ -1933,10 +1889,8 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
       panels.forEach(panel => panel.classList.add('in-view'));
     }, 800);
   });
-</script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
+  // ===== SUPABASE CLIENT =====
   const SUPABASE_URL = 'https://oujnbjwrjqodmpbunjaw.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_ydDQi-OOJ0LS6gSMJuFNxA_cQTbOyfR';
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -1962,30 +1916,29 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     return `${hour}:${m} ${ampm}`;
   }
 
-  // ---------- Public: News marquee (running horizontal ticker) ----------
+  function localDateKey(d) {
+    const dt = new Date(d);
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+
+  // ===== PUBLIC: news marquee, news, hall, quote =====
   async function loadTopAnnouncement() {
     const wrap = document.getElementById('topAnnouncement');
     const track = document.getElementById('topAnnouncementInner');
-
     const { data, error } = await sb
       .from('news_events')
       .select('*')
       .eq('is_active', true)
       .order('event_date', { ascending: true, nullsFirst: false })
       .order('created_at', { ascending: false });
-
     if (error || !data || data.length === 0) {
       wrap.style.display = 'none';
       return;
     }
-
-    track.textContent = data
-      .map(item => `📢 ${item.title}${item.body ? ' — ' + item.body : ''}`)
-      .join('     •     ');
+    track.textContent = data.map(item => `📢 ${item.title}${item.body ? ' — ' + item.body : ''}`).join('     •     ');
     wrap.style.display = 'block';
   }
 
-  // ---------- Public: News & Events ----------
   async function loadPublicNews() {
     const grid = document.getElementById('newsGrid');
     const { data, error } = await sb
@@ -1994,15 +1947,8 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
       .eq('is_active', true)
       .order('event_date', { ascending: true, nullsFirst: false })
       .order('created_at', { ascending: false });
-
-    if (error) {
-      grid.innerHTML = `<p class="empty-note">Unable to load news right now.</p>`;
-      return;
-    }
-    if (!data || data.length === 0) {
-      grid.innerHTML = `<p class="empty-note">No news or events posted yet — check back soon.</p>`;
-      return;
-    }
+    if (error) { grid.innerHTML = `<p class="empty-note">Unable to load news.</p>`; return; }
+    if (!data || data.length === 0) { grid.innerHTML = `<p class="empty-note">No news or events yet.</p>`; return; }
     grid.innerHTML = data.map(item => `
       <div class="news-card">
         ${item.event_date ? `<span class="news-date">${formatDate(item.event_date)}</span>` : ''}
@@ -2012,9 +1958,9 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     `).join('');
   }
 
-  // ---------- Public: Hall availability ----------
   async function loadPublicHallSlots() {
     const list = document.getElementById('hallSlotsList');
+    if (!list) return;
     const today = new Date().toISOString().slice(0, 10);
     const { data, error } = await sb
       .from('hall_availability')
@@ -2022,15 +1968,8 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
       .gte('date', today)
       .order('date', { ascending: true })
       .order('start_time', { ascending: true });
-
-    if (error) {
-      list.innerHTML = `<p class="empty-note">Unable to load availability right now.</p>`;
-      return;
-    }
-    if (!data || data.length === 0) {
-      list.innerHTML = `<p class="empty-note">No upcoming slots posted yet — call us to check availability.</p>`;
-      return;
-    }
+    if (error) { list.innerHTML = `<p class="empty-note">Unable to load availability.</p>`; return; }
+    if (!data || data.length === 0) { list.innerHTML = `<p class="empty-note">No upcoming slots.</p>`; return; }
     list.innerHTML = data.map(slot => `
       <div class="slot-row">
         <span>${formatDate(slot.date)} &middot; ${formatTime(slot.start_time)} – ${formatTime(slot.end_time)}${slot.note ? ` &middot; ${escapeHtml(slot.note)}` : ''}</span>
@@ -2039,14 +1978,9 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     `).join('');
   }
 
-  // ---------- Public: Quote banner ----------
   async function loadPublicQuote() {
     const banner = document.getElementById('quoteBanner');
-    const { data, error } = await sb
-      .from('quotes')
-      .select('*')
-      .eq('is_active', true);
-
+    const { data, error } = await sb.from('quotes').select('*').eq('is_active', true);
     if (error || !data || data.length === 0) return;
     const pick = data[Math.floor(Math.random() * data.length)];
     document.getElementById('quoteText').textContent = pick.quote_text;
@@ -2059,8 +1993,8 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   loadPublicHallSlots();
   loadPublicQuote();
 
-  // ---------- Cart & WhatsApp checkout ----------
-  const WHATSAPP_NUMBER = '919940456502'; // TEMP: testing number, revert to 919710140150 before going live
+  // ===== CART =====
+  const WHATSAPP_NUMBER = '919940456502';
   const cart = {};
   const cartBar = document.getElementById('cartBar');
   const cartSummary = document.getElementById('cartSummary');
@@ -2092,20 +2026,46 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
         cart[name].qty = qty;
         valEl.textContent = qty;
         cartOrderMsg.textContent = '';
+        resetCheckoutFlow();
         renderCartBar();
       });
     });
   });
 
+  // Checkout is a 3-step flow driven by cartOrderBtn's data-mode:
+  //   (no mode) -> "review": show an itemized summary before any money moves.
+  //   "review"  -> "sent":   open the UPI app to collect payment.
+  //   "sent"    -> done:     customer confirms they paid, we save the order
+  //                          and send the WhatsApp notification in one shot —
+  //                          nothing to reconfirm after that WhatsApp message.
+  const UPI_VPA = 'majalajames@okhdfcbank';
+  const UPI_PAYEE_NAME = 'Buddha Hut';
+
   let pendingOrder = null;
   const cartOrderBtn = document.getElementById('cartOrderBtn');
+  const cartOrderReview = document.getElementById('cartOrderReview');
 
   cartOrderBtn.addEventListener('click', () => {
-    if (cartOrderBtn.getAttribute('data-mode') === 'confirm') {
-      confirmPendingOrder();
-      return;
+    const mode = cartOrderBtn.getAttribute('data-mode');
+    if (mode === 'review') {
+      payPendingOrder();
+    } else if (mode === 'sent') {
+      finalizePendingOrder();
+    } else {
+      startReview();
     }
+  });
 
+  function resetCheckoutFlow() {
+    if (!pendingOrder) return;
+    pendingOrder = null;
+    cartOrderReview.style.display = 'none';
+    cartOrderReview.innerHTML = '';
+    cartOrderBtn.textContent = 'Review Order';
+    cartOrderBtn.removeAttribute('data-mode');
+  }
+
+  function startReview() {
     const items = Object.keys(cart)
       .filter(name => cart[name].qty > 0)
       .map(name => ({ name, price: cart[name].price, qty: cart[name].qty }));
@@ -2117,49 +2077,81 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     const orderNo = 'BH-' + Date.now().toString().slice(-6);
     pendingOrder = { orderNo, items, total, customerName };
 
-    const adminLink = `${location.origin}${location.pathname}?order=${encodeURIComponent(orderNo)}#admin`;
-    const lines = items.map(it => `${it.qty} x ${it.name} — ₹${it.price * it.qty}`).join('\n');
-    const message =
-      `New order ${orderNo}\n\n${lines}\n\nTotal: ₹${total}` +
-      (customerName ? `\nName: ${customerName}` : '') +
-      `\n\nManage this order: ${adminLink}`;
+    const lines = items.map(it =>
+      `<div class="review-line"><span>${it.qty} x ${escapeHtml(it.name)}</span><span>₹${it.price * it.qty}</span></div>`
+    ).join('');
+    cartOrderReview.innerHTML = lines + `<div class="review-total"><span>Total</span><span>₹${total}</span></div>`;
+    cartOrderReview.style.removeProperty('display');
 
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+    cartOrderBtn.textContent = `Pay ₹${total} via UPI`;
+    cartOrderBtn.setAttribute('data-mode', 'review');
+    cartOrderMsg.textContent = `Order ${orderNo} — check the items above, then pay to continue.`;
+  }
 
-    cartOrderBtn.textContent = "I've sent it — Confirm Order";
-    cartOrderBtn.setAttribute('data-mode', 'confirm');
-    cartOrderMsg.textContent = `Order ${orderNo} — send the WhatsApp message, then come back and confirm here.`;
-  });
-
-  async function confirmPendingOrder() {
+  function payPendingOrder() {
     if (!pendingOrder) return;
-    cartOrderMsg.textContent = 'Confirming order...';
+
+    const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}` +
+      `&am=${pendingOrder.total}&cu=INR&tn=${encodeURIComponent('Order ' + pendingOrder.orderNo)}`;
+    window.location.href = upiLink;
+
+    cartOrderBtn.textContent = "I've Paid — Send Order";
+    cartOrderBtn.setAttribute('data-mode', 'sent');
+    cartOrderMsg.textContent = `Opening your UPI app for ₹${pendingOrder.total}. Once payment is done, come back and tap the button.`;
+  }
+
+  async function finalizePendingOrder() {
+    if (!pendingOrder) return;
+    cartOrderBtn.disabled = true;
+    cartOrderMsg.textContent = 'Saving your order...';
 
     const { error } = await sb.from('orders').insert({
       order_no: pendingOrder.orderNo,
       items: pendingOrder.items,
       total: pendingOrder.total,
-      upi_link: '',
+      upi_link: UPI_VPA,
       customer_name: pendingOrder.customerName,
-      status: 'awaiting_payment'
+      status: 'paid'
     });
 
+    cartOrderBtn.disabled = false;
+
     if (error) {
-      cartOrderMsg.textContent = 'Could not confirm order: ' + error.message;
+      cartOrderMsg.textContent = 'Could not save order: ' + error.message;
       return;
     }
 
-    cartOrderMsg.textContent = `Order ${pendingOrder.orderNo} confirmed — we'll be in touch on WhatsApp.`;
+    const adminLink = `${location.origin}${location.pathname}?order=${encodeURIComponent(pendingOrder.orderNo)}#admin`;
+    const lines = pendingOrder.items.map(it => `${it.qty} x ${it.name} — ₹${it.price * it.qty}`).join('\n');
+    const message =
+      `New order ${pendingOrder.orderNo} — PAID via UPI\n\n${lines}\n\nTotal: ₹${pendingOrder.total}` +
+      (pendingOrder.customerName ? `\nName: ${pendingOrder.customerName}` : '') +
+      `\n\nManage this order: ${adminLink}`;
+
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+
+    const sentOrderNo = pendingOrder.orderNo;
+    cartOrderMsg.textContent = `Order ${sentOrderNo} sent — we'll get started on it!`;
     pendingOrder = null;
-    cartOrderBtn.textContent = 'Order via WhatsApp';
+    cartOrderReview.style.display = 'none';
+    cartOrderReview.innerHTML = '';
+    cartOrderBtn.textContent = 'Review Order';
     cartOrderBtn.removeAttribute('data-mode');
-    Object.keys(cart).forEach(name => { cart[name].qty = 0; });
-    document.querySelectorAll('.qty-stepper .qty-val').forEach(el => { el.textContent = '0'; });
-    document.getElementById('cartCustomerName').value = '';
-    renderCartBar();
+
+    // Keep the confirmation visible for a few seconds before clearing the
+    // cart — clearing it immediately would hide the whole bar (renderCartBar
+    // sets display:none once qty is 0) before the customer ever sees it.
+    setTimeout(() => {
+      if (cartOrderMsg.textContent !== `Order ${sentOrderNo} sent — we'll get started on it!`) return;
+      Object.keys(cart).forEach(name => { cart[name].qty = 0; });
+      document.querySelectorAll('.qty-stepper .qty-val').forEach(el => { el.textContent = '0'; });
+      document.getElementById('cartCustomerName').value = '';
+      cartOrderMsg.textContent = '';
+      renderCartBar();
+    }, 4000);
   }
 
-  // ---------- Admin ----------
+  // ===== ADMIN =====
   const adminSection = document.getElementById('admin');
   const adminLoginBox = document.getElementById('adminLoginBox');
   const adminPanelBox = document.getElementById('adminPanelBox');
@@ -2221,16 +2213,22 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
 
   let ordersAutoRefreshTimer = null;
 
-  sb.auth.onAuthStateChange((_event, session) => {
+  sb.auth.onAuthStateChange(async (_event, session) => {
     if (session) {
       adminLoginBox.style.display = 'none';
       adminPanelBox.style.display = 'block';
       loadAdminNews();
       loadAdminHallSlots();
       loadAdminQuotes();
+      await closeOverdueOrders(); // close out any orders left open from a previous day
       loadAdminOrders();
+      loadPrepOrders(); // load prep list on login
       if (!ordersAutoRefreshTimer) {
-        ordersAutoRefreshTimer = setInterval(loadAdminOrders, 30000);
+        ordersAutoRefreshTimer = setInterval(async () => {
+          await closeOverdueOrders();
+          loadAdminOrders();
+          loadPrepOrders();
+        }, 30000);
       }
     } else {
       adminLoginBox.style.display = 'block';
@@ -2244,19 +2242,11 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
 
   document.getElementById('ordersRefreshBtn').addEventListener('click', loadAdminOrders);
 
-
-  // ---- Admin: News & Events CRUD ----
+  // ---- Admin: News ----
   async function loadAdminNews() {
     const list = document.getElementById('newsAdminList');
-    const { data, error } = await sb
-      .from('news_events')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
-      return;
-    }
+    const { data, error } = await sb.from('news_events').select('*').order('created_at', { ascending: false });
+    if (error) { list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`; return; }
     list.innerHTML = (data || []).map(item => `
       <div class="admin-list-item">
         <div>
@@ -2321,19 +2311,12 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     loadTopAnnouncement();
   });
 
-  // ---- Admin: Hall availability CRUD ----
+  // ---- Admin: Hall (kept for reference but hidden) ----
   async function loadAdminHallSlots() {
     const list = document.getElementById('hallAdminList');
-    const { data, error } = await sb
-      .from('hall_availability')
-      .select('*')
-      .order('date', { ascending: true })
-      .order('start_time', { ascending: true });
-
-    if (error) {
-      list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
-      return;
-    }
+    if (!list) return;
+    const { data, error } = await sb.from('hall_availability').select('*').order('date', { ascending: true }).order('start_time', { ascending: true });
+    if (error) { list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`; return; }
     list.innerHTML = (data || []).map(slot => `
       <div class="admin-list-item">
         <div>
@@ -2367,48 +2350,11 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     });
   }
 
-  document.getElementById('hallAddBtn').addEventListener('click', async () => {
-    const date = document.getElementById('hallDate').value;
-    const start_time = document.getElementById('hallStart').value;
-    const end_time = document.getElementById('hallEnd').value;
-    const status = document.getElementById('hallStatus').value;
-    const note = document.getElementById('hallNote').value.trim() || null;
-    const msg = document.getElementById('hallMsg');
-    msg.textContent = '';
-    msg.className = 'admin-msg';
-    if (!date || !start_time || !end_time) {
-      msg.textContent = 'Date, start and end time are required.';
-      msg.className = 'admin-msg error';
-      return;
-    }
-    const { error } = await sb.from('hall_availability').insert({ date, start_time, end_time, status, note });
-    if (error) {
-      msg.textContent = error.message;
-      msg.className = 'admin-msg error';
-      return;
-    }
-    msg.textContent = 'Added.';
-    msg.className = 'admin-msg success';
-    document.getElementById('hallDate').value = '';
-    document.getElementById('hallStart').value = '';
-    document.getElementById('hallEnd').value = '';
-    document.getElementById('hallNote').value = '';
-    loadAdminHallSlots();
-    loadPublicHallSlots();
-  });
-
-  // ---- Admin: Quotes CRUD ----
+  // ---- Admin: Quotes ----
   async function loadAdminQuotes() {
     const list = document.getElementById('quoteAdminList');
-    const { data, error } = await sb
-      .from('quotes')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
-      return;
-    }
+    const { data, error } = await sb.from('quotes').select('*').order('created_at', { ascending: false });
+    if (error) { list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`; return; }
     list.innerHTML = (data || []).map(q => `
       <div class="admin-list-item">
         <div>
@@ -2465,12 +2411,25 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
     loadAdminQuotes();
   });
 
-  // ---- Admin: Orders ----
-  function localDateKey(d) {
-    const dt = new Date(d);
-    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  // Auto-closes any order left open (not completed/cancelled) from a
+  // previous day, so yesterday's leftovers stop showing up in today's
+  // Prep List / order stats once the day has rolled over.
+  async function closeOverdueOrders() {
+    const { data, error } = await sb
+      .from('orders')
+      .select('id, status, created_at');
+    if (error || !data) return;
+
+    const todayKey = localDateKey(new Date());
+    const staleIds = data
+      .filter(o => o.status !== 'cancelled' && o.status !== 'completed' && localDateKey(o.created_at) !== todayKey)
+      .map(o => o.id);
+    if (staleIds.length === 0) return;
+
+    await sb.from('orders').update({ status: 'completed' }).in('id', staleIds);
   }
 
+  // ---- Admin: Orders ----
   const ordersDateFilter = document.getElementById('ordersDateFilter');
   ordersDateFilter.value = localDateKey(new Date());
 
@@ -2483,39 +2442,31 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
   async function loadAdminOrders() {
     const list = document.getElementById('ordersAdminList');
     const stats = document.getElementById('orderStats');
-    const { data, error } = await sb
-      .from('orders')
-      .select('*')
-      .order('created_at', { ascending: false });
-
+    const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
     if (error) {
       stats.innerHTML = '';
       list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
       return;
     }
-
     const allOrders = data || [];
     const todayKey = localDateKey(new Date());
-
-    // If a WhatsApp deep link is pointing at an order, jump the date filter to that order's day.
     if (highlightOrderNo) {
       const target = allOrders.find(o => o.order_no === highlightOrderNo);
       if (target) ordersDateFilter.value = localDateKey(target.created_at);
     }
-
     const selectedDate = ordersDateFilter.value || todayKey;
     const orders = allOrders.filter(o => localDateKey(o.created_at) === selectedDate);
     const activeOrders = orders.filter(o => o.status !== 'cancelled');
-    const activeAllOrders = allOrders.filter(o => o.status !== 'cancelled');
+    const completedOrders = activeOrders.filter(o => o.status === 'completed');
     const selectedRevenue = activeOrders.reduce((sum, o) => sum + Number(o.total), 0);
-    const allRevenue = activeAllOrders.reduce((sum, o) => sum + Number(o.total), 0);
+    const completedRevenue = completedOrders.reduce((sum, o) => sum + Number(o.total), 0);
     const dateLabel = selectedDate === todayKey ? 'Today' : formatDate(selectedDate);
 
     stats.innerHTML = `
       <div class="order-stat"><div class="num">${activeOrders.length}</div><div class="label">Orders (${dateLabel})</div></div>
       <div class="order-stat"><div class="num">₹${selectedRevenue}</div><div class="label">Total (${dateLabel})</div></div>
-      <div class="order-stat"><div class="num">${activeAllOrders.length}</div><div class="label">Total Orders</div></div>
-      <div class="order-stat"><div class="num">₹${allRevenue}</div><div class="label">Total Revenue</div></div>
+      <div class="order-stat"><div class="num">${completedOrders.length}</div><div class="label">Completed (${dateLabel})</div></div>
+      <div class="order-stat"><div class="num">₹${completedRevenue}</div><div class="label">Completed Revenue (${dateLabel})</div></div>
     `;
 
     if (orders.length === 0) {
@@ -2557,6 +2508,7 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
         const status = btn.getAttribute('data-status');
         await sb.from('orders').update({ status }).eq('id', id);
         loadAdminOrders();
+        loadPrepOrders(); // refresh prep list after status change
       });
     });
 
@@ -2565,7 +2517,174 @@ Handcrafted with care for every customer.Enjoy the perfect sandwich, every time.
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
-</script>
 
+  // ================================================================
+  // ===== PREP LIST LOGIC (consolidated kitchen view, DB-persisted) =====
+  // ================================================================
+  // Prepared progress is stored per line item as `line.prepared` inside
+  // each order's `items` jsonb column. All mutations go through the
+  // prep_adjust_qty / prep_mark_item_done / prep_mark_all_done Postgres
+  // functions (see supabase/schema.sql), which pick the target order line
+  // and update it under a `for update` row lock in a single transaction.
+  // That keeps two admin devices tapping the same item at the same time
+  // from both grabbing the same unprepared unit — the decision of "which
+  // line gets touched" happens inside Postgres, not in this client.
+  let prepGroupedMap = new Map();    // key: itemName, value: { remaining, orderIds: Set }
+  let prepBusy = false;              // guards against double-firing while an RPC is in flight
+
+  function buildPrepList(orders) {
+    const map = new Map();
+    for (const order of orders) {
+      if (!order.items || !Array.isArray(order.items)) continue;
+      for (const line of order.items) {
+        const qty = Number(line.qty) || 0;
+        if (qty <= 0) continue;
+        const prepared = Math.min(Number(line.prepared) || 0, qty);
+        const remaining = qty - prepared;
+        if (remaining <= 0) continue;
+        const name = line.name || 'Unnamed';
+        if (!map.has(name)) {
+          map.set(name, { remaining: 0, orderIds: new Set() });
+        }
+        const entry = map.get(name);
+        entry.remaining += remaining;
+        entry.orderIds.add(order.id);
+      }
+    }
+    return new Map([...map.entries()].sort((a, b) => a[0].localeCompare(b[0])));
+  }
+
+  function renderPrepTable() {
+    const tbody = document.getElementById('prepTbody');
+    if (!tbody) return;
+
+    if (!prepGroupedMap || prepGroupedMap.size === 0) {
+      tbody.innerHTML = `<tr><td colspan="3" class="prep-empty">✅ All prepared! No items to show.</td></tr>`;
+      updatePrepStats();
+      return;
+    }
+
+    let html = '';
+    for (const [name, entry] of prepGroupedMap) {
+      const qty = entry.remaining;
+      const orderCount = entry.orderIds.size;
+      html += `<tr data-item="${encodeURIComponent(name)}">
+        <td>
+          <span class="prep-item-name">
+            ${escapeHtml(name)}
+            <span class="prep-order-badge">${orderCount} order${orderCount > 1 ? 's' : ''}</span>
+          </span>
+        </td>
+        <td style="text-align:center;"><span class="prep-item-qty">${qty}</span></td>
+        <td style="text-align:center;">
+          <div class="prep-qty-actions">
+            <button class="prep-btn dec" data-prep-action="dec" data-prep-name="${encodeURIComponent(name)}" aria-label="decrease">−</button>
+            <button class="prep-btn inc" data-prep-action="inc" data-prep-name="${encodeURIComponent(name)}" aria-label="increase">+</button>
+            <button class="prep-btn done" data-prep-action="done" data-prep-name="${encodeURIComponent(name)}" aria-label="mark prepared">✓</button>
+          </div>
+        </td>
+      </tr>`;
+    }
+    tbody.innerHTML = html;
+    updatePrepStats();
+  }
+
+  function updatePrepStats() {
+    const orderCountEl = document.getElementById('prepOrderCount');
+    const totalItemsEl = document.getElementById('prepTotalItems');
+    const pendingCountEl = document.getElementById('prepPendingCount');
+    if (orderCountEl) {
+      const allOrderIds = new Set();
+      for (const [, entry] of prepGroupedMap) {
+        for (const id of entry.orderIds) allOrderIds.add(id);
+      }
+      orderCountEl.textContent = allOrderIds.size;
+    }
+    let total = 0;
+    for (const [, entry] of prepGroupedMap) total += entry.remaining;
+    if (totalItemsEl) totalItemsEl.textContent = total;
+    if (pendingCountEl) pendingCountEl.textContent = total;
+  }
+
+  async function runPrepAction(rpcFn) {
+    if (prepBusy) return;
+    prepBusy = true;
+    try {
+      const { error } = await rpcFn();
+      if (error) {
+        console.error('Prep action failed:', error);
+        alert('⚠️ Could not save prep progress. Please refresh and try again.');
+      }
+      await loadPrepOrders();
+    } finally {
+      prepBusy = false;
+    }
+  }
+
+  // delta < 0 (dec button): mark one more unit of this item as prepared.
+  // delta > 0 (inc button): undo — mark one unit as not-yet-prepared again.
+  async function prepAdjustQty(itemName, delta) {
+    await runPrepAction(() => sb.rpc('prep_adjust_qty', { p_item_name: itemName, p_delta: delta }));
+  }
+
+  async function prepMarkItemDone(itemName) {
+    await runPrepAction(() => sb.rpc('prep_mark_item_done', { p_item_name: itemName }));
+  }
+
+  async function prepMarkAllDone() {
+    if (prepGroupedMap.size === 0) return;
+    if (!confirm('Mark all items as prepared? This will clear the prep list.')) return;
+    await runPrepAction(() => sb.rpc('prep_mark_all_done'));
+  }
+
+  async function loadPrepOrders() {
+    const { data, error } = await sb
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      const tbody = document.getElementById('prepTbody');
+      if (tbody) tbody.innerHTML = `<tr><td colspan="3" class="prep-empty">⚠️ ${escapeHtml(error.message)}</td></tr>`;
+      return;
+    }
+
+    const all = data || [];
+    // Only include orders that are NOT cancelled AND NOT completed (active orders)
+    const activeOrders = all.filter(o => o.status !== 'cancelled' && o.status !== 'completed');
+    prepGroupedMap = buildPrepList(activeOrders);
+    renderPrepTable();
+  }
+
+  // ---- Prep event delegation (clicks on prep buttons) ----
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('[data-prep-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-prep-action');
+    const nameEnc = btn.getAttribute('data-prep-name');
+    if (!nameEnc) return;
+    const itemName = decodeURIComponent(nameEnc);
+
+    if (action === 'inc') prepAdjustQty(itemName, 1);
+    else if (action === 'dec') prepAdjustQty(itemName, -1);
+    else if (action === 'done') prepMarkItemDone(itemName);
+  });
+
+  // ---- Wire up prep buttons ----
+  document.getElementById('prepRefreshBtn').addEventListener('click', loadPrepOrders);
+  document.getElementById('prepClearAllBtn').addEventListener('click', prepMarkAllDone);
+
+  // ---- Load prep when tab is clicked ----
+  document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      if (this.getAttribute('data-tab') === 'prep') {
+        loadPrepOrders();
+      }
+    });
+  });
+
+  // ---- Also load prep after login (already called in auth state change) ----
+  console.log('Prep List ready — consolidated kitchen view.');
+</script>
 </body>
 </html>
