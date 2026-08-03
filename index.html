@@ -575,6 +575,7 @@
       border-color:var(--accent);
       color:#fff;
       font-weight:700;
+      box-shadow:0 0 0 2px rgba(216,226,150,0.6);
     }
     @media (max-width:600px){
       .cart-bar{
@@ -965,6 +966,16 @@
     .order-status.paid{ background:var(--accent); }
     .order-status.completed{ background:#4e5c2c; }
     .order-status.cancelled{ background:#a33; }
+    .payment-method-badge{
+      font-size:0.75rem;
+      letter-spacing:0.3px;
+      padding:0.2rem 0.6rem;
+      border-radius:20px;
+      color:var(--cream);
+      background:#5a6b7a;
+    }
+    .payment-method-badge.cash{ background:#7a5c2c; }
+    .payment-method-badge.upi{ background:#2c5c7a; }
     .order-actions{
       display:flex;
       gap:0.4rem;
@@ -1891,7 +1902,10 @@ setInterval(() => {
   //                          and send the WhatsApp notification in one shot —
   //                          nothing to reconfirm after that WhatsApp message.
   const UPI_VPA = 'majalajames@okhdfcbank';
-  const UPI_PAYEE_NAME = 'Buddha Hut';
+  // Must match the name this VPA is actually registered under with the
+  // bank — some UPI apps silently fail the transaction if the pn param
+  // doesn't match the verified account holder name.
+  const UPI_PAYEE_NAME = 'Majala James';
 
   let pendingOrder = null;
   let selectedPaymentMethod = 'cash'; // 'cash' | 'upi' — chosen in the review step
@@ -1901,9 +1915,10 @@ setInterval(() => {
   const cartCancelBtn = document.getElementById('cartCancelBtn');
 
   function renderPaymentMethodChooser() {
+    const isCash = selectedPaymentMethod === 'cash';
     cartPaymentMethod.innerHTML = `
-      <button type="button" class="payment-method-btn${selectedPaymentMethod === 'cash' ? ' active' : ''}" data-method="cash">💵 Pay with Cash</button>
-      <button type="button" class="payment-method-btn${selectedPaymentMethod === 'upi' ? ' active' : ''}" data-method="upi">📱 Pay with UPI</button>
+      <button type="button" class="payment-method-btn${isCash ? ' active' : ''}" data-method="cash">${isCash ? '✓ ' : ''}💵 Pay with Cash</button>
+      <button type="button" class="payment-method-btn${!isCash ? ' active' : ''}" data-method="upi">${!isCash ? '✓ ' : ''}📱 Pay with UPI</button>
     `;
   }
 
@@ -2711,6 +2726,7 @@ setInterval(() => {
           <div class="order-top">
             <strong>${escapeHtml(order.order_no)}</strong>
             <span class="order-status ${order.status}">${order.status.replace('_', ' ')}</span>
+            <span class="payment-method-badge ${order.upi_link ? 'upi' : 'cash'}">${order.upi_link ? '📱 UPI' : '💵 Cash'}</span>
           </div>
           <div class="order-lines">${lines}</div>
           <div class="meta">Total: ₹${order.total}${order.customer_name ? ' · ' + escapeHtml(order.customer_name) : ''} · ${new Date(order.created_at).toLocaleString('en-IN')}</div>
