@@ -420,6 +420,30 @@
       background:var(--dark); color:var(--cream); padding:0.6rem 1rem; border-radius:20px;
       font-size:0.85rem; box-shadow:0 6px 18px rgba(0,0,0,0.3); max-width:90vw; text-align:center;
     }
+
+    /* ===== Light background (same faded bamboo as the website) =====
+       Text that was cream-on-dark becomes dark green on the light page. */
+    body{ background:#f6f8ee; }
+    body::before{
+      background:
+        linear-gradient(rgba(246,248,238,0.80), rgba(246,248,238,0.80)),
+        url('images/bamboo.png') center / cover no-repeat;
+    }
+    .on-photo{ color:#3d4a22; text-shadow:none; }
+    .intro h1{ color:#3d4a22; text-shadow:none; }
+    .intro p{ color:#6b6b55; text-shadow:none; }
+    .cat-title{ color:#4a5a28; border-left-color:#7a8c4b; text-shadow:none; }
+    .cat-count{ color:#7c765f; }
+    .empty{ color:#4f4d3c; }
+    .back{ color:#4a5a28; text-shadow:none; }
+    .fine{ color:#6b6b55; text-shadow:none; }
+    .placed h1{ color:#3d4a22; text-shadow:none; }
+    .placed p{ color:#6b6b55; text-shadow:none; }
+    .hero-dot{ border-color:#7a8c4b; }
+    .hero-dot.active{
+      background:#7a8c4b; border-color:#7a8c4b;
+      box-shadow:0 0 8px rgba(122,140,75,0.5);
+    }
   </style>
 </head>
 <body>
@@ -910,6 +934,11 @@
 
   // ===== CHECKOUT =====
   function renderCheckout() {
+    // If the earlier check failed, check again when the customer reaches checkout.
+    if (onlinePayAvailable === false && ONLINE_PAY_ALLOWED) {
+      onlinePayAvailable = null;
+      checkOnlinePayments();
+    }
     $('cartLines').innerHTML = cartEntries().map(({ item, qty }) => `
       <div class="line">
         <div class="ln-name">${escapeHtml(item.name)}<small>${money(item.price)} each</small></div>
@@ -1113,11 +1142,16 @@
       if (!$('checkoutView').hidden) { renderPayOptions(); updatePlaceButton(); }
       return;
     }
-    try {
-      const r = await callPayments({ action: 'ping' });
-      onlinePayAvailable = !!(r && r.enabled);
-    } catch (e) {
-      onlinePayAvailable = false;
+    // A weak mobile signal can make one check fail, so try up to 3 times.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const r = await callPayments({ action: 'ping' });
+        onlinePayAvailable = !!(r && r.enabled);
+        break;
+      } catch (e) {
+        onlinePayAvailable = false;
+        if (attempt < 2) await new Promise((res) => setTimeout(res, 1500 * (attempt + 1)));
+      }
     }
     if (!$('checkoutView').hidden) { renderPayOptions(); updatePlaceButton(); }
   }
