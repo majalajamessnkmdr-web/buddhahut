@@ -1554,6 +1554,28 @@
     body:not(.admin-mode) #news .empty-note{ color:#4f4d3c; }
     body:not(.admin-mode) .crave-heading{ color:#3d4a22; text-shadow:none; }
     body:not(.admin-mode) .crave-sub{ color:#6b6b55; text-shadow:none; }
+
+    /* ===== Admin page: plain white, light header ===== */
+    body.admin-mode{ background:#ffffff !important; background-image:none !important; }
+    body.admin-mode #admin{ background:#ffffff !important; }
+    body.admin-mode #admin .panel{
+      background:#ffffff !important;
+      backdrop-filter:none !important;
+      -webkit-backdrop-filter:none !important;
+      box-shadow:none !important;
+      border:none !important;
+      margin-top:0.2rem !important;
+    }
+    body.admin-mode .admin-page-head{
+      background:#7a8c4b;
+      color:#ffffff;
+      box-shadow:0 2px 8px rgba(44,42,31,0.15);
+    }
+    body.admin-mode .admin-page-head .brand strong span{ color:#eef4d6; }
+    body.admin-mode .admin-page-head .brand small{ color:#eef2e0; }
+    body.admin-mode .admin-page-head .top-link{
+      color:#ffffff; border-color:rgba(255,255,255,0.7);
+    }
   </style>
 </head>
 <body class="splash-active">
@@ -1718,7 +1740,7 @@
       <div class="info-block">
         <h3>Location</h3>
         <p>2A, Ponniamman Koil St, C.Pallavaram, Mallika Nagar<br>Pallavaram, Chennai, Tamil Nadu 600043</p>
-        <p style="margin-top:1rem;">Phone: 097101 40150<br>Email: hello@buddhahut.com</p>
+        <p style="margin-top:1rem;">Phone: 097101 40150<br>Email: <a href="mailto:watermoon4477@gmail.com">watermoon4477@gmail.com</a></p>
       </div>
     </div>
     <div class="map-frame">
@@ -2643,7 +2665,7 @@
     adminSection.style.display = 'block';
   }
 
-  const ADMIN_EMAIL = 'hello@buddhahut.com';
+  const ADMIN_EMAIL = 'watermoon4477@gmail.com';
 
   document.getElementById('adminLoginBtn').addEventListener('click', async () => {
     const password = document.getElementById('adminPassword').value;
