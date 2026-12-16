@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Admin · Buddha Hut</title>
+  <script>
+    // The admin panel lives in index.html; ?admin shows it as its own page.
+    location.replace('index.html?admin' + (location.search ? '&' + location.search.slice(1) : '') + location.hash);
+  </script>
+  <meta http-equiv="refresh" content="0;url=index.html?admin">
+</head>
+<body></body>
+</html>

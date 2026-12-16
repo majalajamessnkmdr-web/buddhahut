@@ -1305,7 +1305,7 @@
         `New ${orderTypeLabel(o)} order ${o.order_no} — ${payNote}\n\n${lines}\n\nTotal: ${money(o.total)}` +
         (o.customer_name ? `\nName: ${o.customer_name}` : '') +
         `\n\nTrack: ${base}order.html?track=${o.id}` +
-        `\nManage: ${base}index.html?order=${encodeURIComponent(o.order_no)}#admin`;
+        `\nManage: ${base}admin.html?order=${encodeURIComponent(o.order_no)}`;
       wa.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
   }

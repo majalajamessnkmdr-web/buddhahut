@@ -974,6 +974,54 @@
     #admin .panel{
       position:relative;
     }
+    /* ----- Admin page (admin.html → index.html?admin) ----- */
+    .admin-page-head{ display:none; }
+    body.admin-mode > *:not(#admin):not(script){ display:none !important; }
+    body.admin-mode #admin{
+      display:block !important;
+      padding:0 0 2rem;
+      min-height:100vh;
+      background:rgba(28,32,19,0.35);
+    }
+    /* Admin card: soft see-through white (frosted glass) over the bamboo. */
+    #admin .panel{
+      background:rgba(255,255,255,0.5) !important;
+      backdrop-filter:blur(6px);
+      -webkit-backdrop-filter:blur(6px);
+      opacity:1 !important;
+    }
+    body.admin-mode #admin .panel{
+      box-shadow:0 6px 24px rgba(0,0,0,0.28);
+      opacity:1;
+      transform:none;
+      max-width:900px;
+      margin:0.8rem auto 0;
+    }
+    body.admin-mode .admin-close-btn{ display:none; }
+    body.admin-mode #admin.logged-in .admin-top-bar{ right:1.2rem; }
+    body.admin-mode #admin.logged-in .section-title{ padding-right:5rem; }
+    body.admin-mode .admin-page-head{
+      position:sticky; top:0; z-index:50;
+      display:flex; align-items:center; gap:0.7rem;
+      background:var(--dark);
+      color:var(--cream);
+      padding:0.7rem 1rem;
+      padding-top:calc(0.7rem + env(safe-area-inset-top, 0px));
+    }
+    .admin-page-head img{ height:40px; width:auto; }
+    .admin-page-head .brand{ flex:1; min-width:0; }
+    .admin-page-head .brand strong{ display:block; font-size:1.15rem; letter-spacing:0.5px; }
+    .admin-page-head .brand strong span{ color:#c9d68a; }
+    .admin-page-head .brand small{ font-size:0.75rem; color:#cfc9b3; letter-spacing:0.3px; }
+    .admin-page-head .top-link{
+      font-size:0.8rem; color:#c9d68a;
+      border:1px solid rgba(201,214,138,0.5); border-radius:20px; padding:0.3rem 0.7rem;
+      white-space:nowrap;
+    }
+    @media (max-width:600px){
+      body.admin-mode #admin .panel{ margin:0.6rem 0.5rem 0; }
+      body.admin-mode #admin.logged-in .admin-top-bar{ right:0.9rem; }
+    }
     .admin-close-btn{
       position:absolute;
       top:1.2rem;
@@ -1042,37 +1090,50 @@
     }
     .admin-msg.error{ color:#a33; }
     .admin-msg.success{ color:var(--accent-dark); }
+    /* Admin sections as a grid of cards: 3 per row on phones, 6 on wide screens. */
     .admin-tabs{
-      display:flex;
-      gap:0.4rem;
-      flex-wrap:nowrap;
-      overflow-x:auto;
-      scrollbar-width:none;
-      margin-top:0.6rem;
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:0.5rem;
+      margin-top:0.8rem;
       margin-bottom:1rem;
+      padding-bottom:0.9rem;
       border-bottom:2px solid #ddd6bf;
-      padding-bottom:0.5rem;
     }
-    .admin-tabs::-webkit-scrollbar{ display:none; }
+    @media (min-width:700px){
+      .admin-tabs{ grid-template-columns:repeat(6, 1fr); }
+    }
     .admin-tab{
-      flex:none;
-      white-space:nowrap;
-      padding:0.45rem 0.9rem;
-      border-radius:20px;
-      border:1px solid var(--accent);
-      background:transparent;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:0.25rem;
+      min-height:68px;
+      padding:0.55rem 0.3rem;
+      border-radius:12px;
+      border:1px solid #e6e2d4;
+      background:#ffffff;
       color:var(--accent-dark);
       font-family:inherit;
-      font-size:0.85rem;
+      font-size:0.78rem;
       font-weight:600;
+      line-height:1.15;
+      text-align:center;
       cursor:pointer;
+      box-shadow:0 2px 6px rgba(44,42,31,0.08);
+      transition:transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
+    .admin-tab .ico{ font-size:1.45rem; line-height:1; }
     .admin-tab:hover{
-      background:rgba(122,140,75,0.15);
+      transform:translateY(-2px);
+      box-shadow:0 4px 12px rgba(44,42,31,0.15);
     }
     .admin-tab.active{
       background:var(--accent);
+      border-color:var(--accent);
       color:var(--cream);
+      box-shadow:0 4px 12px rgba(74,90,40,0.35);
     }
     .admin-tab-panel{
       text-align:left;
@@ -1457,6 +1518,18 @@
   </style>
 </head>
 <body class="splash-active">
+<script>
+  // Admin page: admin.html (or an order link from WhatsApp) opens this page
+  // showing only the admin panel, without the website or the splash screen.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    if (q.has('admin') || q.has('order')) {
+      document.body.classList.add('admin-mode');
+      document.body.classList.remove('splash-active');
+      document.title = 'Admin · Buddha Hut';
+    }
+  })();
+</script>
 
 <!-- ===== SPLASH SCREEN ===== -->
 <div class="splash" id="splash">
@@ -1627,6 +1700,14 @@
 
 <!-- ===== ADMIN PANEL (with Prep List tab) ===== -->
 <section id="admin" style="display:none;">
+  <div class="admin-page-head">
+    <img src="images/logo-cafe.png" alt="Buddha Hut logo">
+    <div class="brand">
+      <strong>Buddha <span>Hut</span></strong>
+      <small>Admin · Orders &amp; shop settings</small>
+    </div>
+    <a class="top-link" href="index.html">Website</a>
+  </div>
   <div class="panel">
     <button class="admin-close-btn" id="adminCloseBtn" type="button" aria-label="Close admin panel">&times;</button>
     <h2 class="section-title">Admin</h2>
@@ -1648,12 +1729,12 @@
 
       <!-- Tabs: Orders, Menu, News, Quotes, Prep -->
       <div class="admin-tabs" id="adminTabs">
-        <button class="admin-tab active" data-tab="orders" type="button">Orders</button>
-        <button class="admin-tab" data-tab="menu" type="button">🍽️ Menu</button>
-        <button class="admin-tab" data-tab="news" type="button">News &amp; Events</button>
-        <button class="admin-tab" data-tab="quotes" type="button">Quotes</button>
-        <button class="admin-tab" data-tab="prep" type="button">🧑‍🍳 Prep List</button>
-        <button class="admin-tab" data-tab="qr" type="button">📱 QR Code</button>
+        <button class="admin-tab active" data-tab="orders" type="button"><span class="ico">🧾</span><span>Orders</span></button>
+        <button class="admin-tab" data-tab="menu" type="button"><span class="ico">🍽️</span><span>Menu</span></button>
+        <button class="admin-tab" data-tab="news" type="button"><span class="ico">📰</span><span>News &amp; Events</span></button>
+        <button class="admin-tab" data-tab="quotes" type="button"><span class="ico">💬</span><span>Quotes</span></button>
+        <button class="admin-tab" data-tab="prep" type="button"><span class="ico">🧑‍🍳</span><span>Prep List</span></button>
+        <button class="admin-tab" data-tab="qr" type="button"><span class="ico">📱</span><span>QR Code</span></button>
       </div>
 
       <!-- ORDERS TAB -->
@@ -2512,9 +2593,9 @@
   const adminPanelBox = document.getElementById('adminPanelBox');
   const adminLoginMsg = document.getElementById('adminLoginMsg');
 
+  // The admin panel now has its own page.
   document.getElementById('adminFooterLink').addEventListener('click', () => {
-    adminSection.style.display = 'block';
-    adminSection.scrollIntoView({ behavior: 'smooth' });
+    location.href = 'admin.html';
   });
 
   const highlightOrderNo = new URLSearchParams(location.search).get('order');
@@ -2541,6 +2622,8 @@
   });
 
   function goHome() {
+    // On the admin page, logging out just shows the login box again.
+    if (document.body.classList.contains('admin-mode')) return;
     adminSection.style.display = 'none';
     history.replaceState(null, '', location.pathname + location.search);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3396,8 +3479,12 @@
   const qrMsg = document.getElementById('qrMsg');
   let qrLibPromise = null;
 
+  // The printed QR must always open the live site, even when this admin
+  // page is opened on a local test copy (localhost).
+  const LIVE_SITE = 'https://buddhahut.in/';
   function defaultOrderingUrl() {
-    return new URL('order.html', location.origin + location.pathname).href;
+    const local = ['localhost', '127.0.0.1', ''].includes(location.hostname) || location.protocol === 'file:';
+    return new URL('order.html', local ? LIVE_SITE : location.origin + location.pathname).href;
   }
 
   function loadQrLib() {
