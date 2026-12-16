@@ -1515,6 +1515,39 @@
         min-width: 1.8rem;
       }
     }
+
+    /* ===== Light background (option 3: faded bamboo photo) =====
+       Text that was cream-on-dark becomes dark green on the light page.
+       The admin page keeps the darker green bamboo. */
+    body:not(.admin-mode){
+      background-image:
+        linear-gradient(rgba(246,248,238,0.80), rgba(246,248,238,0.80)),
+        url('images/bamboo.png');
+    }
+    body:not(.admin-mode) .hero{ background:transparent; }
+    body:not(.admin-mode) .hero h1{ color:#3d4a22; text-shadow:none; }
+    body:not(.admin-mode) .hero h1 em{ color:#6f8a2e; }
+    body:not(.admin-mode) .hero p{ color:#4f4d3c; text-shadow:none; }
+    body:not(.admin-mode) .hero-tag{ color:#6f8a2e; }
+    body:not(.admin-mode) .hero-dot{ border-color:#7a8c4b; }
+    body:not(.admin-mode) .hero-dot.active{
+      background:#7a8c4b; border-color:#7a8c4b;
+      box-shadow:0 0 8px rgba(122,140,75,0.5);
+    }
+    body:not(.admin-mode) .quote-banner{ color:#4a5a28; text-shadow:none; }
+    body:not(.admin-mode) #menu .section-title,
+    body:not(.admin-mode) #gallery .section-title,
+    body:not(.admin-mode) #news .section-title{ color:#3d4a22; text-shadow:none; }
+    body:not(.admin-mode) #menu .section-sub,
+    body:not(.admin-mode) #gallery .section-sub,
+    body:not(.admin-mode) #news .section-sub{ color:#6b6b55; text-shadow:none; }
+    body:not(.admin-mode) #menu .menu-category{
+      color:#4a5a28; border-left-color:#7a8c4b; text-shadow:none;
+    }
+    body:not(.admin-mode) #menu .empty-note,
+    body:not(.admin-mode) #news .empty-note{ color:#4f4d3c; }
+    body:not(.admin-mode) .crave-heading{ color:#3d4a22; text-shadow:none; }
+    body:not(.admin-mode) .crave-sub{ color:#6b6b55; text-shadow:none; }
   </style>
 </head>
 <body class="splash-active">
@@ -2215,7 +2248,7 @@
   loadPublicQuote();
 
   // ===== CART =====
-  const WHATSAPP_NUMBER = '919940456502';
+  const WHATSAPP_NUMBER = '919710140150';
   // Used for items added without an image URL — the corn cheese photo,
   // rather than a blank box, since that's what most menu items are.
   const MENU_IMG_PLACEHOLDER = 'images/hero-real2.jpg';
