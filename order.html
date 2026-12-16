@@ -1099,10 +1099,10 @@
     return data;
   }
 
-  // Razorpay is still in TEST mode, where fake test payments show as "Paid".
-  // So online payment is offered only on this computer (localhost) or when the
-  // link has ?testpay=1. When Razorpay is live, set this to true.
-  const ONLINE_PAY_LIVE = false;
+  // true = "Pay online" is offered to every customer.
+  // false = only on this computer (localhost) or with ?testpay=1 in the link.
+  // Razorpay itself decides test or real money, by which keys are in Supabase.
+  const ONLINE_PAY_LIVE = true;
   const ONLINE_PAY_ALLOWED = ONLINE_PAY_LIVE
     || ['localhost', '127.0.0.1'].includes(location.hostname)
     || new URLSearchParams(location.search).has('testpay');
