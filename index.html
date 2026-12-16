@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>Buddha Hut · Admin + Prep List</title>
+  <link rel="icon" href="images/logo-cafe.png">
   <style>
     /* ===== YOUR EXISTING STYLES (kept intact) ===== */
     :root{
@@ -206,7 +207,7 @@
     nav a:hover::after{width:100%;}
     .hero{
       position:relative;
-      padding:2rem 0 2.8rem;
+      padding:0.5rem 0 1rem;
       background:linear-gradient(90deg, rgba(44,42,31,0.55) 0%, rgba(44,42,31,0.15) 60%, rgba(44,42,31,0) 100%);
     }
     .hero-intro{
@@ -234,7 +235,7 @@
       width:100%;
       max-width:1200px;
       margin:0 auto;
-      height:400px;
+      height:310px; /* active card is ~276px tall (240px x 1.15 scale) */
       padding:0 3rem;
       perspective:1600px;
     }
@@ -292,6 +293,33 @@
       border-color:#e8f0b8;
       box-shadow:0 22px 50px rgba(0,0,0,0.55), 0 0 0 6px rgba(201,214,138,0.18), 0 0 34px rgba(216,226,150,0.55);
     }
+    .hero-caption{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:0.5rem;
+      padding:1.6rem 0.8rem 0.6rem;
+      background:linear-gradient(to top, rgba(20,19,13,0.88), rgba(20,19,13,0));
+      color:var(--cream);
+      text-align:left;
+    }
+    .hero-cap-name{
+      font-weight:bold;
+      font-size:0.95rem;
+      line-height:1.2;
+    }
+    .hero-cap-price{
+      flex:none;
+      font-weight:bold;
+      font-size:0.9rem;
+      color:#2c2a1f;
+      background:#d7e2a0;
+      padding:0.15rem 0.55rem;
+      border-radius:20px;
+    }
+    .hero-card-wrap[data-target]{ cursor:pointer; }
     .hero-slide-img{
       width:100%;
       height:100%;
@@ -607,6 +635,142 @@
       margin-bottom:1.2rem;
     }
     .menu-category:first-of-type{margin-top:0;}
+    /* Menu, Gallery and News sit directly on the bamboo
+       background — no cream card behind them. Headings switch to light
+       colours so they stay readable on the photo; the content cards inside
+       keep their own light backgrounds. */
+    /* Menu follows straight after the hero's "Start your order" button */
+    #menu{ padding-top:1.2rem; }
+    #menu .panel, #gallery .panel, #news .panel{
+      background:transparent;
+      box-shadow:none;
+      padding:1rem 0;
+    }
+    #menu .section-title, #gallery .section-title, #news .section-title{
+      color:var(--cream);
+      text-shadow:0 2px 10px rgba(0,0,0,0.6);
+    }
+    #menu .section-sub, #gallery .section-sub, #news .section-sub{
+      color:#e5decb;
+      text-shadow:0 1px 6px rgba(0,0,0,0.6);
+      margin-bottom:2rem;
+    }
+    #menu .menu-category{
+      color:#d7e2a0;
+      border-left-color:#d7e2a0;
+      text-shadow:0 1px 6px rgba(0,0,0,0.7);
+      scroll-margin-top:100px;
+    }
+    #menu .empty-note, #news .empty-note{
+      color:var(--cream);
+    }
+    #news .news-card{
+      background:#fffdf7;
+      border-radius:16px;
+      box-shadow:0 4px 14px rgba(0,0,0,0.18);
+    }
+
+    /* ---- "What are you craving?" category tiles ---- */
+    .crave-heading{
+      color:var(--cream);
+      font-size:1.25rem;
+      text-shadow:0 1px 6px rgba(0,0,0,0.6);
+    }
+    .crave-sub{
+      color:#e5decb;
+      font-size:0.85rem;
+      margin:0.2rem 0 1rem;
+      text-shadow:0 1px 6px rgba(0,0,0,0.6);
+    }
+    /* Category tiles as a swipeable carousel row: one line, snaps tile by
+       tile, next tile peeks in at the edge. */
+    .crave-grid{
+      display:flex;
+      gap:0.8rem;
+      overflow-x:auto;
+      scroll-snap-type:x mandatory;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+      padding:0.3rem 0.2rem 0.9rem; /* room for tile shadows */
+      margin-bottom:1.6rem;
+    }
+    .crave-grid::-webkit-scrollbar{ display:none; }
+    .crave-grid .crave-tile{
+      flex:0 0 128px;
+      scroll-snap-align:start;
+    }
+    .crave-tile{
+      background:#fffdf7;
+      border:1px solid #e6ddc2;
+      border-radius:16px;
+      padding:1rem 0.5rem 0.9rem;
+      text-align:center;
+      cursor:pointer;
+      font-family:inherit;
+      color:var(--dark);
+      box-shadow:0 4px 14px rgba(0,0,0,0.18);
+      transition:transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .crave-tile:hover{ transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.25); }
+    .crave-icon{
+      width:52px; height:52px;
+      margin:0 auto 0.55rem;
+      border-radius:14px;
+      background:#efe6cc;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.6rem;
+    }
+    .crave-name{ font-weight:bold; font-size:0.85rem; line-height:1.25; }
+    .crave-count{ font-size:0.72rem; color:#7c765f; margin-top:0.2rem; }
+
+    /* ---- compact menu cards: price + Add button in the footer ---- */
+    .menu-item{ border-radius:16px; display:flex; flex-direction:column; }
+    .menu-item .menu-item-body{ display:flex; flex-direction:column; flex:1; }
+    .menu-item .price{ color:var(--gold); font-weight:bold; font-size:1.1rem; }
+    .menu-item-foot{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:0.5rem;
+      flex-wrap:wrap;
+      margin-top:auto;
+      padding-top:0.8rem;
+    }
+    .menu-item-foot .qty-stepper{ margin-top:0; }
+    .menu-item-foot .sold-out-tag{ margin-top:0; }
+    .menu-item .qty-stepper.is-empty .qty-val,
+    .menu-item .qty-stepper.is-empty [data-action="dec"]{ display:none; }
+    .menu-item .qty-stepper.is-empty [data-action="inc"]{
+      width:auto;
+      height:32px;
+      padding:0 0.9rem;
+      border-radius:10px;
+      border-color:var(--accent-dark);
+      background:var(--accent-dark);
+      color:#fff;
+      font-size:0.85rem;
+      font-weight:bold;
+    }
+    .menu-item .qty-stepper.is-empty [data-action="inc"]::after{ content:' Add'; }
+    @media (max-width:600px){
+      #menu .menu-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.75rem; }
+      .menu-item .menu-item-body{ padding:0.7rem 0.75rem 0.8rem; }
+      .menu-item h3{ font-size:0.92rem; margin-bottom:0.25rem; }
+      .menu-item p{
+        font-size:0.76rem;
+        display:-webkit-box;
+        -webkit-line-clamp:2;
+        line-clamp:2;
+        -webkit-box-orient:vertical;
+        overflow:hidden;
+      }
+      .menu-item .price{ font-size:1rem; }
+      .menu-item .qty-stepper{ gap:0.45rem; }
+      .menu-item .qty-btn{ width:28px; height:28px; font-size:1rem; }
+      .crave-grid{ gap:0.6rem; }
+      .crave-grid .crave-tile{ flex-basis:104px; }
+    }
+
     .gallery-grid{
       display:grid;
       grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
@@ -713,24 +877,30 @@
     }
     .quote-banner{
       text-align:center;
-      padding:2.2rem 1.5rem;
-      background:rgba(44,42,31,0.85);
+      padding:1rem 1.2rem;
+      margin-bottom:0.6rem; /* small gap before the carousel */
+      background:transparent;
       color:var(--cream);
+      text-shadow:0 2px 6px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.7);
     }
     .quote-text{
       max-width:700px;
       margin:0 auto;
-      font-size:1.3rem;
+      font-size:1rem;
       font-style:italic;
-      line-height:1.6;
+      line-height:1.5;
     }
     .quote-text::before{ content:'\201C'; }
     .quote-text::after{ content:'\201D'; }
     .quote-author{
-      margin-top:0.7rem;
-      font-size:0.85rem;
+      margin-top:0.4rem;
+      font-size:0.78rem;
       letter-spacing:0.5px;
       color:#c9d68a;
+    }
+    @media (max-width:600px){
+      .quote-banner{ padding:0.8rem 1rem; }
+      .quote-text{ font-size:0.88rem; }
     }
     .news-grid{
       display:grid;
@@ -874,15 +1044,20 @@
     .admin-msg.success{ color:var(--accent-dark); }
     .admin-tabs{
       display:flex;
-      gap:0.5rem;
-      flex-wrap:wrap;
-      margin-top:1.5rem;
-      margin-bottom:1.5rem;
+      gap:0.4rem;
+      flex-wrap:nowrap;
+      overflow-x:auto;
+      scrollbar-width:none;
+      margin-top:0.6rem;
+      margin-bottom:1rem;
       border-bottom:2px solid #ddd6bf;
       padding-bottom:0.5rem;
     }
+    .admin-tabs::-webkit-scrollbar{ display:none; }
     .admin-tab{
-      padding:0.5rem 1.1rem;
+      flex:none;
+      white-space:nowrap;
+      padding:0.45rem 0.9rem;
       border-radius:20px;
       border:1px solid var(--accent);
       background:transparent;
@@ -964,8 +1139,66 @@
     }
     .order-status.awaiting_payment{ background:#b08d3f; }
     .order-status.paid{ background:var(--accent); }
+    .order-status.received{ background:#b08d3f; }
+    .order-status.confirmed{ background:var(--accent); }
+    .order-status.preparing{ background:#c0702c; }
+    .order-status.ready{ background:#2c7a5c; }
     .order-status.completed{ background:#4e5c2c; }
     .order-status.cancelled{ background:#a33; }
+    .pay-state-badge{
+      font-size:0.75rem;
+      letter-spacing:0.3px;
+      padding:0.2rem 0.6rem;
+      border-radius:20px;
+      border:1px solid currentColor;
+    }
+    .pay-state-badge.paid{ color:#2c7a5c; }
+    .pay-state-badge.unpaid{ color:#a33; }
+    .source-badge{
+      font-size:0.7rem;
+      padding:0.15rem 0.5rem;
+      border-radius:20px;
+      background:#ede7d4;
+      color:#5b5b48;
+    }
+    .order-type-badge{
+      font-size:0.75rem;
+      font-weight:700;
+      padding:0.15rem 0.55rem;
+      border-radius:20px;
+      background:#e4ecd0;
+      color:#3f5228;
+    }
+    .order-type-badge.dine{ background:#f6e2b8; color:#7a4b06; }
+    .order-note{
+      margin:0.3rem 0;
+      padding:0.35rem 0.6rem;
+      background:#fff6d8;
+      border-left:3px solid var(--gold);
+      font-size:0.85rem;
+    }
+    .order-actions .btn-sm.next-step{ background:var(--accent-dark); font-weight:600; }
+    .sold-out-tag{
+      display:inline-block;
+      margin-top:0.25rem;
+      font-size:0.7rem;
+      font-weight:bold;
+      letter-spacing:0.4px;
+      padding:0.1rem 0.5rem;
+      border-radius:20px;
+      background:#f3d7d7;
+      color:#a33;
+    }
+    .qr-box{
+      display:flex;
+      justify-content:center;
+      padding:1.2rem;
+      background:#fff;
+      border:1px solid #ddd6bf;
+      border-radius:14px;
+      margin:1rem 0;
+    }
+    .qr-box canvas{ width:min(280px, 100%); height:auto; image-rendering:pixelated; }
     .payment-method-badge{
       font-size:0.75rem;
       letter-spacing:0.3px;
@@ -976,6 +1209,7 @@
     }
     .payment-method-badge.cash{ background:#7a5c2c; }
     .payment-method-badge.upi{ background:#2c5c7a; }
+    .payment-method-badge.online{ background:#4a3c7a; }
     .order-actions{
       display:flex;
       gap:0.4rem;
@@ -985,46 +1219,77 @@
     .order-date-filter{
       display:flex;
       align-items:center;
-      gap:0.6rem;
-      flex-wrap:wrap;
-      margin-bottom:1.2rem;
+      gap:0.4rem;
+      flex-wrap:nowrap;
+      margin-bottom:0.8rem;
       font-size:0.85rem;
       color:var(--accent-dark);
     }
     .order-date-filter input[type="date"]{
-      padding:0.4rem 0.6rem;
+      flex:1 1 auto;
+      min-width:0;
+      padding:0.4rem 0.5rem;
       border-radius:8px;
       border:1px solid #d9d1b5;
       font-family:inherit;
       font-size:0.9rem;
     }
     .order-stats{
-      display:flex;
-      gap:1rem;
-      flex-wrap:wrap;
-      margin-bottom:1.5rem;
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:0.4rem;
+      margin-bottom:0.8rem;
     }
     .order-stat{
       background:var(--accent);
       color:var(--cream);
-      padding:1rem 1.4rem;
-      border-radius:12px;
+      padding:0.45rem 0.3rem;
+      border-radius:10px;
       text-align:center;
-      flex:1 1 140px;
+      min-width:0;
     }
     .order-stat .num{
-      font-size:1.5rem;
+      font-size:1.05rem;
       font-weight:bold;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
     }
     .order-stat .label{
-      font-size:0.8rem;
-      letter-spacing:0.4px;
-      margin-top:0.2rem;
+      font-size:0.68rem;
+      letter-spacing:0.3px;
+      margin-top:0.1rem;
     }
     .admin-top-bar{
       display:flex;
       justify-content:flex-end;
       margin-bottom:1rem;
+    }
+    .visually-hidden{
+      position:absolute; width:1px; height:1px; overflow:hidden;
+      clip:rect(0 0 0 0); white-space:nowrap;
+    }
+    /* Logged in: slim header so the orders start near the top. */
+    #admin.logged-in .section-sub{ display:none; }
+    #admin.logged-in .section-title{
+      font-size:1.4rem;
+      text-align:left;
+      margin:0;
+      padding-right:7rem;
+    }
+    #admin.logged-in .admin-top-bar{
+      position:absolute;
+      top:1.2rem;
+      right:3.6rem;
+      margin:0;
+    }
+    #admin.logged-in .admin-close-btn{ top:1.05rem; }
+    @media (max-width:600px){
+      #admin{ padding:0.6rem 0.5rem; }
+      #admin .panel{ padding:1.1rem 0.9rem; border-radius:14px; }
+      #admin.logged-in .admin-top-bar{ top:1.15rem; right:3.2rem; }
+      #admin.logged-in .admin-close-btn{ top:0.95rem; right:0.8rem; }
+      .order-item{ padding:0.7rem 0; }
     }
     .cta{
       text-align:center;
@@ -1212,7 +1477,7 @@
       <li><a href="#news">News</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#hours">Hours &amp; Location</a></li>
-      <li><a href="#contact">Order</a></li>
+      <li><a href="order.html">Order Online</a></li>
     </ul>
   </nav>
 </header>
@@ -1222,26 +1487,31 @@
   <div class="news-marquee" id="topAnnouncement" style="display:none;">
     <a class="news-marquee-track" id="topAnnouncementInner" href="#news"></a>
   </div>
+  <!-- Quote: between the News & Events strip and the carousel -->
+  <div class="quote-banner" id="quoteBanner" style="display:none;">
+    <p class="quote-text" id="quoteText"></p>
+    <p class="quote-author" id="quoteAuthor"></p>
+  </div>
   <div class="hero-viewport">
     <div class="hero-track" id="heroTrack">
       <div class="hero-card-wrap active" data-slide="0">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="images/hero-real1.jpg" alt="Deli sandwich">
+          <img class="hero-slide-img" src="images/categories/grilled.jpg" alt="Grilled sandwiches">
         </div>
       </div>
       <div class="hero-card-wrap" data-slide="1">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="images/hero-real4.jpg" alt="Toasted deli sandwich">
+          <img class="hero-slide-img" src="images/categories/combos.jpg" alt="Sandwich combo with fries">
         </div>
       </div>
       <div class="hero-card-wrap" data-slide="2">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="images/corncheese.png" alt="Corn cheese sandwich">
+          <img class="hero-slide-img" src="images/categories/signature.jpg" alt="Signature sandwich">
         </div>
       </div>
       <div class="hero-card-wrap" data-slide="3">
         <div class="hero-frame">
-          <img class="hero-slide-img" src="images/chickencheese.png" alt="Spicy chicken sandwich">
+          <img class="hero-slide-img" src="images/categories/drinks.jpg" alt="Cappuccino">
         </div>
       </div>
     </div>
@@ -1255,21 +1525,18 @@
   <div class="hero-intro">
     <h1>Fresh Sandwiches, <em>Rooted</em> in Simplicity</h1>
     <p>Fresh bread. Premium ingredients. Amazing taste. Handcrafted with care for every customer. Enjoy the perfect sandwich, every time.</p>
-    <a href="#menu" class="btn">View the Menu</a>
+    <a href="order.html" class="btn">Start your order</a>
   </div>
 </section>
 
-<!-- ===== QUOTE BANNER ===== -->
-<section class="quote-banner" id="quoteBanner" style="display:none;">
-  <p class="quote-text" id="quoteText"></p>
-  <p class="quote-author" id="quoteAuthor"></p>
-</section>
 
 <!-- ===== MENU ===== -->
 <section id="menu">
   <div class="panel">
     <h2 class="section-title">Our Menu</h2>
     <p class="section-sub">Crafted daily, served fresh</p>
+
+
     <div id="menuContainer"><p class="empty-note">Loading menu…</p></div>
   </div>
 </section>
@@ -1353,6 +1620,7 @@
   <div class="panel">
     <h2>Ready to Order?</h2>
     <p>Call ahead, order online, or stop by — we'll have your sandwich ready fresh.</p>
+    <a href="order.html" class="btn" style="margin-right:0.6rem;">Order Takeaway Online</a>
     <a href="tel:09710140150" class="btn">Call to Order</a>
   </div>
 </section>
@@ -1385,18 +1653,16 @@
         <button class="admin-tab" data-tab="news" type="button">News &amp; Events</button>
         <button class="admin-tab" data-tab="quotes" type="button">Quotes</button>
         <button class="admin-tab" data-tab="prep" type="button">🧑‍🍳 Prep List</button>
+        <button class="admin-tab" data-tab="qr" type="button">📱 QR Code</button>
       </div>
 
       <!-- ORDERS TAB -->
       <div class="admin-tab-panel" data-tab-panel="orders">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.6rem;">
-          <h3 style="color:var(--accent-dark);">Orders</h3>
-          <button class="btn-sm" id="ordersRefreshBtn" type="button">Refresh</button>
-        </div>
         <div class="order-date-filter">
-          <label for="ordersDateFilter">Showing orders for</label>
+          <label for="ordersDateFilter" class="visually-hidden">Showing orders for</label>
           <input type="date" id="ordersDateFilter" autocomplete="off">
           <button class="btn-sm" id="ordersTodayBtn" type="button">Today</button>
+          <button class="btn-sm" id="ordersRefreshBtn" type="button" aria-label="Refresh orders">↻ Refresh</button>
         </div>
         <div class="order-stats" id="orderStats"></div>
         <div id="ordersAdminList"></div>
@@ -1541,6 +1807,23 @@
         </div>
       </div>
       <!-- end prep tab -->
+
+      <!-- ===== QR CODE TAB ===== -->
+      <div class="admin-tab-panel" data-tab-panel="qr" style="display:none;text-align:left;">
+        <h3 style="color:var(--accent-dark);margin-bottom:0.4rem;">📱 Ordering QR Code</h3>
+        <p class="meta" style="color:#7c765f;font-size:0.85rem;">Customers scan this to open the takeaway ordering page directly. Print it for the counter, tables or the shop window.</p>
+        <div class="form-row" style="margin-top:1rem;">
+          <label for="qrUrlInput">Ordering page link</label>
+          <input type="text" id="qrUrlInput" autocomplete="off">
+        </div>
+        <div class="qr-box"><canvas id="qrCanvas" aria-label="QR code for the ordering page"></canvas></div>
+        <div class="order-actions">
+          <button class="btn-sm" id="qrDownloadBtn" type="button">⬇ Download PNG</button>
+          <button class="btn-sm" id="qrPrintBtn" type="button">🖨 Print poster</button>
+          <a class="btn-sm" id="qrOpenLink" href="order.html" target="_blank" rel="noopener">Open ordering page ↗</a>
+        </div>
+        <p class="admin-msg" id="qrMsg"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -1609,17 +1892,21 @@
   navBackdrop.addEventListener('click', closeNav);
   siteNav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNav));
 
+  // Hero carousel. Starts with the static photos in the HTML, then
+  // setHeroFromCategories() swaps them for the menu categories (real photo +
+  // category name + item count) once the items table has loaded.
   const heroTrack = document.getElementById('heroTrack');
-  const heroSlides = document.querySelectorAll('.hero-card-wrap');
-  const heroDots = document.querySelectorAll('.hero-dot');
+  const heroDotsWrap = document.querySelector('.hero-dots');
+  let heroSlides = heroTrack.querySelectorAll('.hero-card-wrap');
+  let heroDots = heroDotsWrap.querySelectorAll('.hero-dot');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let heroIndex = 0;
   let heroTimer;
-  const heroCount = heroSlides.length;
   const heroSegment = 40;
   const heroRadius = 300;
 
   function updateHeroRing() {
+    const heroCount = heroSlides.length;
     heroSlides.forEach((slide, i) => {
       let diff = i - heroIndex;
       diff = ((diff + heroCount / 2 + heroCount) % heroCount) - heroCount / 2;
@@ -1636,17 +1923,14 @@
   }
 
   function goToSlide(index) {
+    if (!heroSlides.length) return;
     heroIndex = (index + heroSlides.length) % heroSlides.length;
     heroSlides.forEach(s => s.classList.remove('active'));
     heroDots.forEach(d => d.classList.remove('active'));
     heroSlides[heroIndex].classList.add('active');
-    heroDots[heroIndex].classList.add('active');
+    if (heroDots[heroIndex]) heroDots[heroIndex].classList.add('active');
     updateHeroRing();
   }
-setInterval(() => {
-  loadAdminOrders();
-  loadPrepOrders();  // Refreshes prep list
-}, 30000);
   function startHeroTimer() {
     if (reduceMotion || heroSlides.length < 2) return;
     heroTimer = setInterval(() => goToSlide(heroIndex + 1), 4500);
@@ -1657,20 +1941,74 @@ setInterval(() => {
     startHeroTimer();
   }
 
-  heroDots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      goToSlide(Number(dot.dataset.dot));
-      resetHeroTimer();
-    });
+  heroDotsWrap.addEventListener('click', (e) => {
+    const dot = e.target.closest('.hero-dot');
+    if (!dot) return;
+    goToSlide(Number(dot.dataset.dot));
+    resetHeroTimer();
   });
 
-  heroSlides.forEach((slide, i) => {
-    slide.addEventListener('click', () => {
-      if (i === heroIndex) return;
+  // Tapping a category slide jumps straight to that category in the menu.
+  heroTrack.addEventListener('click', (e) => {
+    const slide = e.target.closest('.hero-card-wrap');
+    if (!slide) return;
+    const i = Number(slide.dataset.slide);
+    if (i !== heroIndex) {
       goToSlide(i);
       resetHeroTimer();
-    });
+    }
+    if (slide.dataset.target) {
+      const target = document.getElementById(slide.dataset.target);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
+
+  // One slide per menu category, using a real photo from that category.
+  // Tapping the front slide scrolls to that category in the menu below.
+  // Hand-picked photo per category (images/categories/). A category not
+  // listed here (e.g. one added later in admin) uses one of its items' photos.
+  const CATEGORY_PHOTO = {
+    'Grilled Sandwiches': 'images/categories/grilled.jpg',
+    'Combos': 'images/categories/combos.jpg',
+    'Signature Sandwiches': 'images/categories/signature.jpg',
+    'Sides & Drinks': 'images/categories/drinks.jpg'
+  };
+
+  function setHeroFromCategories(categories, groups) {
+    const used = new Set(Object.values(CATEGORY_PHOTO));
+    const slides = categories.map((cat, i) => {
+      const items = groups.get(cat);
+      // Prefer an available item whose photo isn't already used by
+      // another category, so each slide looks different.
+      const pick = items.find(it => it.image_url && !it.is_sold_out && !used.has(it.image_url))
+        || items.find(it => it.image_url && !it.is_sold_out)
+        || items.find(it => it.image_url);
+      const img = CATEGORY_PHOTO[cat] || (pick ? pick.image_url : MENU_IMG_PLACEHOLDER);
+      used.add(img);
+      return { cat, img, count: items.length, target: `menu-cat-${i}` };
+    });
+    if (slides.length < 2) return; // keep the static photos
+
+    clearInterval(heroTimer);
+    heroTrack.innerHTML = slides.map((sl, i) => `
+      <div class="hero-card-wrap${i === 0 ? ' active' : ''}" data-slide="${i}" data-target="${sl.target}">
+        <div class="hero-frame">
+          <img class="hero-slide-img" src="${escapeHtml(sl.img)}" alt="${escapeHtml(sl.cat)}">
+          <div class="hero-caption">
+            <span class="hero-cap-name">${escapeHtml(sl.cat)}</span>
+            <span class="hero-cap-price">${sl.count} item${sl.count === 1 ? '' : 's'}</span>
+          </div>
+        </div>
+      </div>`).join('');
+    heroDotsWrap.innerHTML = slides.map((sl, i) =>
+      `<button class="hero-dot${i === 0 ? ' active' : ''}" data-dot="${i}" aria-label="${escapeHtml(sl.cat)}"></button>`).join('');
+
+    heroSlides = heroTrack.querySelectorAll('.hero-card-wrap');
+    heroDots = heroDotsWrap.querySelectorAll('.hero-dot');
+    heroIndex = 0;
+    updateHeroRing();
+    startHeroTimer();
+  }
 
   updateHeroRing();
   startHeroTimer();
@@ -1826,8 +2164,9 @@ setInterval(() => {
       const name = stepper.getAttribute('data-name');
       const price = parseFloat(stepper.getAttribute('data-price'));
       const description = stepper.getAttribute('data-description') || '';
-      const valEl = stepper.querySelector('.qty-val');
       if (!cart[name]) cart[name] = { price, description, qty: 0 };
+      // Menu can re-render (e.g. admin edits) while items are in the cart.
+      setMenuStepperQty(stepper, cart[name].qty);
 
       stepper.querySelectorAll('.qty-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1835,7 +2174,7 @@ setInterval(() => {
           let qty = cart[name].qty;
           qty = action === 'inc' ? qty + 1 : Math.max(0, qty - 1);
           cart[name].qty = qty;
-          valEl.textContent = qty;
+          setMenuStepperQty(stepper, qty);
           cartOrderMsg.textContent = '';
           resetCheckoutFlow();
           renderCartBar();
@@ -1868,19 +2207,26 @@ setInterval(() => {
       return a.localeCompare(b);
     });
 
-    container.innerHTML = categories.map(cat => `
-      <div class="menu-category">${escapeHtml(cat)}</div>
+    // Categories are shown in the top carousel, one slide each.
+    setHeroFromCategories(categories, groups);
+
+    container.innerHTML = categories.map((cat, i) => `
+      <div class="menu-category" id="menu-cat-${i}">${escapeHtml(cat)}</div>
       <div class="menu-grid">
         ${groups.get(cat).map(item => `
           <div class="menu-item">
-            <img class="menu-item-img" src="${escapeHtml(item.image_url || MENU_IMG_PLACEHOLDER)}" alt="${escapeHtml(item.name)}">
+            <img class="menu-item-img" src="${escapeHtml(item.image_url || MENU_IMG_PLACEHOLDER)}" alt="${escapeHtml(item.name)}" loading="lazy">
             <div class="menu-item-body">
-              <h3>${escapeHtml(item.name)} <span class="price">₹${item.price}</span></h3>
+              <h3>${escapeHtml(item.name)}</h3>
               <p>${escapeHtml(item.description || '')}</p>
-              <div class="qty-stepper" data-name="${escapeHtml(item.name)}" data-price="${item.price}" data-description="${escapeHtml(item.description || '')}">
-                <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
-                <span class="qty-val">0</span>
-                <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+              <div class="menu-item-foot">
+                <span class="price">₹${item.price}</span>
+                ${item.is_sold_out ? `<span class="sold-out-tag">SOLD OUT</span>` : `
+                <div class="qty-stepper is-empty" data-name="${escapeHtml(item.name)}" data-price="${item.price}" data-description="${escapeHtml(item.description || '')}">
+                  <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+                  <span class="qty-val">0</span>
+                  <button type="button" class="qty-btn" data-action="inc" aria-label="Add">+</button>
+                </div>`}
               </div>
             </div>
           </div>
@@ -1889,6 +2235,14 @@ setInterval(() => {
     `).join('');
 
     initMenuCart();
+  }
+
+
+  // Shows the qty in a menu-card stepper; at 0 it collapses to a "+ Add" button.
+  function setMenuStepperQty(stepper, qty) {
+    const valEl = stepper.querySelector('.qty-val');
+    if (valEl) valEl.textContent = qty;
+    stepper.classList.toggle('is-empty', qty === 0);
   }
 
   loadPublicMenu();
@@ -2000,10 +2354,9 @@ setInterval(() => {
   // quantity change, without a CSS-selector-escaping footgun for names
   // containing special characters.
   function syncMenuStepperDisplay(name, qty) {
-    document.querySelectorAll('.qty-stepper').forEach(stepper => {
+    document.querySelectorAll('.menu-item .qty-stepper').forEach(stepper => {
       if (stepper.getAttribute('data-name') !== name) return;
-      const valEl = stepper.querySelector('.qty-val');
-      if (valEl) valEl.textContent = qty;
+      setMenuStepperQty(stepper, qty);
     });
   }
 
@@ -2099,7 +2452,7 @@ setInterval(() => {
       total: pendingOrder.total,
       upi_link: isUpi ? UPI_VPA : '',
       customer_name: pendingOrder.customerName,
-      status: 'awaiting_payment'
+      status: 'received' // payment is tracked separately (admin "Mark Paid")
     });
 
     cartOrderBtn.disabled = false;
@@ -2146,7 +2499,7 @@ setInterval(() => {
     setTimeout(() => {
       if (cartOrderMsg.textContent !== `Order ${sentOrderNo} sent — we'll get started on it!`) return;
       Object.keys(cart).forEach(name => { cart[name].qty = 0; });
-      document.querySelectorAll('.qty-stepper .qty-val').forEach(el => { el.textContent = '0'; });
+      document.querySelectorAll('.menu-item .qty-stepper').forEach(stepper => setMenuStepperQty(stepper, 0));
       document.getElementById('cartCustomerName').value = '';
       cartOrderMsg.textContent = '';
       renderCartBar();
@@ -2219,6 +2572,7 @@ setInterval(() => {
     if (session) {
       adminLoginBox.style.display = 'none';
       adminPanelBox.style.display = 'block';
+      document.getElementById('admin').classList.add('logged-in');
       loadAdminNews();
       loadAdminHallSlots();
       loadAdminQuotes();
@@ -2227,15 +2581,18 @@ setInterval(() => {
       loadAdminOrders();
       loadPrepOrders(); // load prep list on login
       if (!ordersAutoRefreshTimer) {
+        // 15s so customers following their order on order.html see
+        // status changes made on other admin devices reasonably quickly.
         ordersAutoRefreshTimer = setInterval(async () => {
           await closeOverdueOrders();
           loadAdminOrders();
           loadPrepOrders();
-        }, 30000);
+        }, 15000);
       }
     } else {
       adminLoginBox.style.display = 'block';
       adminPanelBox.style.display = 'none';
+      document.getElementById('admin').classList.remove('logged-in');
       if (ordersAutoRefreshTimer) {
         clearInterval(ordersAutoRefreshTimer);
         ordersAutoRefreshTimer = null;
@@ -2554,6 +2911,7 @@ setInterval(() => {
       <tr>
         <td>
           <input type="text" class="menu-name-input" data-item-id="${item.id}" value="${escapeHtml(item.name)}" style="width:100%;box-sizing:border-box;font-family:inherit;">
+          ${item.is_sold_out ? '<span class="sold-out-tag">SOLD OUT</span>' : ''}
         </td>
         <td style="text-align:center;">
           <input type="number" class="menu-price-input" data-item-id="${item.id}" value="${item.price}" min="0" step="1" style="width:70px;">
@@ -2561,6 +2919,7 @@ setInterval(() => {
         <td style="text-align:center;">
           <div style="display:flex;gap:0.3rem;justify-content:center;flex-wrap:wrap;">
             <button class="btn-sm" data-save-item="${item.id}">Save</button>
+            <button class="btn-sm${item.is_sold_out ? '' : ' danger'}" data-soldout-item="${item.id}" data-soldout="${item.is_sold_out === true}" title="Sold out items stay on the menu but can't be ordered">${item.is_sold_out ? 'Back in Stock' : 'Sold Out'}</button>
             <button class="btn-sm" data-toggle-item="${item.id}" data-active="${item.is_active}">${item.is_active ? 'Hide' : 'Show'}</button>
             <button class="btn-sm danger" data-delete-item="${item.id}">Delete</button>
           </div>
@@ -2590,6 +2949,18 @@ setInterval(() => {
         const id = btn.getAttribute('data-toggle-item');
         const isActive = btn.getAttribute('data-active') === 'true';
         await sb.from('items').update({ is_active: !isActive }).eq('id', id);
+        loadAdminMenuItems();
+        loadPublicMenu();
+      });
+    });
+
+    tbody.querySelectorAll('[data-soldout-item]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-soldout-item');
+        const isSoldOut = btn.getAttribute('data-soldout') === 'true';
+        btn.disabled = true;
+        const { error } = await sb.from('items').update({ is_sold_out: !isSoldOut }).eq('id', id);
+        if (error) alert('Could not update: ' + error.message + '\n\nHas supabase/takeaway_ordering.sql been run?');
         loadAdminMenuItems();
         loadPublicMenu();
       });
@@ -2668,6 +3039,37 @@ setInterval(() => {
   }
 
   // ---- Admin: Orders ----
+  // Takeaway flow shown to customers on order.html:
+  //   received -> confirmed -> preparing -> ready -> completed  (or cancelled)
+  // Payment is tracked separately in payment_status (pending | paid).
+  // Older rows used awaiting_payment / paid as the status; those are mapped
+  // onto the new flow here (and by supabase/takeaway_ordering.sql).
+  const ORDER_STATUS_LABEL = {
+    received: 'Received', confirmed: 'Confirmed', preparing: 'Preparing',
+    ready: 'Ready for pickup', completed: 'Completed', cancelled: 'Cancelled'
+  };
+  const ORDER_NEXT_STEP = {
+    received: ['confirmed', '✓ Confirm'],
+    confirmed: ['preparing', '🍳 Start Preparing'],
+    preparing: ['ready', '🔔 Ready for Pickup'],
+    ready: ['completed', '✓ Picked Up']
+  };
+  let adminOrdersById = new Map();
+
+  function normOrderStatus(s) {
+    if (s === 'awaiting_payment') return 'received';
+    if (s === 'paid') return 'confirmed';
+    return s;
+  }
+  function isOrderPaid(o) {
+    return o.payment_status === 'paid' || o.status === 'paid';
+  }
+  function orderPaymentMethod(o) {
+    if (o.payment_method === 'online') return { cls: 'online', label: '💳 Online' };
+    if (o.payment_method === 'upi' || (!o.payment_method && o.upi_link)) return { cls: 'upi', label: '📱 UPI' };
+    return { cls: 'cash', label: '💵 Counter' };
+  }
+
   const ordersDateFilter = document.getElementById('ordersDateFilter');
   ordersDateFilter.value = localDateKey(new Date());
 
@@ -2701,10 +3103,10 @@ setInterval(() => {
     const dateLabel = selectedDate === todayKey ? 'Today' : formatDate(selectedDate);
 
     stats.innerHTML = `
-      <div class="order-stat"><div class="num">${activeOrders.length}</div><div class="label">Orders (${dateLabel})</div></div>
-      <div class="order-stat"><div class="num">₹${selectedRevenue}</div><div class="label">Total (${dateLabel})</div></div>
-      <div class="order-stat"><div class="num">${completedOrders.length}</div><div class="label">Completed (${dateLabel})</div></div>
-      <div class="order-stat"><div class="num">₹${completedRevenue}</div><div class="label">Completed Revenue (${dateLabel})</div></div>
+      <div class="order-stat" title="Orders (${dateLabel})"><div class="num">${activeOrders.length}</div><div class="label">Orders</div></div>
+      <div class="order-stat" title="Total (${dateLabel})"><div class="num">₹${selectedRevenue}</div><div class="label">Total</div></div>
+      <div class="order-stat" title="Completed (${dateLabel})"><div class="num">${completedOrders.length}</div><div class="label">Done</div></div>
+      <div class="order-stat" title="Completed revenue (${dateLabel})"><div class="num">₹${completedRevenue}</div><div class="label">Done ₹</div></div>
     `;
 
     if (orders.length === 0) {
@@ -2712,18 +3114,27 @@ setInterval(() => {
       return;
     }
 
+    adminOrdersById = new Map(orders.map(o => [o.id, o]));
+
     list.innerHTML = orders.map(order => {
+      const status = normOrderStatus(order.status);
+      const paid = isOrderPaid(order);
+      const method = orderPaymentMethod(order);
       const lines = (order.items || [])
         .map(it => `${it.qty} x ${escapeHtml(it.name)} — ₹${it.price * it.qty}`)
         .join('\n');
       const actions = [];
-      if (order.status === 'awaiting_payment') {
-        actions.push(`<button class="btn-sm" data-set-status="${order.id}" data-status="paid">Mark Paid</button>`);
+      const next = ORDER_NEXT_STEP[status];
+      if (next) {
+        // Dine-in orders are "Ready" / "Served" rather than pickup.
+        let label = next[1];
+        if (order.order_type === 'dine_in') label = next[0] === 'ready' ? '🔔 Ready' : next[0] === 'completed' ? '✓ Served' : label;
+        actions.push(`<button class="btn-sm next-step" data-set-status="${order.id}" data-status="${next[0]}">${label}</button>`);
       }
-      if (order.status === 'paid') {
-        actions.push(`<button class="btn-sm" data-set-status="${order.id}" data-status="completed">Mark Completed</button>`);
+      if (!paid && status !== 'cancelled') {
+        actions.push(`<button class="btn-sm" data-mark-paid="${order.id}">Mark Paid</button>`);
       }
-      if (order.status !== 'cancelled' && order.status !== 'completed') {
+      if (status !== 'cancelled' && status !== 'completed') {
         actions.push(`<button class="btn-sm danger" data-set-status="${order.id}" data-status="cancelled">Cancel</button>`);
       }
       const isHighlighted = highlightOrderNo && order.order_no === highlightOrderNo;
@@ -2731,11 +3142,17 @@ setInterval(() => {
         <div class="order-item${isHighlighted ? ' order-item-highlight' : ''}" ${isHighlighted ? 'id="highlightedOrder"' : ''}>
           <div class="order-top">
             <strong>${escapeHtml(order.order_no)}</strong>
-            <span class="order-status ${order.status}">${order.status.replace('_', ' ')}</span>
-            <span class="payment-method-badge ${order.upi_link ? 'upi' : 'cash'}">${order.upi_link ? '📱 UPI' : '💵 Cash'}</span>
+            <span class="order-status ${status}">${ORDER_STATUS_LABEL[status] || escapeHtml(status)}</span>
+            <span class="payment-method-badge ${method.cls}">${method.label}</span>
+            <span class="pay-state-badge ${paid ? 'paid' : 'unpaid'}">${paid ? 'Paid' : 'Unpaid'}</span>
+            ${order.source === 'qr' ? '<span class="source-badge">QR order</span>' : ''}
+            ${order.order_type === 'dine_in'
+              ? `<span class="order-type-badge dine">🍽 Dine-in${order.table_no ? ' · Table ' + escapeHtml(order.table_no) : ''}</span>`
+              : order.source === 'qr' ? '<span class="order-type-badge">🥡 Takeaway</span>' : ''}
           </div>
           <div class="order-lines">${lines}</div>
-          <div class="meta">Total: ₹${order.total}${order.customer_name ? ' · ' + escapeHtml(order.customer_name) : ''} · ${new Date(order.created_at).toLocaleString('en-IN')}</div>
+          ${order.customer_note ? `<div class="order-note">📝 ${escapeHtml(order.customer_note)}</div>` : ''}
+          <div class="meta">Total: ₹${order.total}${order.customer_name ? ' · ' + escapeHtml(order.customer_name) : ''}${order.customer_phone ? ` · <a href="tel:+91${escapeHtml(order.customer_phone)}" style="text-decoration:underline;">${escapeHtml(order.customer_phone)}</a>` : ''} · ${new Date(order.created_at).toLocaleString('en-IN')}</div>
           ${actions.length ? `<div class="order-actions">${actions.join('')}</div>` : ''}
         </div>
       `;
@@ -2743,11 +3160,37 @@ setInterval(() => {
 
     list.querySelectorAll('[data-set-status]').forEach(btn => {
       btn.addEventListener('click', async () => {
-        const id = btn.getAttribute('data-set-status');
+        const order = adminOrdersById.get(btn.getAttribute('data-set-status'));
         const status = btn.getAttribute('data-status');
-        await sb.from('orders').update({ status }).eq('id', id);
+        if (!order) return;
+        if (status === 'cancelled') {
+          const warn = isOrderPaid(order) && orderPaymentMethod(order).cls === 'online'
+            ? '\n\nThis order was paid online. Refund it from your Razorpay dashboard.'
+            : '';
+          if (!confirm(`Cancel order ${order.order_no}?${warn}`)) return;
+        }
+        btn.disabled = true;
+        const patch = { status };
+        // Ready/completed means the kitchen is done with it, so clear it off
+        // the Prep List too.
+        if (status === 'ready' || status === 'completed') {
+          patch.items = (order.items || []).map(l => ({ ...l, prepared: Number(l.qty) || 0 }));
+        }
+        const { error } = await sb.from('orders').update(patch).eq('id', order.id);
+        if (error) alert('Could not update order: ' + error.message);
         loadAdminOrders();
         loadPrepOrders(); // refresh prep list after status change
+      });
+    });
+
+    list.querySelectorAll('[data-mark-paid]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const order = adminOrdersById.get(btn.getAttribute('data-mark-paid'));
+        if (!order) return;
+        btn.disabled = true;
+        const { error } = await sb.from('orders').update({ payment_status: 'paid' }).eq('id', order.id);
+        if (error) alert('Could not mark paid: ' + error.message + '\n\nHas supabase/takeaway_ordering.sql been run?');
+        loadAdminOrders();
       });
     });
 
@@ -2910,7 +3353,7 @@ setInterval(() => {
 
     const all = data || [];
     // Only include orders that are NOT cancelled AND NOT completed (active orders)
-    const activeOrders = all.filter(o => o.status !== 'cancelled' && o.status !== 'completed');
+    const activeOrders = all.filter(o => !['cancelled', 'completed', 'ready'].includes(o.status));
     prepGroupedMap = buildPrepList(activeOrders, currentDescriptions);
     renderPrepTable();
   }
@@ -2939,6 +3382,122 @@ setInterval(() => {
       const target = this.getAttribute('data-tab');
       if (target === 'prep') loadPrepOrders();
       else if (target === 'menu') loadAdminMenuItems();
+    });
+  });
+
+  // ================================================================
+  // ===== ORDERING QR CODE (admin "QR Code" tab) =====
+  // ================================================================
+  // Points at order.html — the mobile takeaway ordering page. Drawn onto a
+  // canvas from js/qrcode-generator.js (loaded only when this tab opens)
+  // so it can be downloaded as a PNG or printed as a poster.
+  const qrUrlInput = document.getElementById('qrUrlInput');
+  const qrCanvas = document.getElementById('qrCanvas');
+  const qrMsg = document.getElementById('qrMsg');
+  let qrLibPromise = null;
+
+  function defaultOrderingUrl() {
+    return new URL('order.html', location.origin + location.pathname).href;
+  }
+
+  function loadQrLib() {
+    if (window.qrcode) return Promise.resolve();
+    if (!qrLibPromise) {
+      qrLibPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'js/qrcode-generator.js';
+        s.onload = resolve;
+        s.onerror = () => { qrLibPromise = null; reject(new Error('Could not load QR generator')); };
+        document.head.appendChild(s);
+      });
+    }
+    return qrLibPromise;
+  }
+
+  function drawQr(canvas, text, targetPx) {
+    const qr = qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    const count = qr.getModuleCount();
+    const quiet = 4; // standard quiet-zone width, in modules
+    const cell = Math.max(1, Math.floor(targetPx / (count + quiet * 2)));
+    const size = cell * (count + quiet * 2);
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#2c2a1f';
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+      }
+    }
+    return canvas;
+  }
+
+  async function renderOrderingQr() {
+    if (!qrUrlInput.value.trim()) qrUrlInput.value = defaultOrderingUrl();
+    const url = qrUrlInput.value.trim();
+    qrMsg.textContent = '';
+    qrMsg.className = 'admin-msg';
+    try {
+      await loadQrLib();
+      drawQr(qrCanvas, url, 600);
+      document.getElementById('qrOpenLink').href = url;
+    } catch (e) {
+      qrMsg.textContent = e.message;
+      qrMsg.className = 'admin-msg error';
+    }
+  }
+
+  qrUrlInput.addEventListener('change', renderOrderingQr);
+  document.getElementById('qrDownloadBtn').addEventListener('click', async () => {
+    await renderOrderingQr();
+    const big = drawQr(document.createElement('canvas'), qrUrlInput.value.trim(), 1200);
+    const a = document.createElement('a');
+    a.href = big.toDataURL('image/png');
+    a.download = 'buddha-hut-order-qr.png';
+    a.click();
+  });
+
+  document.getElementById('qrPrintBtn').addEventListener('click', async () => {
+    await renderOrderingQr();
+    const url = qrUrlInput.value.trim();
+    const img = drawQr(document.createElement('canvas'), url, 1200).toDataURL('image/png');
+    const logo = new URL('images/logo-cafe.png', location.href).href;
+    const w = window.open('', '_blank');
+    if (!w) { alert('Allow pop-ups to print the poster.'); return; }
+    w.document.write(`<!DOCTYPE html><html><head><title>Buddha Hut · Scan to order</title>
+      <style>
+        @page{ size:A4; margin:12mm; }
+        body{ font-family:Georgia,'Times New Roman',serif; color:#2c2a1f; text-align:center; margin:0; padding:24px; }
+        .logo{ height:90px; }
+        h1{ font-size:40px; margin:12px 0 4px; color:#4e5c2c; }
+        p.sub{ font-size:20px; margin:0 0 20px; color:#6b6b55; }
+        .qr{ width:360px; height:360px; image-rendering:pixelated; border:6px solid #7a8c4b; border-radius:18px; padding:8px; }
+        ol{ display:inline-block; text-align:left; font-size:18px; line-height:1.8; margin:20px auto 0; }
+        .url{ margin-top:18px; font-size:14px; color:#6b6b55; word-break:break-all; }
+      </style></head><body>
+      <img class="logo" src="${logo}" alt="">
+      <h1>Scan to order takeaway</h1>
+      <p class="sub">Skip the queue. Order on your phone, pick up at the counter.</p>
+      <img class="qr" src="${img}" alt="QR code">
+      <ol>
+        <li>Scan with your phone camera</li>
+        <li>Pick your food &amp; place the order</li>
+        <li>Pay online or at the counter</li>
+        <li>Collect when it says <b>Ready for Pickup</b></li>
+      </ol>
+      <div class="url">${escapeHtml(url)}</div>
+      <script>window.onload = () => { window.print(); };<\/script>
+      </body></html>`);
+    w.document.close();
+  });
+
+  document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      if (this.getAttribute('data-tab') === 'qr') renderOrderingQr();
     });
   });
 
