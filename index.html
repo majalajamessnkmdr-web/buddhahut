@@ -1341,6 +1341,18 @@
     .item-sales-table .n, .item-sales-table th:nth-child(n+3){ text-align:right; }
     .item-sales-table th:first-child, .item-sales-table td:first-child{ width:2rem; color:#9a9478; }
     .item-sales-table tfoot td{ font-weight:700; background:#faf7ee; }
+    .report-heads{ display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin:0 0 0.9rem; }
+    .report-head{
+      display:flex; flex-direction:column; align-items:flex-start; gap:0.15rem; position:relative;
+      background:#fff; border:1px solid #e6e2d4; border-radius:12px; box-shadow:0 2px 6px rgba(44,42,31,0.06);
+      padding:0.65rem 2rem 0.65rem 0.9rem; cursor:pointer; font-family:inherit; text-align:left;
+    }
+    .report-head::after{ content:'▾'; position:absolute; right:0.9rem; top:50%; transform:translateY(-50%); color:var(--accent-dark); transition:transform 0.2s; }
+    .report-head[aria-expanded="true"]{ border-color:var(--accent); background:#f6f1e2; }
+    .report-head[aria-expanded="true"]::after{ transform:translateY(-50%) rotate(180deg); }
+    .report-head-title{ font-weight:700; font-size:1rem; color:var(--accent-dark); }
+    .report-panel-title{ font-weight:700; color:var(--accent-dark); padding:0.65rem 0.9rem 0.3rem; }
+    .report-panel[hidden]{ display:none; }
     .report-actions{ display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; padding:0.2rem 0.9rem 0.6rem; }
     .report-actions .btn-sm{ padding:0.35rem 0.8rem; font-size:0.8rem; }
     .pdf-btn{ background:#a33a2c; }
@@ -2189,26 +2201,35 @@
         </div>
         <p class="admin-msg" id="ordersExcelMsg" style="margin:-0.4rem 0 0.6rem;min-height:0;"></p>
         <div class="order-stats" id="orderStats"></div>
+        <!-- Report headings side by side; the chosen one opens full width below -->
+        <div class="report-heads">
+          <button class="report-head" type="button" data-report-open="orderDetailsBox" aria-expanded="false">
+            <span class="report-head-title">🧾 Order details</span><span class="item-sales-hint" id="orderDetailsHint"></span>
+          </button>
+          <button class="report-head" type="button" data-report-open="itemSalesBox" aria-expanded="false">
+            <span class="report-head-title">📊 Item-wise sales</span><span class="item-sales-hint" id="itemSalesHint"></span>
+          </button>
+        </div>
         <!-- How many of each menu item were sold in the chosen dates -->
-        <details class="item-sales" id="itemSalesBox">
-          <summary><span>📊 Item-wise sales</span><span class="item-sales-hint" id="itemSalesHint"></span></summary>
+        <div class="item-sales report-panel" id="itemSalesBox" hidden>
+          <div class="report-panel-title">📊 Item-wise sales</div>
           <div class="report-actions">
             <button class="btn-sm excel-btn" type="button" data-report="items" data-format="xlsx">⬇ Excel</button>
             <button class="btn-sm pdf-btn" type="button" data-report="items" data-format="pdf">⬇ PDF</button>
             <span class="admin-msg" data-report-msg="items"></span>
           </div>
           <div id="itemSalesTable"></div>
-        </details>
+        </div>
         <!-- Every order in the chosen dates as one table -->
-        <details class="item-sales" id="orderDetailsBox">
-          <summary><span>🧾 Order details</span><span class="item-sales-hint" id="orderDetailsHint"></span></summary>
+        <div class="item-sales report-panel" id="orderDetailsBox" hidden>
+          <div class="report-panel-title">🧾 Order details</div>
           <div class="report-actions">
             <button class="btn-sm excel-btn" type="button" data-report="orders" data-format="xlsx">⬇ Excel</button>
             <button class="btn-sm pdf-btn" type="button" data-report="orders" data-format="pdf">⬇ PDF</button>
             <span class="admin-msg" data-report-msg="orders"></span>
           </div>
           <div id="orderDetailsTable" class="report-scroll"></div>
-        </details>
+        </div>
         <div id="ordersAdminList"></div>
       </div>
 
@@ -4115,6 +4136,15 @@
       widths: [4, 11, 9, 10, 16, 12, 13, 45, 10, 12, 16]
     };
   }
+  // Report headings: open one panel full width below, close the other.
+  document.querySelectorAll('[data-report-open]').forEach(head => head.addEventListener('click', () => {
+    const opening = head.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('[data-report-open]').forEach(h => {
+      const on = opening && h === head;
+      h.setAttribute('aria-expanded', String(on));
+      document.getElementById(h.getAttribute('data-report-open')).hidden = !on;
+    });
+  }));
   document.querySelectorAll('[data-report]').forEach(btn => btn.addEventListener('click', async () => {
     const kind = btn.dataset.report, format = btn.dataset.format;
     const msg = document.querySelector(`[data-report-msg="${kind}"]`);
