@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
   <meta name="theme-color" content="#2c2a1f">
   <title>Order · Buddha Hut</title>
-  <link rel="icon" href="images/logo-cafe.png">
+  <link rel="icon" href="images/logo-icon.png">
   <style>
     /* Plain, even-height digits (0-9 only) from the device's standard font,
        so prices and numbers read clearly; all other text stays Georgia. */
@@ -498,7 +498,7 @@
 <body>
 
 <header class="top">
-  <img src="images/logo-cafe.png" alt="Buddha Hut logo">
+  <img src="images/logo-buddhahut.png" alt="Buddha Hut logo">
   <div class="brand">
     <strong>Buddha <span>Hut</span></strong>
     <small>Dine-in or takeaway · Order from your phone</small>
@@ -1266,7 +1266,7 @@
         order_id: rp.razorpay_order_id,
         name: 'Buddha Hut',
         description: `Order ${rp.order_no}`,
-        image: new URL('images/logo-cafe.png', location.href).href,
+        image: new URL('images/logo-icon.png', location.href).href,
         prefill: { name: rp.customer_name || '', contact: rp.customer_phone ? '+91' + rp.customer_phone : '' },
         theme: { color: '#4e5c2c' },
         handler: async (resp) => {
