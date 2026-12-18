@@ -6,6 +6,13 @@
   <title>Buddha Hut · Admin + Prep List</title>
   <link rel="icon" href="images/logo-cafe.png">
   <style>
+    /* Plain, even-height digits (0-9 only) from the device's standard font,
+       so prices and numbers read clearly; all other text stays Georgia. */
+    @font-face{
+      font-family:'BH Digits';
+      src:local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Arial'), local('Helvetica');
+      unicode-range:U+0030-0039;
+    }
     /* ===== YOUR EXISTING STYLES (kept intact) ===== */
     :root{
       --cream:#f6efe0;
@@ -16,6 +23,9 @@
     }
     *{box-sizing:border-box; margin:0; padding:0;}
     html{scroll-behavior:smooth; scroll-padding-top:90px; overflow-x:hidden;}
+    /* Slightly "zoomed out" on phones so more of the menu fits on screen.
+       Not on the admin page, which is kept at full size for readability. */
+    @media (max-width:480px){ html:not(:has(body.admin-mode)){font-size:14px;} }
     body.splash-active{ overflow:hidden; }
     .splash{
       position:fixed;
@@ -54,7 +64,7 @@
       .splash-logo{ animation:none; opacity:1; transform:scale(1); }
     }
     body{
-      font-family: 'Georgia', 'Times New Roman', serif;
+      font-family: 'BH Digits', 'Georgia', 'Times New Roman', serif;
       color:var(--dark);
       background-image: url('images/bamboo.png');
       background-size: cover;
@@ -273,6 +283,15 @@
       opacity:1;
       pointer-events:auto;
     }
+    /* Smaller carousel: the 3D effect shows the front card ~1.4x its width. */
+    .hero-card-wrap{ width:190px; }
+    .hero-viewport{ height:290px; }
+    .hero-viewport::before{ height:180px; }
+    @media (max-width:480px){
+      .hero-card-wrap{ width:150px; }
+      .hero-viewport{ height:230px; padding:0 1rem; }
+      .hero-viewport::before{ height:150px; }
+    }
     .hero-frame{
       position:relative;
       width:100%;
@@ -320,6 +339,24 @@
       border-radius:20px;
     }
     .hero-card-wrap[data-target]{ cursor:pointer; }
+    /* Smaller cards: name on its own line(s), item count underneath, so
+       long category names aren't cut off. */
+    .hero-caption{
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:flex-end;
+      gap:0.3rem;
+      padding:1.8rem 0.6rem 0.55rem;
+    }
+    .hero-cap-name{
+      font-size:0.9rem;
+      max-width:100%;
+      overflow-wrap:anywhere;
+    }
+    .hero-cap-price{
+      font-size:0.75rem;
+      padding:0.1rem 0.5rem;
+    }
     .hero-slide-img{
       width:100%;
       height:100%;
@@ -457,7 +494,7 @@
     }
     .menu-item .menu-item-img{
       width:100%;
-      aspect-ratio:4/3;
+      aspect-ratio:16/10;
       object-fit:cover;
       display:block;
       transition:transform 0.4s ease;
@@ -552,6 +589,8 @@
     .cart-bar .btn{
       padding:0.6rem 1.2rem;
       font-size:0.9rem;
+      text-align:center;
+      text-decoration:none;
     }
     .cart-order-msg{
       width:100%;
@@ -998,6 +1037,22 @@
       margin:0.8rem auto 0;
     }
     body.admin-mode .admin-close-btn{ display:none; }
+    /* Admin uses the phone's / computer's own clear font instead of the
+       website's Georgia, so orders and numbers are easier to read. */
+    body.admin-mode,
+    body.admin-mode button,
+    body.admin-mode input,
+    body.admin-mode select,
+    body.admin-mode textarea,
+    #admin,
+    #admin button,
+    #admin input,
+    #admin select,
+    #admin textarea,
+    .new-order-toast{
+      font-family:system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    body.admin-mode .section-title{ letter-spacing:0; }
     body.admin-mode #admin.logged-in .admin-top-bar{ right:1.2rem; }
     body.admin-mode #admin.logged-in .section-title{ padding-right:5rem; }
     body.admin-mode .admin-page-head{
@@ -1100,9 +1155,39 @@
       padding-bottom:0.9rem;
       border-bottom:2px solid #ddd6bf;
     }
-    @media (min-width:700px){
-      .admin-tabs{ grid-template-columns:repeat(6, 1fr); }
+    /* 8 cards: 4 per row on phones, all 8 in one row on wide screens. */
+    .admin-tabs{ grid-template-columns:repeat(4, 1fr); }
+    @media (min-width:900px){
+      .admin-tabs{ grid-template-columns:repeat(8, 1fr); }
     }
+    /* Dashboard */
+    .dash-head{
+      display:flex; align-items:center; justify-content:space-between; gap:0.5rem;
+      margin:0.4rem 0 0.6rem;
+    }
+    .dash-head h3{ margin:0; font-size:1.05rem; color:var(--accent-dark); }
+    .dash-date{ font-size:0.8rem; color:#7a7558; }
+    .dash-stats{
+      display:grid; grid-template-columns:repeat(2, 1fr); gap:0.6rem;
+      margin-bottom:1.2rem;
+    }
+    @media (min-width:700px){ .dash-stats{ grid-template-columns:repeat(4, 1fr); } }
+    .dash-stat{
+      background:#fff; border:1px solid #e6e2d4; border-radius:12px;
+      padding:0.8rem 0.6rem; text-align:center;
+      box-shadow:0 2px 6px rgba(44,42,31,0.08);
+      cursor:pointer;
+    }
+    .dash-stat .num{ font-size:1.5rem; font-weight:bold; color:var(--accent-dark); }
+    .dash-stat .label{ font-size:0.75rem; color:#7a7558; margin-top:0.15rem; }
+    .dash-stat.alert .num{ color:#b5651d; }
+    .dash-order{
+      display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;
+      padding:0.6rem 0.2rem; border-bottom:1px solid #ece6d2; font-size:0.88rem;
+      cursor:pointer;
+    }
+    .dash-order .who{ flex:1; min-width:6rem; color:#555; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .dash-order .amt{ font-weight:bold; color:var(--accent-dark); }
     .admin-tab{
       display:flex;
       flex-direction:column;
@@ -1215,6 +1300,43 @@
     }
     .pay-state-badge.paid{ color:#2c7a5c; }
     .pay-state-badge.unpaid{ color:#a33; }
+    /* Orders tab: item-wise sales summary */
+    .item-sales{
+      background:#fff; border:1px solid #e6e2d4; border-radius:12px;
+      margin:0 0 0.9rem; box-shadow:0 2px 6px rgba(44,42,31,0.06);
+    }
+    .item-sales summary{
+      display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;
+      padding:0.65rem 0.9rem; cursor:pointer; font-weight:700; color:var(--accent-dark); list-style:none;
+    }
+    .item-sales summary::-webkit-details-marker{ display:none; }
+    .item-sales summary::after{ content:'▾'; margin-left:auto; transition:transform 0.2s; }
+    .item-sales[open] summary::after{ transform:rotate(180deg); }
+    .item-sales-hint{ font-size:0.78rem; font-weight:400; color:#7a7558; }
+    .item-sales-table{ width:100%; border-collapse:collapse; font-size:0.88rem; }
+    .item-sales-table th, .item-sales-table td{ padding:0.45rem 0.7rem; border-top:1px solid #efe9d6; text-align:left; }
+    .item-sales-table th{ background:#f6f1e2; font-size:0.78rem; color:#6b6650; }
+    .item-sales-table .n, .item-sales-table th:nth-child(n+3){ text-align:right; }
+    .item-sales-table th:first-child, .item-sales-table td:first-child{ width:2rem; color:#9a9478; }
+    .item-sales-table tfoot td{ font-weight:700; background:#faf7ee; }
+    /* Several orders from one mobile number on the same day = one bill */
+    .bill-group{
+      border:2px solid #c9b77a; border-radius:12px; background:#fffaf0;
+      padding:0 0.7rem; margin:0.7rem 0;
+    }
+    .bill-group .order-item:last-child{ border-bottom:none; }
+    .bill-head{
+      display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;
+      margin:0 -0.7rem; padding:0.6rem 0.7rem;
+      background:#f3e9c9; border-radius:10px 10px 0 0;
+    }
+    .bill-who{ display:flex; flex-direction:column; gap:0.15rem; font-size:0.85rem; }
+    .bill-who strong{ font-size:0.95rem; color:var(--accent-dark); }
+    .bill-who a{ color:inherit; }
+    .bill-sums{ display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; font-size:0.85rem; }
+    .bill-due{ color:#a33; }
+    .bill-paid{ color:#2c7a5c; font-weight:700; }
+    .bill-pay-btn{ background:#2c7a5c; }
     .source-badge{
       font-size:0.7rem;
       padding:0.15rem 0.5rem;
@@ -1286,6 +1408,85 @@
       font-size:0.85rem;
       color:var(--accent-dark);
     }
+    .order-date-range{
+      display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;
+      margin-bottom:0.5rem;
+    }
+    .order-date-range label{
+      display:flex; flex-direction:column; gap:0.2rem;
+      font-size:0.75rem; font-weight:600; color:var(--accent-dark);
+    }
+    .order-date-range input[type="date"]{
+      width:100%; min-width:0;
+      padding:0.4rem 0.5rem;
+      border-radius:8px;
+      border:1px solid #d9d1b5;
+      font-family:inherit;
+      font-size:0.85rem;
+    }
+    .order-date-filter .btn-sm{ flex:1; }
+    .excel-btn{ background:#1d6f42; }
+    .reset-btn{ background:#9a9478; }
+    /* ----- Admin Menu: header, add form, item cards ----- */
+    .menu-admin-head{
+      display:flex; align-items:center; justify-content:space-between; gap:0.6rem;
+      margin-bottom:0.6rem;
+    }
+    .menu-admin-head h3{ margin:0; font-size:1.1rem; color:var(--accent-dark); }
+    .menu-admin-count{ font-size:0.78rem; color:#7a7558; }
+    .menu-add-toggle{ padding:0.55rem 1rem; font-size:0.9rem; font-weight:600; white-space:nowrap; }
+    .menu-add-toggle.open{ background:#9a9478; }
+    .menu-add-box{
+      background:#fff; border:1px solid #e4dcc0; border-radius:12px;
+      padding:0.9rem 1rem 1rem; margin-bottom:1rem;
+      box-shadow:0 2px 8px rgba(44,42,31,0.08);
+    }
+    .menu-add-box h4{ margin:0 0 0.7rem; font-size:1rem; color:var(--accent-dark); }
+    .menu-add-actions{ display:flex; gap:0.5rem; }
+    .menu-add-actions .btn-sm{ flex:1; padding:0.6rem; font-size:0.9rem; }
+    .menu-search{
+      width:100%; box-sizing:border-box; padding:0.6rem 0.8rem; margin-bottom:0.8rem;
+      border-radius:10px; border:1px solid #ddd6bf; font-family:inherit; font-size:0.9rem;
+    }
+    .menu-cards{ display:grid; grid-template-columns:1fr; gap:0.7rem; }
+    @media (min-width:700px){ .menu-cards{ grid-template-columns:1fr 1fr; } }
+    @media (min-width:1100px){ .menu-cards{ grid-template-columns:1fr 1fr 1fr; } }
+    .menu-card{
+      background:#fff; border:1px solid #e6e2d4; border-radius:12px;
+      padding:0.7rem; box-shadow:0 2px 6px rgba(44,42,31,0.08);
+      display:flex; flex-direction:column; gap:0.6rem;
+    }
+    .menu-card.is-hidden{ opacity:0.6; background:#f6f4ec; }
+    .menu-card-top{ display:flex; gap:0.7rem; align-items:flex-start; }
+    .menu-card-img{
+      width:64px; height:64px; flex:0 0 64px; border-radius:10px; object-fit:cover; background:#eee;
+    }
+    .menu-card-info{ flex:1; min-width:0; display:flex; flex-direction:column; gap:0.3rem; }
+    .menu-card-cat{ font-size:0.7rem; text-transform:uppercase; letter-spacing:0.5px; color:#8a8467; }
+    .menu-card input.menu-name-input{
+      width:100%; box-sizing:border-box; font-family:inherit; font-size:0.95rem; font-weight:600;
+      padding:0.35rem 0.5rem; border:1px solid #e0d9c0; border-radius:8px;
+    }
+    .menu-card-price{ display:flex; align-items:center; gap:0.3rem; flex-wrap:wrap; font-weight:600; color:var(--accent-dark); }
+    .menu-card input.menu-price-input{
+      width:80px; font-family:inherit; font-size:0.95rem;
+      padding:0.3rem 0.5rem; border:1px solid #e0d9c0; border-radius:8px;
+    }
+    .menu-badge{ font-size:0.68rem; font-weight:700; padding:0.15rem 0.45rem; border-radius:999px; }
+    .menu-badge.sold{ background:#f8e1e1; color:#a33; }
+    .menu-badge.hidden{ background:#e8e5da; color:#6b6650; }
+    .menu-card-actions{ display:grid; grid-template-columns:repeat(4, 1fr); gap:0.35rem; }
+    .menu-card-actions .btn-sm{ padding:0.45rem 0.2rem; font-size:0.78rem; }
+    /* "New order" banner on the admin / prep page */
+    .new-order-toast{
+      position:fixed; left:50%; top:12px; z-index:9999;
+      transform:translate(-50%, -150%);
+      max-width:92vw; padding:0.8rem 1.2rem;
+      background:#b5651d; color:#fff; font-weight:700; font-size:0.95rem;
+      border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.25);
+      cursor:pointer; transition:transform 0.3s ease;
+    }
+    .new-order-toast.show{ transform:translate(-50%, 0); }
     .order-date-filter input[type="date"]{
       flex:1 1 auto;
       min-width:0;
@@ -1324,8 +1525,45 @@
     .admin-top-bar{
       display:flex;
       justify-content:flex-end;
+      gap:0.4rem;
       margin-bottom:1rem;
     }
+    /* Password field with show/hide eye button */
+    .pw-wrap{ position:relative; display:flex; }
+    .pw-wrap input{ flex:1; width:100%; padding-right:2.6rem !important; }
+    .pw-toggle{
+      position:absolute; top:50%; right:0.35rem; transform:translateY(-50%);
+      width:32px; height:32px; padding:0; border:none; background:none;
+      cursor:pointer; color:#7a7558;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .pw-toggle:hover{ color:var(--accent-dark); }
+    .pw-toggle svg{ width:20px; height:20px; }
+    /* Admin / Staff switch on the login box */
+    .role-switch{
+      display:flex; gap:0; margin:0 0 1rem;
+      border:1px solid #d9d1b5; border-radius:10px; overflow:hidden;
+    }
+    .role-opt{
+      flex:1; padding:0.55rem 0; border:none; background:#fff; cursor:pointer;
+      font-family:inherit; font-size:0.9rem; font-weight:600; color:var(--accent-dark);
+    }
+    .role-opt.active{ background:var(--accent); color:var(--cream); }
+    /* Staff login: only the Prep List */
+    #admin.staff-mode .admin-tabs{ display:none; }
+    .change-pw-box{
+      max-width:360px;
+      margin:0 auto 1.2rem;
+      padding:1rem 1.1rem 0.6rem;
+      border:1px solid #e4dcc0;
+      border-radius:10px;
+      background:#fff;
+      text-align:left;
+    }
+    .change-pw-note{ font-size:0.8rem; color:#7a7558; margin:-0.4rem 0 0.8rem; }
+    .change-pw-box h3{ margin:0 0 0.8rem; font-size:1.05rem; color:var(--accent-dark); }
+    .change-pw-actions{ display:flex; gap:0.5rem; }
+    .change-pw-actions .cp-cancel{ background:#9a9478; }
     .visually-hidden{
       position:absolute; width:1px; height:1px; overflow:hidden;
       clip:rect(0 0 0 0); white-space:nowrap;
@@ -1584,10 +1822,11 @@
   // showing only the admin panel, without the website or the splash screen.
   (function () {
     var q = new URLSearchParams(location.search);
-    if (q.has('admin') || q.has('order')) {
+    // ?kitchen (kitchen.html) is the staff link: same page, Staff preselected.
+    if (q.has('admin') || q.has('order') || q.has('kitchen')) {
       document.body.classList.add('admin-mode');
       document.body.classList.remove('splash-active');
-      document.title = 'Admin · Buddha Hut';
+      document.title = q.has('kitchen') ? 'Kitchen · Buddha Hut' : 'Admin · Buddha Hut';
     }
   })();
 </script>
@@ -1765,19 +2004,26 @@
     <img src="images/logo-cafe.png" alt="Buddha Hut logo">
     <div class="brand">
       <strong>Buddha <span>Hut</span></strong>
-      <small>Admin · Orders &amp; shop settings</small>
+      <small id="adminHeadSub">Admin · Orders &amp; shop settings</small>
     </div>
     <a class="top-link" href="index.html">Website</a>
   </div>
   <div class="panel">
     <button class="admin-close-btn" id="adminCloseBtn" type="button" aria-label="Close admin panel">&times;</button>
-    <h2 class="section-title">Admin</h2>
-    <p class="section-sub">Manage orders, news, quotes &amp; prep</p>
+    <h2 class="section-title" id="adminTitle">Admin</h2>
+    <p class="section-sub" id="adminSub">Manage orders, news, quotes &amp; prep</p>
 
     <div id="adminLoginBox" class="admin-login">
+      <div class="role-switch" role="radiogroup" aria-label="Log in as">
+        <button type="button" class="role-opt active" data-role="admin" role="radio" aria-checked="true">Admin</button>
+        <button type="button" class="role-opt" data-role="staff" role="radio" aria-checked="false">Staff</button>
+      </div>
       <div class="form-row">
         <label for="adminPassword">Password</label>
-        <input type="password" id="adminPassword" autocomplete="current-password">
+        <div class="pw-wrap">
+          <input type="password" id="adminPassword" autocomplete="current-password" placeholder="Admin password">
+          <button type="button" class="pw-toggle" data-for="adminPassword" aria-label="Show password"></button>
+        </div>
       </div>
       <button class="btn" id="adminLoginBtn" type="button">Log In</button>
       <p class="admin-msg" id="adminLoginMsg"></p>
@@ -1788,31 +2034,133 @@
         <button class="btn-sm" id="adminLogoutBtn" type="button">Log Out</button>
       </div>
 
-      <!-- Tabs: Orders, Menu, News, Quotes, Prep -->
+      <!-- Tabs: Dashboard, Orders, Menu, News, Quotes, Prep, QR, Password -->
       <div class="admin-tabs" id="adminTabs">
-        <button class="admin-tab active" data-tab="orders" type="button"><span class="ico">🧾</span><span>Orders</span></button>
+        <button class="admin-tab active" data-tab="dashboard" type="button"><span class="ico">🏠</span><span>Dashboard</span></button>
+        <button class="admin-tab" data-tab="orders" type="button"><span class="ico">🧾</span><span>Orders</span></button>
         <button class="admin-tab" data-tab="menu" type="button"><span class="ico">🍽️</span><span>Menu</span></button>
         <button class="admin-tab" data-tab="news" type="button"><span class="ico">📰</span><span>News &amp; Events</span></button>
         <button class="admin-tab" data-tab="quotes" type="button"><span class="ico">💬</span><span>Quotes</span></button>
         <button class="admin-tab" data-tab="prep" type="button"><span class="ico">🧑‍🍳</span><span>Prep List</span></button>
         <button class="admin-tab" data-tab="qr" type="button"><span class="ico">📱</span><span>QR Code</span></button>
+        <button class="admin-tab" data-tab="password" type="button"><span class="ico">🔒</span><span>Password</span></button>
+      </div>
+
+      <!-- DASHBOARD TAB (home after login) -->
+      <div class="admin-tab-panel" data-tab-panel="dashboard">
+        <div class="dash-head">
+          <h3>Today</h3>
+          <span class="dash-date" id="dashDate"></span>
+        </div>
+        <div class="dash-stats" id="dashStats">
+          <div class="dash-stat"><div class="num">–</div><div class="label">Orders</div></div>
+          <div class="dash-stat"><div class="num">–</div><div class="label">Sales</div></div>
+          <div class="dash-stat"><div class="num">–</div><div class="label">In progress</div></div>
+          <div class="dash-stat"><div class="num">–</div><div class="label">Unpaid</div></div>
+        </div>
+        <div class="dash-head">
+          <h3>Latest orders</h3>
+          <button class="btn-sm" type="button" data-go-tab="orders">View all</button>
+        </div>
+        <div id="dashRecent"><p class="empty-note">Loading…</p></div>
+      </div>
+
+      <!-- PASSWORD TAB -->
+      <div class="admin-tab-panel" data-tab-panel="password" style="display:none;">
+      <div class="change-pw-box" id="changePwBox">
+        <h3>Change Password</h3>
+        <div class="form-row">
+          <label for="cpCurrent">Current password</label>
+          <div class="pw-wrap">
+            <input type="password" id="cpCurrent" autocomplete="current-password">
+            <button type="button" class="pw-toggle" data-for="cpCurrent" aria-label="Show password"></button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="cpNew">New password</label>
+          <div class="pw-wrap">
+            <input type="password" id="cpNew" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-for="cpNew" aria-label="Show password"></button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="cpConfirm">Confirm new password</label>
+          <div class="pw-wrap">
+            <input type="password" id="cpConfirm" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-for="cpConfirm" aria-label="Show password"></button>
+          </div>
+        </div>
+        <div class="change-pw-actions">
+          <button class="btn-sm" id="cpSaveBtn" type="button">Update Password</button>
+          <button class="btn-sm cp-cancel" id="cpCancelBtn" type="button">Cancel</button>
+        </div>
+        <p class="admin-msg" id="cpMsg"></p>
+      </div>
+
+      <!-- Kitchen staff password (admin sets it; supabase/staff_password.sql) -->
+      <div class="change-pw-box" id="staffPwBox">
+        <h3>Kitchen Staff Password</h3>
+        <p class="change-pw-note">Sets a new password for the Staff login. Staff who are logged in will be logged out and must use the new password.</p>
+        <div class="form-row">
+          <label for="spNew">New staff password</label>
+          <div class="pw-wrap">
+            <input type="password" id="spNew" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-for="spNew" aria-label="Show password"></button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="spConfirm">Confirm new staff password</label>
+          <div class="pw-wrap">
+            <input type="password" id="spConfirm" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-for="spConfirm" aria-label="Show password"></button>
+          </div>
+        </div>
+        <div class="change-pw-actions">
+          <button class="btn-sm" id="spSaveBtn" type="button">Update Staff Password</button>
+        </div>
+        <p class="admin-msg" id="spMsg"></p>
+      </div>
       </div>
 
       <!-- ORDERS TAB -->
-      <div class="admin-tab-panel" data-tab-panel="orders">
-        <div class="order-date-filter">
-          <label for="ordersDateFilter" class="visually-hidden">Showing orders for</label>
-          <input type="date" id="ordersDateFilter" autocomplete="off">
-          <button class="btn-sm" id="ordersTodayBtn" type="button">Today</button>
-          <button class="btn-sm" id="ordersRefreshBtn" type="button" aria-label="Refresh orders">↻ Refresh</button>
+      <div class="admin-tab-panel" data-tab-panel="orders" style="display:none;">
+        <div class="order-date-range">
+          <label>From
+            <input type="date" id="ordersDateFrom" autocomplete="off">
+          </label>
+          <label>To
+            <input type="date" id="ordersDateTo" autocomplete="off">
+          </label>
         </div>
+        <div class="order-date-filter">
+          <button class="btn-sm reset-btn" id="ordersResetBtn" type="button" title="Back to today's orders">✕ Reset</button>
+          <button class="btn-sm" id="ordersRefreshBtn" type="button" aria-label="Refresh orders">↻ Refresh</button>
+          <button class="btn-sm excel-btn" id="ordersExcelBtn" type="button">⬇ Excel</button>
+        </div>
+        <p class="admin-msg" id="ordersExcelMsg" style="margin:-0.4rem 0 0.6rem;min-height:0;"></p>
         <div class="order-stats" id="orderStats"></div>
+        <!-- How many of each menu item were sold in the chosen dates -->
+        <details class="item-sales" id="itemSalesBox">
+          <summary><span>📊 Item-wise sales</span><span class="item-sales-hint" id="itemSalesHint"></span></summary>
+          <div id="itemSalesTable"></div>
+        </details>
         <div id="ordersAdminList"></div>
       </div>
 
       <!-- MENU TAB -->
       <div class="admin-tab-panel" data-tab-panel="menu" style="display:none;text-align:left;">
-        <h3 style="color:var(--accent-dark);margin-bottom:1rem;">Add Menu Item</h3>
+        <div class="menu-admin-head">
+          <div>
+            <h3>Menu Items</h3>
+            <span class="menu-admin-count" id="menuItemsCount"></span>
+          </div>
+          <button class="btn-sm menu-add-toggle" id="menuAddToggle" type="button" aria-expanded="false">+ Add Item</button>
+        </div>
+        <p class="admin-msg" id="menuItemMsg" style="margin-top:0;"></p>
+
+        <!-- Add form: opens from the "+ Add Item" button -->
+        <div class="menu-add-box" id="menuAddBox" style="display:none;">
+          <h4>New Menu Item</h4>
         <div class="form-inline">
           <div class="form-row" style="flex:2 1 200px;">
             <label for="menuItemName">Name</label>
@@ -1846,29 +2194,16 @@
           <input type="text" id="menuItemImage" placeholder="images/menu/example.jpg">
           <img id="menuComboPreview" style="display:none;max-width:100%;max-height:150px;border-radius:8px;margin-top:0.4rem;object-fit:cover;" alt="Combo image preview">
         </div>
-        <button class="btn" id="menuItemAddBtn" type="button">Add Item</button>
-        <p class="admin-msg" id="menuItemMsg"></p>
+          <div class="menu-add-actions">
+            <button class="btn-sm" id="menuItemAddBtn" type="button">Add Item</button>
+            <button class="btn-sm cp-cancel" id="menuAddCancel" type="button">Cancel</button>
+          </div>
+        </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin:1.5rem 0 0.8rem;flex-wrap:wrap;gap:0.5rem;">
-          <h3 style="color:var(--accent-dark);">All Items</h3>
-          <span class="prep-stat" id="menuItemsCount"></span>
+        <input type="text" id="menuItemSearch" class="menu-search" placeholder="Search by name or category…">
+        <div class="menu-cards" id="menuItemsGrid">
+          <p class="empty-note">Loading menu items…</p>
         </div>
-        <input type="text" id="menuItemSearch" placeholder="Search by name or category…" style="width:100%;box-sizing:border-box;padding:0.5rem 0.7rem;border-radius:8px;border:1px solid #ddd6bf;margin-bottom:0.8rem;font-family:inherit;">
-        <div class="prep-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="min-width:180px;">Item</th>
-                <th style="text-align:center;">Price (₹)</th>
-                <th style="text-align:center;">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="menuItemsTbody">
-              <tr><td colspan="3" class="prep-empty">Loading menu items…</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div style="font-size:0.7rem;color:#8a8467;text-align:right;padding:0.2rem 0.2rem 0;">← swipe →</div>
       </div>
 
       <!-- NEWS TAB -->
@@ -1944,8 +2279,8 @@
         <div style="font-size:0.7rem;color:#8a8467;text-align:right;padding:0.2rem 0.2rem 0;">← swipe →</div>
 
         <div class="prep-actions-bar">
-          <span style="font-size:0.75rem;color:#7c765f;">tap + / − to adjust, ✓ to mark done</span>
-          <span style="font-size:0.7rem;color:#7c765f;">auto-refreshes every 30s</span>
+          <span style="font-size:0.75rem;color:#7c765f;"><b>−</b> one made · <b>+</b> undo · <b>✓</b> all of that item made</span>
+          <span style="font-size:0.7rem;color:#7c765f;">updates automatically</span>
         </div>
       </div>
       <!-- end prep tab -->
@@ -1978,16 +2313,12 @@
 </footer>
 
 <!-- ===== CART BAR ===== -->
+<!-- Items added here go into the same cart as order.html; checkout happens there. -->
 <div class="cart-bar" id="cartBar" style="display:none;">
   <div class="cart-bar-summary" id="cartSummary"></div>
-  <div class="cart-order-review" id="cartOrderReview" style="display:none;"></div>
-  <div class="cart-payment-method" id="cartPaymentMethod" style="display:none;"></div>
   <div class="cart-bar-actions">
-    <input type="text" id="cartCustomerName" placeholder="Your name (optional)">
-    <button class="btn" id="cartOrderBtn" type="button">Review Order</button>
-    <button class="btn-sm danger" id="cartCancelBtn" type="button" style="display:none;">Cancel / Start Over</button>
+    <a class="btn" id="cartOrderBtn" href="order.html#cart">Go to Checkout →</a>
   </div>
-  <div class="cart-order-msg" id="cartOrderMsg"></div>
 </div>
 
 <!-- ===== SCRIPTS ===== -->
@@ -2176,8 +2507,22 @@
   // ===== SUPABASE CLIENT =====
   const SUPABASE_URL = 'https://oujnbjwrjqodmpbunjaw.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_ydDQi-OOJ0LS6gSMJuFNxA_cQTbOyfR';
+  // Each browser tab keeps its own login. Supabase syncs logins between tabs
+  // that share a storage key, so with Admin in one tab and Staff in another
+  // they kept switching each other. A per-tab key (kept in sessionStorage, so
+  // it survives a reload of that tab) stops that.
+  const SB_TAB_KEY = (() => {
+    try {
+      let id = sessionStorage.getItem('bh_tab_id');
+      if (!id) {
+        id = Math.random().toString(36).slice(2, 10);
+        sessionStorage.setItem('bh_tab_id', id);
+      }
+      return 'bh-auth-' + id;
+    } catch (e) { return 'bh-auth'; }
+  })();
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, storage: window.sessionStorage }
+    auth: { persistSession: true, storage: window.sessionStorage, storageKey: SB_TAB_KEY }
   });
 
   function escapeHtml(str) {
@@ -2277,53 +2622,73 @@
   loadPublicQuote();
 
   // ===== CART =====
-  const WHATSAPP_NUMBER = '919710140150';
+  // Shared with order.html: localStorage 'bh_cart' = { itemId: qty }.
+  // Customers pick items here, then check out on order.html.
   // Used for items added without an image URL — the corn cheese photo,
   // rather than a blank box, since that's what most menu items are.
   const MENU_IMG_PLACEHOLDER = 'images/hero-real2.jpg';
   const MENU_CATEGORY_ORDER = ['Grilled Sandwiches', 'Combos', 'Signature Sandwiches', 'Sides & Drinks'];
-  const cart = {};
+  const CART_KEY = 'bh_cart';
   const cartBar = document.getElementById('cartBar');
   const cartSummary = document.getElementById('cartSummary');
-  const cartOrderMsg = document.getElementById('cartOrderMsg');
+  const itemPrices = {}; // itemId -> price, from the menu on this page
+
+  function readCart() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CART_KEY));
+      return c && typeof c === 'object' ? c : {};
+    } catch (e) { return {}; }
+  }
+  function writeCart(c) {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {}
+  }
 
   function renderCartBar() {
-    const names = Object.keys(cart).filter(name => cart[name].qty > 0);
-    if (names.length === 0) {
+    const cart = readCart();
+    const ids = Object.keys(cart).filter(id => cart[id] > 0 && id in itemPrices);
+    if (ids.length === 0) {
       cartBar.style.display = 'none';
       return;
     }
-    const totalQty = names.reduce((sum, n) => sum + cart[n].qty, 0);
-    const totalPrice = names.reduce((sum, n) => sum + cart[n].qty * cart[n].price, 0);
+    const totalQty = ids.reduce((sum, id) => sum + cart[id], 0);
+    const totalPrice = ids.reduce((sum, id) => sum + cart[id] * itemPrices[id], 0);
     cartSummary.innerHTML = `<strong>${totalQty}</strong> item${totalQty === 1 ? '' : 's'} &middot; <strong>₹${totalPrice}</strong>`;
     cartBar.style.removeProperty('display');
   }
+
+  // Coming back from order.html (Back button / another tab): show its cart.
+  function syncMenuSteppers() {
+    const cart = readCart();
+    document.querySelectorAll('.qty-stepper').forEach(st => setMenuStepperQty(st, cart[st.getAttribute('data-id')] || 0));
+    renderCartBar();
+  }
+  window.addEventListener('pageshow', syncMenuSteppers);
+  window.addEventListener('storage', e => { if (e.key === CART_KEY) syncMenuSteppers(); });
 
   // Wires up qty-steppers after the menu is (re)rendered from the items
   // table — separated from loadPublicMenu() since the menu HTML no longer
   // exists at page load time.
   function initMenuCart() {
+    const cartNow = readCart();
     document.querySelectorAll('.qty-stepper').forEach(stepper => {
-      const name = stepper.getAttribute('data-name');
-      const price = parseFloat(stepper.getAttribute('data-price'));
-      const description = stepper.getAttribute('data-description') || '';
-      if (!cart[name]) cart[name] = { price, description, qty: 0 };
+      const id = stepper.getAttribute('data-id');
+      itemPrices[id] = parseFloat(stepper.getAttribute('data-price')) || 0;
       // Menu can re-render (e.g. admin edits) while items are in the cart.
-      setMenuStepperQty(stepper, cart[name].qty);
+      setMenuStepperQty(stepper, cartNow[id] || 0);
 
       stepper.querySelectorAll('.qty-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          const cart = readCart();
           const action = btn.getAttribute('data-action');
-          let qty = cart[name].qty;
-          qty = action === 'inc' ? qty + 1 : Math.max(0, qty - 1);
-          cart[name].qty = qty;
+          const qty = action === 'inc' ? (cart[id] || 0) + 1 : Math.max(0, (cart[id] || 0) - 1);
+          if (qty > 0) cart[id] = qty; else delete cart[id];
+          writeCart(cart);
           setMenuStepperQty(stepper, qty);
-          cartOrderMsg.textContent = '';
-          resetCheckoutFlow();
           renderCartBar();
         });
       });
     });
+    renderCartBar();
   }
 
   async function loadPublicMenu() {
@@ -2365,7 +2730,7 @@
               <div class="menu-item-foot">
                 <span class="price">₹${item.price}</span>
                 ${item.is_sold_out ? `<span class="sold-out-tag">SOLD OUT</span>` : `
-                <div class="qty-stepper is-empty" data-name="${escapeHtml(item.name)}" data-price="${item.price}" data-description="${escapeHtml(item.description || '')}">
+                <div class="qty-stepper is-empty" data-id="${escapeHtml(item.id)}" data-price="${item.price}">
                   <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
                   <span class="qty-val">0</span>
                   <button type="button" class="qty-btn" data-action="inc" aria-label="Add">+</button>
@@ -2390,265 +2755,6 @@
 
   loadPublicMenu();
 
-  // Checkout is a 3-step flow driven by cartOrderBtn's data-mode:
-  //   (no mode) -> "review": show an itemized summary and a Cash/UPI choice
-  //                          before any money moves.
-  //   "review"  -> "sent":   (UPI only) open the UPI app to collect payment.
-  //                          Cash skips straight from "review" to done.
-  //   "sent"    -> done:     customer confirms they paid, we save the order
-  //                          and send the WhatsApp notification in one shot —
-  //                          nothing to reconfirm after that WhatsApp message.
-  const UPI_VPA = 'majalajames@okhdfcbank';
-  // Must match the name this VPA is actually registered under with the
-  // bank — some UPI apps silently fail the transaction if the pn param
-  // doesn't match the verified account holder name.
-  const UPI_PAYEE_NAME = 'Majala James';
-
-  let pendingOrder = null;
-  let selectedPaymentMethod = 'cash'; // 'cash' | 'upi' — chosen in the review step
-  const cartOrderBtn = document.getElementById('cartOrderBtn');
-  const cartOrderReview = document.getElementById('cartOrderReview');
-  const cartPaymentMethod = document.getElementById('cartPaymentMethod');
-  const cartCancelBtn = document.getElementById('cartCancelBtn');
-
-  function renderPaymentMethodChooser() {
-    const isCash = selectedPaymentMethod === 'cash';
-    cartPaymentMethod.innerHTML = `
-      <button type="button" class="payment-method-btn${isCash ? ' active' : ''}" data-method="cash">${isCash ? '✓ ' : ''}💵 Pay with Cash</button>
-      <button type="button" class="payment-method-btn${!isCash ? ' active' : ''}" data-method="upi">${!isCash ? '✓ ' : ''}📱 Pay with UPI</button>
-    `;
-  }
-
-  // Both Cash and UPI go straight to sending the order via WhatsApp for
-  // now — payPendingOrder()'s upi:// deep link is left in place below but
-  // unused, since GPay is currently flagging/limiting website-initiated
-  // UPI intents (see conversation), making that step unreliable. The
-  // customer's UPI choice is still recorded (shows in admin as a UPI badge
-  // and in the WhatsApp message) so the intent to pay by UPI isn't lost —
-  // it just isn't collected through an in-page payment attempt right now.
-  function updateOrderButtonForMethod() {
-    if (!pendingOrder) return;
-    cartOrderBtn.textContent = 'Send Order via WhatsApp';
-    cartOrderMsg.textContent = `Order ${pendingOrder.orderNo} — check the items above, then send to continue.`;
-  }
-
-  cartPaymentMethod.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-method]');
-    if (!btn) return;
-    // Lock the choice once payment has actually started (UPI link opened).
-    if (cartOrderBtn.getAttribute('data-mode') !== 'review') return;
-    selectedPaymentMethod = btn.getAttribute('data-method');
-    renderPaymentMethodChooser();
-    updateOrderButtonForMethod();
-  });
-
-  cartOrderBtn.addEventListener('click', () => {
-    const mode = cartOrderBtn.getAttribute('data-mode');
-    if (mode === 'review') {
-      finalizePendingOrder();
-    } else if (mode === 'sent') {
-      finalizePendingOrder();
-    } else {
-      startReview();
-    }
-  });
-
-  // Lets a customer back out after opening the UPI app (e.g. they cancelled
-  // or backed out of payment) instead of being forced to falsely claim
-  // "I've Paid" just to get past the screen — nothing was saved to the
-  // order table yet at this point, so there's nothing to undo server-side.
-  cartCancelBtn.addEventListener('click', () => {
-    resetCheckoutFlow();
-    cartOrderMsg.textContent = 'Order cancelled — adjust your cart and try again whenever you\'re ready.';
-  });
-
-  function resetCheckoutFlow() {
-    if (!pendingOrder) return;
-    pendingOrder = null;
-    selectedPaymentMethod = 'cash';
-    cartOrderReview.style.display = 'none';
-    cartOrderReview.innerHTML = '';
-    cartPaymentMethod.style.display = 'none';
-    cartPaymentMethod.innerHTML = '';
-    cartOrderBtn.textContent = 'Review Order';
-    cartOrderBtn.removeAttribute('data-mode');
-    cartCancelBtn.style.display = 'none';
-  }
-
-  // Renders each review line with its own +/- controls so quantities can be
-  // adjusted right there in the review step, instead of forcing the
-  // customer back out to the menu steppers (which would also reset the
-  // whole review — see initMenuCart's resetCheckoutFlow() call).
-  function renderReviewLines(items) {
-    return items.map(it => `
-      <div class="review-line" data-review-item="${escapeHtml(it.name)}">
-        <span>${escapeHtml(it.name)}</span>
-        <span class="qty-stepper" style="margin:0;gap:0.5rem;">
-          <button type="button" class="qty-btn" data-review-action="dec" aria-label="Decrease quantity">&minus;</button>
-          <span class="qty-val">${it.qty}</span>
-          <button type="button" class="qty-btn" data-review-action="inc" aria-label="Increase quantity">+</button>
-        </span>
-        <span>₹${it.price * it.qty}</span>
-      </div>
-    `).join('');
-  }
-
-  // Keeps the corresponding menu-card stepper in sync with a review-panel
-  // quantity change, without a CSS-selector-escaping footgun for names
-  // containing special characters.
-  function syncMenuStepperDisplay(name, qty) {
-    document.querySelectorAll('.menu-item .qty-stepper').forEach(stepper => {
-      if (stepper.getAttribute('data-name') !== name) return;
-      setMenuStepperQty(stepper, qty);
-    });
-  }
-
-  function updateReviewQty(name, delta) {
-    if (!pendingOrder) return;
-    // Freeze editing once the UPI link has already been generated for the
-    // old total — avoids a mismatch between what was requested via UPI and
-    // what actually gets saved/sent afterward.
-    if (cartOrderBtn.getAttribute('data-mode') !== 'review') return;
-    if (!cart[name]) return;
-
-    const qty = Math.max(0, cart[name].qty + delta);
-    cart[name].qty = qty;
-    syncMenuStepperDisplay(name, qty);
-    renderCartBar();
-
-    const items = Object.keys(cart)
-      .filter(n => cart[n].qty > 0)
-      .map(n => ({ name: n, price: cart[n].price, qty: cart[n].qty, description: cart[n].description || '' }));
-
-    if (items.length === 0) {
-      resetCheckoutFlow();
-      cartOrderMsg.textContent = 'Cart is empty — add items to order again.';
-      return;
-    }
-
-    const total = items.reduce((sum, it) => sum + it.price * it.qty, 0);
-    pendingOrder.items = items;
-    pendingOrder.total = total;
-
-    cartOrderReview.innerHTML = renderReviewLines(items) + `<div class="review-total"><span>Total</span><span>₹${total}</span></div>`;
-    updateOrderButtonForMethod();
-  }
-
-  cartOrderReview.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-review-action]');
-    if (!btn) return;
-    const line = btn.closest('[data-review-item]');
-    if (!line) return;
-    updateReviewQty(line.getAttribute('data-review-item'), btn.getAttribute('data-review-action') === 'inc' ? 1 : -1);
-  });
-
-  function startReview() {
-    const items = Object.keys(cart)
-      .filter(name => cart[name].qty > 0)
-      .map(name => ({ name, price: cart[name].price, qty: cart[name].qty, description: cart[name].description || '' }));
-
-    if (items.length === 0) return;
-
-    const total = items.reduce((sum, it) => sum + it.price * it.qty, 0);
-    const customerName = document.getElementById('cartCustomerName').value.trim() || null;
-    const orderNo = 'BH-' + Date.now().toString().slice(-6);
-    pendingOrder = { orderNo, items, total, customerName };
-    selectedPaymentMethod = 'cash';
-
-    cartOrderReview.innerHTML = renderReviewLines(items) + `<div class="review-total"><span>Total</span><span>₹${total}</span></div>`;
-    cartOrderReview.style.removeProperty('display');
-
-    renderPaymentMethodChooser();
-    cartPaymentMethod.style.removeProperty('display');
-
-    cartOrderBtn.setAttribute('data-mode', 'review');
-    updateOrderButtonForMethod();
-    cartCancelBtn.style.removeProperty('display');
-  }
-
-  function payPendingOrder() {
-    if (!pendingOrder) return;
-
-    const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}` +
-      `&am=${pendingOrder.total.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Order ' + pendingOrder.orderNo)}`;
-    window.location.href = upiLink;
-
-    cartOrderBtn.textContent = "I've Paid — Send Order";
-    cartOrderBtn.setAttribute('data-mode', 'sent');
-    cartOrderMsg.textContent = `Opening your UPI app for ₹${pendingOrder.total}. Once payment is done, come back and tap the button.`;
-  }
-
-  async function finalizePendingOrder() {
-    if (!pendingOrder) return;
-    cartOrderBtn.disabled = true;
-    cartOrderMsg.textContent = 'Saving your order...';
-
-    // Saved as awaiting_payment either way — for UPI, a bare upi:// deep
-    // link has no callback so there's no way to confirm the customer
-    // actually completed payment; for cash, payment hasn't happened yet at
-    // all. Either way this reuses the existing admin "Mark Paid"
-    // verification step instead of trusting the checkout flow as proof.
-    const isUpi = selectedPaymentMethod === 'upi';
-    const { error } = await sb.from('orders').insert({
-      order_no: pendingOrder.orderNo,
-      items: pendingOrder.items,
-      total: pendingOrder.total,
-      upi_link: isUpi ? UPI_VPA : '',
-      customer_name: pendingOrder.customerName,
-      status: 'received' // payment is tracked separately (admin "Mark Paid")
-    });
-
-    cartOrderBtn.disabled = false;
-
-    if (error) {
-      cartOrderMsg.textContent = 'Could not save order: ' + error.message;
-      return;
-    }
-
-    const adminLink = `${location.origin}${location.pathname}?order=${encodeURIComponent(pendingOrder.orderNo)}#admin`;
-    const lines = pendingOrder.items.map(it => `${it.qty} x ${it.name} — ₹${it.price * it.qty}`).join('\n');
-    // No in-page UPI payment attempt happens right now (see
-    // updateOrderButtonForMethod's comment), so this just records the
-    // customer's stated preference rather than claiming a payment attempt
-    // already occurred — arrange UPI details with the customer directly.
-    const paymentNote = isUpi
-      ? ` — Payment: UPI preferred`
-      : ` — Payment: Cash (pay on pickup/delivery)`;
-    const message =
-      `New order ${pendingOrder.orderNo}${paymentNote}\n\n${lines}\n\nTotal: ₹${pendingOrder.total}` +
-      (pendingOrder.customerName ? `\nName: ${pendingOrder.customerName}` : '') +
-      (isUpi
-        ? `\n\nCustomer wants to pay via UPI — share/confirm your UPI ID with them to collect payment.`
-        : '') +
-      `\n\nManage this order: ${adminLink}`;
-
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
-
-    const sentOrderNo = pendingOrder.orderNo;
-    cartOrderMsg.textContent = `Order ${sentOrderNo} sent — we'll get started on it!`;
-    pendingOrder = null;
-    selectedPaymentMethod = 'cash';
-    cartOrderReview.style.display = 'none';
-    cartOrderReview.innerHTML = '';
-    cartPaymentMethod.style.display = 'none';
-    cartPaymentMethod.innerHTML = '';
-    cartOrderBtn.textContent = 'Review Order';
-    cartOrderBtn.removeAttribute('data-mode');
-    cartCancelBtn.style.display = 'none';
-
-    // Keep the confirmation visible for a few seconds before clearing the
-    // cart — clearing it immediately would hide the whole bar (renderCartBar
-    // sets display:none once qty is 0) before the customer ever sees it.
-    setTimeout(() => {
-      if (cartOrderMsg.textContent !== `Order ${sentOrderNo} sent — we'll get started on it!`) return;
-      Object.keys(cart).forEach(name => { cart[name].qty = 0; });
-      document.querySelectorAll('.menu-item .qty-stepper').forEach(stepper => setMenuStepperQty(stepper, 0));
-      document.getElementById('cartCustomerName').value = '';
-      cartOrderMsg.textContent = '';
-      renderCartBar();
-    }, 4000);
-  }
-
   // ===== ADMIN =====
   const adminSection = document.getElementById('admin');
   const adminLoginBox = document.getElementById('adminLoginBox');
@@ -2666,20 +2772,182 @@
   }
 
   const ADMIN_EMAIL = 'watermoon4477@gmail.com';
+  // Employee login: sees only the Prep List. Database rules for this are in
+  // supabase/staff_role.sql (the admin email is repeated in is_admin() there).
+  const STAFF_EMAIL = 'staff@buddhahut.in';
+  let loginRole = 'admin';
+
+  document.querySelectorAll('.role-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      loginRole = opt.getAttribute('data-role');
+      document.querySelectorAll('.role-opt').forEach(o => {
+        o.classList.toggle('active', o === opt);
+        o.setAttribute('aria-checked', o === opt ? 'true' : 'false');
+      });
+      adminLoginMsg.textContent = '';
+      const pw = document.getElementById('adminPassword');
+      // Only the password is typed: the email for each role is built in.
+      pw.placeholder = loginRole === 'staff' ? 'Staff password (not the email)' : 'Admin password';
+      pw.value = '';
+      pw.focus();
+    });
+  });
+
+  // Kitchen link (kitchen.html / ?kitchen): start with "Staff" selected.
+  if (new URLSearchParams(location.search).has('kitchen')) {
+    const staffOpt = document.querySelector('.role-opt[data-role="staff"]');
+    if (staffOpt) staffOpt.click();
+  }
+
+  // Keep the address bar and green header in step with who is logged in.
+  function setPageRole(role) {
+    const params = new URLSearchParams(location.search);
+    const want = role === 'staff' ? 'kitchen' : 'admin';
+    const other = role === 'staff' ? 'admin' : 'kitchen';
+    if (document.body.classList.contains('admin-mode') && (params.has(other) || !params.has(want))) {
+      params.delete(other);
+      params.set(want, '');
+      history.replaceState(null, '', location.pathname + '?' + params.toString().replace(/=(&|$)/g, '$1') + location.hash);
+    }
+    const sub = document.getElementById('adminHeadSub');
+    if (sub) sub.textContent = role === 'staff' ? 'Kitchen · Prep List' : 'Admin · Orders & shop settings';
+  }
+
+  function isAdminSession(session) {
+    return !!session && (session.user.email || '').toLowerCase() === ADMIN_EMAIL;
+  }
 
   document.getElementById('adminLoginBtn').addEventListener('click', async () => {
     const password = document.getElementById('adminPassword').value;
     adminLoginMsg.textContent = '';
     adminLoginMsg.className = 'admin-msg';
+    // Looks like an email address (passwords may still contain "@").
+    if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(password)) {
+      adminLoginMsg.textContent = 'Type only the password here, not the email.';
+      adminLoginMsg.className = 'admin-msg error';
+      return;
+    }
     if (!password) {
       adminLoginMsg.textContent = 'Enter password.';
       adminLoginMsg.className = 'admin-msg error';
       return;
     }
-    const { error } = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
+    const email = loginRole === 'staff' ? STAFF_EMAIL : ADMIN_EMAIL;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) {
-      adminLoginMsg.textContent = error.message;
+      adminLoginMsg.textContent = error.message === 'Invalid login credentials'
+        ? 'Wrong password for ' + (loginRole === 'staff' ? 'Staff' : 'Admin') + '.'
+        : error.message;
       adminLoginMsg.className = 'admin-msg error';
+      return;
+    }
+    document.getElementById('adminPassword').value = '';
+    if (loginRole === 'admin' && !highlightOrderNo) showAdminTab('dashboard');
+  });
+
+  // ----- Show / hide password (eye icon) -----
+  const EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_SHUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  document.querySelectorAll('.pw-toggle').forEach(btn => {
+    const input = document.getElementById(btn.dataset.for);
+    btn.innerHTML = EYE_OPEN;
+    btn.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.innerHTML = show ? EYE_SHUT : EYE_OPEN;
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+
+  // Enter key in the password box logs in
+  document.getElementById('adminPassword').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('adminLoginBtn').click();
+  });
+
+  // ----- Change password -----
+  const changePwBox = document.getElementById('changePwBox');
+  const cpMsg = document.getElementById('cpMsg');
+  let changingPassword = false;
+  function resetChangePw() {
+    ['cpCurrent', 'cpNew', 'cpConfirm'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.type = 'password';
+    });
+    changePwBox.querySelectorAll('.pw-toggle').forEach(b => { b.innerHTML = EYE_OPEN; });
+    cpMsg.textContent = '';
+    cpMsg.className = 'admin-msg';
+    ['spNew', 'spConfirm'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.type = 'password';
+    });
+    document.querySelectorAll('#staffPwBox .pw-toggle').forEach(b => { b.innerHTML = EYE_OPEN; });
+    spMsg.textContent = '';
+    spMsg.className = 'admin-msg';
+  }
+  const spMsg = document.getElementById('spMsg');
+
+  // Admin sets the kitchen staff password (database function in
+  // supabase/staff_password.sql, which only the admin login may run).
+  document.getElementById('spSaveBtn').addEventListener('click', async () => {
+    const next = document.getElementById('spNew').value;
+    const confirmPw = document.getElementById('spConfirm').value;
+    const fail = text => { spMsg.textContent = text; spMsg.className = 'admin-msg error'; };
+    spMsg.textContent = '';
+    spMsg.className = 'admin-msg';
+    if (!next || !confirmPw) return fail('Type the new staff password two times.');
+    if (next.length < 6) return fail('The password must be at least 6 characters.');
+    if (next !== confirmPw) return fail('The two passwords do not match.');
+    if (!confirm('Change the kitchen staff password?\n\nStaff who are logged in will be logged out.')) return;
+    const btn = document.getElementById('spSaveBtn');
+    btn.disabled = true;
+    try {
+      const { error } = await sb.rpc('admin_set_staff_password', { p_new_password: next });
+      if (error) {
+        return fail(error.code === 'PGRST202'
+          ? 'Not set up yet: run supabase/staff_password.sql in Supabase first.'
+          : error.message);
+      }
+      document.getElementById('spNew').value = '';
+      document.getElementById('spConfirm').value = '';
+      spMsg.textContent = 'Staff password changed. Tell the kitchen staff the new password.';
+      spMsg.className = 'admin-msg success';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  document.getElementById('cpCancelBtn').addEventListener('click', () => {
+    resetChangePw();
+    showAdminTab('dashboard');
+  });
+  document.getElementById('cpSaveBtn').addEventListener('click', async () => {
+    const current = document.getElementById('cpCurrent').value;
+    const next = document.getElementById('cpNew').value;
+    const confirmPw = document.getElementById('cpConfirm').value;
+    const fail = text => { cpMsg.textContent = text; cpMsg.className = 'admin-msg error'; };
+    cpMsg.textContent = '';
+    cpMsg.className = 'admin-msg';
+    if (!current || !next || !confirmPw) return fail('Fill in all three fields.');
+    if (next.length < 6) return fail('New password must be at least 6 characters.');
+    if (next !== confirmPw) return fail('New passwords do not match.');
+    if (next === current) return fail('New password is the same as the current one.');
+
+    const saveBtn = document.getElementById('cpSaveBtn');
+    saveBtn.disabled = true;
+    changingPassword = true;
+    try {
+      // Check the current password first.
+      const { error: authErr } = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: current });
+      if (authErr) return fail('Current password is wrong.');
+      const { error } = await sb.auth.updateUser({ password: next });
+      if (error) return fail(error.message);
+      resetChangePw();
+      cpMsg.textContent = 'Password updated. Use the new password next time you log in.';
+      cpMsg.className = 'admin-msg success';
+    } finally {
+      saveBtn.disabled = false;
+      changingPassword = false;
     }
   });
 
@@ -2703,8 +2971,22 @@
       document.querySelectorAll('.admin-tab-panel').forEach(panel => {
         panel.style.display = panel.getAttribute('data-tab-panel') === target ? 'block' : 'none';
       });
+      if (target === 'password') resetChangePw();
     });
   });
+
+  // Switch tab from code (dashboard links, cancel buttons) by clicking its card,
+  // so every tab's own click handlers (loading prep, menu, QR...) still run.
+  function showAdminTab(name) {
+    const btn = document.querySelector(`.admin-tab[data-tab="${name}"]`);
+    if (btn) btn.click();
+  }
+  document.getElementById('admin').addEventListener('click', e => {
+    const link = e.target.closest('[data-go-tab]');
+    if (link) showAdminTab(link.getAttribute('data-go-tab'));
+  });
+  // Opening an order link from a notification (?order=...) goes straight to Orders.
+  if (highlightOrderNo) showAdminTab('orders');
 
   document.getElementById('adminCloseBtn').addEventListener('click', async () => {
     await sb.auth.signOut();
@@ -2714,10 +2996,35 @@
   let ordersAutoRefreshTimer = null;
 
   sb.auth.onAuthStateChange(async (_event, session) => {
+    // Re-checking the password / saving a new one keeps the same session: don't reload everything.
+    if (changingPassword && session) return;
+    const adminEl = document.getElementById('admin');
+    const titleEl = document.getElementById('adminTitle');
+    const subEl = document.getElementById('adminSub');
+    if (session && !isAdminSession(session)) {
+      // Staff: Prep List only. (The database also refuses them everything else.)
+      adminLoginBox.style.display = 'none';
+      adminPanelBox.style.display = 'block';
+      adminEl.classList.add('logged-in', 'staff-mode');
+      titleEl.textContent = 'Kitchen';
+      subEl.textContent = 'Prep List';
+      document.title = 'Prep List · Buddha Hut';
+      setPageRole('staff');
+      showAdminTab('prep');
+      startLiveUpdates('staff');
+      return;
+    }
+    adminEl.classList.remove('staff-mode');
+    if (session) {
+      if (document.title.startsWith('Prep List') || document.title.startsWith('Kitchen')) document.title = 'Admin · Buddha Hut';
+      setPageRole('admin');
+    }
+    titleEl.textContent = 'Admin';
+    subEl.textContent = 'Manage orders, news, quotes & prep';
     if (session) {
       adminLoginBox.style.display = 'none';
       adminPanelBox.style.display = 'block';
-      document.getElementById('admin').classList.add('logged-in');
+      adminEl.classList.add('logged-in');
       loadAdminNews();
       loadAdminHallSlots();
       loadAdminQuotes();
@@ -2725,25 +3032,130 @@
       await closeOverdueOrders(); // close out any orders left open from a previous day
       loadAdminOrders();
       loadPrepOrders(); // load prep list on login
-      if (!ordersAutoRefreshTimer) {
-        // 15s so customers following their order on order.html see
-        // status changes made on other admin devices reasonably quickly.
-        ordersAutoRefreshTimer = setInterval(async () => {
-          await closeOverdueOrders();
-          loadAdminOrders();
-          loadPrepOrders();
-        }, 15000);
-      }
+      startLiveUpdates('admin');
     } else {
       adminLoginBox.style.display = 'block';
       adminPanelBox.style.display = 'none';
       document.getElementById('admin').classList.remove('logged-in');
-      if (ordersAutoRefreshTimer) {
-        clearInterval(ordersAutoRefreshTimer);
-        ordersAutoRefreshTimer = null;
-      }
+      stopLiveUpdates();
     }
   });
+
+  // ===== Live updates: orders placed or changed on any phone show up here =====
+  // 1. Supabase Realtime pushes order changes instantly (admin login).
+  // 2. A 10-second check runs as well, as a backup and for the staff login
+  //    (staff can't read the orders table, so Realtime sends them nothing).
+  // 3. Coming back to the page (phone unlocked, tab reopened) refreshes at once,
+  //    because phones pause timers while the screen is off.
+  let liveRole = null;
+  let liveChannel = null;
+  let liveRefreshQueued = null;
+
+  async function refreshLive() {
+    if (liveRole === 'admin') {
+      await closeOverdueOrders();
+      loadAdminOrders();
+      loadPrepOrders();
+    } else if (liveRole === 'staff') {
+      loadPrepOrders();
+    }
+  }
+  // Several changes in a burst (e.g. the prep functions updating many orders) -> one refresh.
+  function queueLiveRefresh() {
+    clearTimeout(liveRefreshQueued);
+    liveRefreshQueued = setTimeout(refreshLive, 400);
+  }
+
+  function startLiveUpdates(role) {
+    if (liveRole === role) return;
+    stopLiveUpdates();
+    liveRole = role;
+    ordersAutoRefreshTimer = setInterval(refreshLive, 10000);
+    if (role === 'admin') {
+      liveChannel = sb.channel('orders-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
+          if (payload.eventType === 'INSERT') announceNewOrder(payload.new && payload.new.order_no);
+          queueLiveRefresh();
+        })
+        .subscribe();
+    }
+  }
+
+  function stopLiveUpdates() {
+    liveRole = null;
+    if (ordersAutoRefreshTimer) { clearInterval(ordersAutoRefreshTimer); ordersAutoRefreshTimer = null; }
+    if (liveChannel) { sb.removeChannel(liveChannel); liveChannel = null; }
+    seenOrderIds = null;
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && liveRole) refreshLive();
+  });
+
+  // ---- "New order" alert: banner + beep + vibration ----
+  // Works off the order lists themselves, so it also fires when Realtime is
+  // off and the 10-second check is what spots the order.
+  let seenOrderIds = null;          // null until the first load
+  const announcedOrders = new Set(); // so Realtime + the list check don't alert twice
+  function noteOrdersForAlert(orders) {
+    const ids = orders.map(o => o.id);
+    if (seenOrderIds) {
+      orders.filter(o => !seenOrderIds.has(o.id)).forEach(o => announceNewOrder(o.order_no, o.id));
+      ids.forEach(id => seenOrderIds.add(id));
+    } else {
+      seenOrderIds = new Set(ids);
+    }
+  }
+
+  let audioCtx = null;
+  // Browsers only allow sound after the user has touched the page once;
+  // unlock it on the first tap so later alerts can beep.
+  document.addEventListener('pointerdown', () => {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (_) {}
+  }, { passive: true });
+  function beep() {
+    try {
+      // Only once the page has been tapped (see above); otherwise the browser
+      // blocks the sound and logs a warning.
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      [0, 0.25].forEach(t => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime + t);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.2);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + t);
+        osc.stop(audioCtx.currentTime + t + 0.2);
+      });
+    } catch (_) { /* no sound available */ }
+  }
+
+  function announceNewOrder(orderNo, id) {
+    const key = orderNo || id || '';
+    if (key && announcedOrders.has(key)) return;
+    if (key) announcedOrders.add(key);
+    beep();
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    let bar = document.getElementById('newOrderToast');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'newOrderToast';
+      bar.className = 'new-order-toast';
+      bar.addEventListener('click', () => {
+        bar.classList.remove('show');
+        showAdminTab(liveRole === 'staff' ? 'prep' : 'orders');
+      });
+      document.body.appendChild(bar);
+    }
+    bar.textContent = '🔔 New order' + (orderNo ? ' ' + orderNo : '') + ' — tap to view';
+    bar.classList.add('show');
+    clearTimeout(bar._hide);
+    bar._hide = setTimeout(() => bar.classList.remove('show'), 8000);
+  }
 
   document.getElementById('ordersRefreshBtn').addEventListener('click', loadAdminOrders);
 
@@ -2920,14 +3332,14 @@
   let adminMenuItemsCache = [];
 
   async function loadAdminMenuItems() {
-    const tbody = document.getElementById('menuItemsTbody');
+    const grid = document.getElementById('menuItemsGrid');
     const { data, error } = await sb
       .from('items')
       .select('*')
       .order('category', { ascending: true })
       .order('name', { ascending: true });
 
-    if (error) { tbody.innerHTML = `<tr><td colspan="3" class="prep-empty">${escapeHtml(error.message)}</td></tr>`; return; }
+    if (error) { grid.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`; return; }
 
     adminMenuItemsCache = data || [];
     renderMenuItemsTable(document.getElementById('menuItemSearch').value);
@@ -3027,7 +3439,7 @@
   }
 
   function renderMenuItemsTable(filterText) {
-    const tbody = document.getElementById('menuItemsTbody');
+    const tbody = document.getElementById('menuItemsGrid'); // card grid (kept the name for the handlers below)
     const countEl = document.getElementById('menuItemsCount');
     const q = (filterText || '').trim().toLowerCase();
     const items = q
@@ -3044,32 +3456,36 @@
     }
 
     if (adminMenuItemsCache.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="3" class="prep-empty">No menu items yet.</td></tr>`;
+      tbody.innerHTML = '<p class="empty-note">No menu items yet. Tap “+ Add Item” to add one.</p>';
       return;
     }
     if (items.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="3" class="prep-empty">No items match "${escapeHtml(filterText)}".</td></tr>`;
+      tbody.innerHTML = `<p class="empty-note">No items match "${escapeHtml(filterText)}".</p>`;
       return;
     }
 
     tbody.innerHTML = items.map(item => `
-      <tr>
-        <td>
-          <input type="text" class="menu-name-input" data-item-id="${item.id}" value="${escapeHtml(item.name)}" style="width:100%;box-sizing:border-box;font-family:inherit;">
-          ${item.is_sold_out ? '<span class="sold-out-tag">SOLD OUT</span>' : ''}
-        </td>
-        <td style="text-align:center;">
-          <input type="number" class="menu-price-input" data-item-id="${item.id}" value="${item.price}" min="0" step="1" style="width:70px;">
-        </td>
-        <td style="text-align:center;">
-          <div style="display:flex;gap:0.3rem;justify-content:center;flex-wrap:wrap;">
-            <button class="btn-sm" data-save-item="${item.id}">Save</button>
-            <button class="btn-sm${item.is_sold_out ? '' : ' danger'}" data-soldout-item="${item.id}" data-soldout="${item.is_sold_out === true}" title="Sold out items stay on the menu but can't be ordered">${item.is_sold_out ? 'Back in Stock' : 'Sold Out'}</button>
-            <button class="btn-sm" data-toggle-item="${item.id}" data-active="${item.is_active}">${item.is_active ? 'Hide' : 'Show'}</button>
-            <button class="btn-sm danger" data-delete-item="${item.id}">Delete</button>
+      <div class="menu-card${item.is_active ? '' : ' is-hidden'}${item.is_sold_out ? ' is-sold-out' : ''}">
+        <div class="menu-card-top">
+          <img class="menu-card-img" src="${escapeHtml(item.image_url || MENU_IMG_PLACEHOLDER)}" alt="" loading="lazy">
+          <div class="menu-card-info">
+            <div class="menu-card-cat">${escapeHtml(item.category || '')}</div>
+            <input type="text" class="menu-name-input" data-item-id="${item.id}" value="${escapeHtml(item.name)}" aria-label="Name">
+            <div class="menu-card-price">
+              <span>₹</span>
+              <input type="number" class="menu-price-input" data-item-id="${item.id}" value="${item.price}" min="0" step="1" aria-label="Price">
+              ${item.is_sold_out ? '<span class="menu-badge sold">Sold out</span>' : ''}
+              ${item.is_active ? '' : '<span class="menu-badge hidden">Hidden</span>'}
+            </div>
           </div>
-        </td>
-      </tr>
+        </div>
+        <div class="menu-card-actions">
+          <button class="btn-sm" data-save-item="${item.id}">Save</button>
+          <button class="btn-sm${item.is_sold_out ? '' : ' danger'}" data-soldout-item="${item.id}" data-soldout="${item.is_sold_out === true}" title="Sold out items stay on the menu but can't be ordered">${item.is_sold_out ? 'In Stock' : 'Sold Out'}</button>
+          <button class="btn-sm" data-toggle-item="${item.id}" data-active="${item.is_active}">${item.is_active ? 'Hide' : 'Show'}</button>
+          <button class="btn-sm danger" data-delete-item="${item.id}">Delete</button>
+        </div>
+      </div>
     `).join('');
 
     tbody.querySelectorAll('[data-save-item]').forEach(btn => {
@@ -3126,6 +3542,22 @@
     renderMenuItemsTable(e.target.value);
   });
 
+  // "+ Add Item" opens / closes the add form.
+  const menuAddBox = document.getElementById('menuAddBox');
+  const menuAddToggle = document.getElementById('menuAddToggle');
+  function setMenuAddOpen(open) {
+    menuAddBox.style.display = open ? 'block' : 'none';
+    menuAddToggle.textContent = open ? '✕ Close' : '+ Add Item';
+    menuAddToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuAddToggle.classList.toggle('open', open);
+    if (open) {
+      document.getElementById('menuItemMsg').textContent = '';
+      document.getElementById('menuItemName').focus();
+    }
+  }
+  menuAddToggle.addEventListener('click', () => setMenuAddOpen(menuAddBox.style.display === 'none'));
+  document.getElementById('menuAddCancel').addEventListener('click', () => setMenuAddOpen(false));
+
   document.getElementById('menuItemAddBtn').addEventListener('click', async () => {
     const name = document.getElementById('menuItemName').value.trim();
     const price = parseFloat(document.getElementById('menuItemPrice').value);
@@ -3154,6 +3586,8 @@
 
     msg.textContent = `${name} added to the menu.`;
     msg.className = 'admin-msg success';
+    setMenuAddOpen(false);
+    document.querySelectorAll('.combo-item-check').forEach(cb => { cb.checked = false; });
     document.getElementById('menuItemName').value = '';
     document.getElementById('menuItemPrice').value = '';
     document.getElementById('menuItemCategory').value = '';
@@ -3215,53 +3649,181 @@
     return { cls: 'cash', label: '💵 Counter' };
   }
 
-  const ordersDateFilter = document.getElementById('ordersDateFilter');
-  ordersDateFilter.value = localDateKey(new Date());
+  // From / To date range for the Orders tab (both default to today).
+  const ordersDateFrom = document.getElementById('ordersDateFrom');
+  const ordersDateTo = document.getElementById('ordersDateTo');
+  ordersDateFrom.value = ordersDateTo.value = localDateKey(new Date());
+  let lastRangeOrders = []; // what the Orders tab is showing, for the Excel download
+  let highlightRangeSet = false;
 
-  document.getElementById('ordersTodayBtn').addEventListener('click', () => {
-    ordersDateFilter.value = localDateKey(new Date());
+  // Reset: back to today's orders and clear any download message.
+  document.getElementById('ordersResetBtn').addEventListener('click', () => {
+    ordersDateFrom.value = ordersDateTo.value = localDateKey(new Date());
+    const msg = document.getElementById('ordersExcelMsg');
+    msg.textContent = '';
+    msg.className = 'admin-msg';
     loadAdminOrders();
   });
-  ordersDateFilter.addEventListener('change', () => loadAdminOrders());
+  ordersDateFrom.addEventListener('change', () => {
+    // Keep the range valid: moving From past To pulls To along.
+    if (ordersDateTo.value && ordersDateFrom.value > ordersDateTo.value) ordersDateTo.value = ordersDateFrom.value;
+    loadAdminOrders();
+  });
+  ordersDateTo.addEventListener('change', () => {
+    if (ordersDateFrom.value && ordersDateTo.value < ordersDateFrom.value) ordersDateFrom.value = ordersDateTo.value;
+    loadAdminOrders();
+  });
 
-  async function loadAdminOrders() {
-    const list = document.getElementById('ordersAdminList');
-    const stats = document.getElementById('orderStats');
-    const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
-    if (error) {
-      stats.innerHTML = '';
-      list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
+  // ---- Orders: download as Excel ----
+  // SheetJS is loaded only when someone actually downloads.
+  function loadSheetJs() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+      s.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error('Excel library did not load'));
+      s.onerror = () => reject(new Error('Could not load the Excel library (check internet)'));
+      document.head.appendChild(s);
+    });
+  }
+
+  document.getElementById('ordersExcelBtn').addEventListener('click', async () => {
+    const msg = document.getElementById('ordersExcelMsg');
+    const btn = document.getElementById('ordersExcelBtn');
+    msg.textContent = '';
+    msg.className = 'admin-msg';
+    if (lastRangeOrders.length === 0) {
+      msg.textContent = 'No orders in this date range to download.';
+      msg.className = 'admin-msg error';
       return;
     }
-    const allOrders = data || [];
-    const todayKey = localDateKey(new Date());
-    if (highlightOrderNo) {
-      const target = allOrders.find(o => o.order_no === highlightOrderNo);
-      if (target) ordersDateFilter.value = localDateKey(target.created_at);
-    }
-    const selectedDate = ordersDateFilter.value || todayKey;
-    const orders = allOrders.filter(o => localDateKey(o.created_at) === selectedDate);
-    const activeOrders = orders.filter(o => o.status !== 'cancelled');
-    const completedOrders = activeOrders.filter(o => o.status === 'completed');
-    const selectedRevenue = activeOrders.reduce((sum, o) => sum + Number(o.total), 0);
-    const completedRevenue = completedOrders.reduce((sum, o) => sum + Number(o.total), 0);
-    const dateLabel = selectedDate === todayKey ? 'Today' : formatDate(selectedDate);
+    btn.disabled = true;
+    try {
+      const XLSX = await loadSheetJs();
+      const orders = [...lastRangeOrders].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const dt = d => new Date(d);
+      const dateStr = d => dt(d).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const timeStr = d => dt(d).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const statusLabel = o => ORDER_STATUS_LABEL[normOrderStatus(o.status)] || o.status;
+      const methodLabel = o => orderPaymentMethod(o).label.replace(/^\S+\s/, ''); // drop the emoji
 
-    stats.innerHTML = `
-      <div class="order-stat" title="Orders (${dateLabel})"><div class="num">${activeOrders.length}</div><div class="label">Orders</div></div>
-      <div class="order-stat" title="Total (${dateLabel})"><div class="num">₹${selectedRevenue}</div><div class="label">Total</div></div>
-      <div class="order-stat" title="Completed (${dateLabel})"><div class="num">${completedOrders.length}</div><div class="label">Done</div></div>
-      <div class="order-stat" title="Completed revenue (${dateLabel})"><div class="num">₹${completedRevenue}</div><div class="label">Done ₹</div></div>
+      // Sheet 1: one row per order
+      const orderRows = orders.map(o => ({
+        'Date': dateStr(o.created_at),
+        'Time': timeStr(o.created_at),
+        'Order No': o.order_no || '',
+        'Customer': o.customer_name || '',
+        'Phone': o.customer_phone || '',
+        'Type': o.order_type === 'dine_in' ? 'Dine-in' + (o.table_no ? ' (Table ' + o.table_no + ')' : '') : 'Takeaway',
+        'Source': o.source === 'qr' ? 'QR' : 'Website',
+        'Items': (o.items || []).map(it => `${it.qty} x ${it.name}`).join(', '),
+        'Total (₹)': Number(o.total || 0),
+        'Status': statusLabel(o),
+        'Payment': methodLabel(o),
+        'Paid': isOrderPaid(o) ? 'Yes' : 'No',
+        'Note': o.customer_note || ''
+      }));
+
+      // Sheet 2: one row per item line (handy for filtering in Excel)
+      const lineRows = [];
+      orders.forEach(o => (o.items || []).forEach(it => lineRows.push({
+        'Date': dateStr(o.created_at),
+        'Order No': o.order_no || '',
+        'Item': it.name || '',
+        'Qty': Number(it.qty) || 0,
+        'Price (₹)': Number(it.price) || 0,
+        'Amount (₹)': (Number(it.price) || 0) * (Number(it.qty) || 0),
+        'Order Status': statusLabel(o)
+      })));
+
+      // Sheet 3: totals per item and per day (cancelled orders left out)
+      const live = orders.filter(o => o.status !== 'cancelled');
+      const byItem = new Map();
+      live.forEach(o => (o.items || []).forEach(it => {
+        const e = byItem.get(it.name) || { qty: 0, amt: 0 };
+        e.qty += Number(it.qty) || 0;
+        e.amt += (Number(it.price) || 0) * (Number(it.qty) || 0);
+        byItem.set(it.name, e);
+      }));
+      const byDay = new Map();
+      live.forEach(o => {
+        const k = dateStr(o.created_at);
+        const e = byDay.get(k) || { n: 0, amt: 0 };
+        e.n += 1; e.amt += Number(o.total || 0);
+        byDay.set(k, e);
+      });
+      const from = ordersDateFrom.value, to = ordersDateTo.value;
+      const summary = [
+        ['Buddha Hut - Orders report'],
+        ['From', formatDate(from), 'To', formatDate(to)],
+        ['Orders (not cancelled)', live.length, 'Sales (₹)', live.reduce((s, o) => s + Number(o.total || 0), 0)],
+        ['Cancelled orders', orders.length - live.length],
+        [],
+        ['Day', 'Orders', 'Sales (₹)'],
+        ...[...byDay].map(([k, e]) => [k, e.n, e.amt]),
+        [],
+        ['Item', 'Qty sold', 'Amount (₹)'],
+        ...[...byItem].sort((a, b) => b[1].qty - a[1].qty).map(([k, e]) => [k, e.qty, e.amt])
+      ];
+
+      const wb = XLSX.utils.book_new();
+      const wsSummary = XLSX.utils.aoa_to_sheet(summary);
+      wsSummary['!cols'] = [{ wch: 26 }, { wch: 14 }, { wch: 12 }, { wch: 14 }];
+      const wsOrders = XLSX.utils.json_to_sheet(orderRows);
+      wsOrders['!cols'] = [10, 8, 12, 18, 14, 16, 9, 50, 10, 16, 10, 6, 30].map(w => ({ wch: w }));
+      const wsLines = XLSX.utils.json_to_sheet(lineRows);
+      wsLines['!cols'] = [10, 12, 28, 6, 10, 11, 16].map(w => ({ wch: w }));
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+      XLSX.utils.book_append_sheet(wb, wsOrders, 'Orders');
+      XLSX.utils.book_append_sheet(wb, wsLines, 'Items');
+      const name = from === to ? `BuddhaHut-orders-${from}.xlsx` : `BuddhaHut-orders-${from}-to-${to}.xlsx`;
+      XLSX.writeFile(wb, name);
+      msg.textContent = `Downloaded ${name}`;
+      msg.className = 'admin-msg success';
+    } catch (err) {
+      msg.textContent = err.message;
+      msg.className = 'admin-msg error';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---- Admin: Dashboard (today at a glance) ----
+  // Fed by loadAdminOrders, so it refreshes with the orders auto-refresh.
+  function renderDashboard(todayOrders) {
+    const active = todayOrders.filter(o => o.status !== 'cancelled');
+    const sales = active.reduce((sum, o) => sum + Number(o.total || 0), 0);
+    const inProgress = active.filter(o => normOrderStatus(o.status) !== 'completed').length;
+    const unpaid = active.filter(o => !isOrderPaid(o)).length;
+
+    document.getElementById('dashDate').textContent = new Date().toLocaleDateString('en-IN', {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+    });
+    document.getElementById('dashStats').innerHTML = `
+      <div class="dash-stat" data-go-tab="orders"><div class="num">${active.length}</div><div class="label">Orders</div></div>
+      <div class="dash-stat" data-go-tab="orders"><div class="num">₹${sales}</div><div class="label">Sales</div></div>
+      <div class="dash-stat${inProgress ? ' alert' : ''}" data-go-tab="orders"><div class="num">${inProgress}</div><div class="label">In progress</div></div>
+      <div class="dash-stat${unpaid ? ' alert' : ''}" data-go-tab="orders"><div class="num">${unpaid}</div><div class="label">Unpaid</div></div>
     `;
 
-    if (orders.length === 0) {
-      list.innerHTML = '<p class="empty-note">No orders for this date.</p>';
-      return;
-    }
+    const recent = todayOrders.slice(0, 5); // already newest first
+    document.getElementById('dashRecent').innerHTML = recent.length === 0
+      ? '<p class="empty-note">No orders yet today.</p>'
+      : recent.map(o => {
+          const status = normOrderStatus(o.status);
+          const time = new Date(o.created_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+          return `
+            <div class="dash-order" data-go-tab="orders">
+              <strong>${escapeHtml(o.order_no || '')}</strong>
+              <span class="who">${time}${o.customer_name ? ' · ' + escapeHtml(o.customer_name) : ''}</span>
+              <span class="order-status ${status}">${ORDER_STATUS_LABEL[status] || escapeHtml(status)}</span>
+              <span class="amt">₹${Number(o.total || 0)}</span>
+            </div>`;
+        }).join('');
+  }
 
-    adminOrdersById = new Map(orders.map(o => [o.id, o]));
-
-    list.innerHTML = orders.map(order => {
+  // One order card in Admin -> Orders (also used inside a bill group).
+  function renderAdminOrderCard(order) {
       const status = normOrderStatus(order.status);
       const paid = isOrderPaid(order);
       const method = orderPaymentMethod(order);
@@ -3301,7 +3863,137 @@
           ${actions.length ? `<div class="order-actions">${actions.join('')}</div>` : ''}
         </div>
       `;
+    }
+
+  let adminBillsByKey = new Map();
+
+  // Item-wise sales for the chosen dates (cancelled orders left out).
+  function renderItemSales(activeOrders, dateLabel) {
+    const byItem = new Map();
+    activeOrders.forEach(o => (o.items || []).forEach(it => {
+      const name = it.name || 'Unnamed';
+      const e = byItem.get(name) || { qty: 0, amt: 0, orders: new Set() };
+      e.qty += Number(it.qty) || 0;
+      e.amt += (Number(it.price) || 0) * (Number(it.qty) || 0);
+      e.orders.add(o.id);
+      byItem.set(name, e);
+    }));
+    const rows = [...byItem].sort((a, b) => b[1].qty - a[1].qty || a[0].localeCompare(b[0]));
+    const totalQty = rows.reduce((s, [, e]) => s + e.qty, 0);
+    const totalAmt = rows.reduce((s, [, e]) => s + e.amt, 0);
+    document.getElementById('itemSalesHint').textContent =
+      rows.length ? `${rows.length} item${rows.length === 1 ? '' : 's'} · ${totalQty} sold · ${dateLabel}` : dateLabel;
+    document.getElementById('itemSalesTable').innerHTML = rows.length === 0
+      ? '<p class="empty-note" style="margin:0.6rem 0;">No items sold in these dates.</p>'
+      : `<table class="item-sales-table">
+          <thead><tr><th>#</th><th>Item</th><th>Qty sold</th><th>Orders</th><th>Amount</th></tr></thead>
+          <tbody>${rows.map(([name, e], i) => `
+            <tr><td>${i + 1}</td><td>${escapeHtml(name)}</td><td class="n"><strong>${e.qty}</strong></td><td class="n">${e.orders.size}</td><td class="n">₹${e.amt}</td></tr>`).join('')}
+          </tbody>
+          <tfoot><tr><td></td><td>Total</td><td class="n">${totalQty}</td><td class="n">${activeOrders.length}</td><td class="n">₹${totalAmt}</td></tr></tfoot>
+        </table>`;
+  }
+  async function loadAdminOrders() {
+    const list = document.getElementById('ordersAdminList');
+    const stats = document.getElementById('orderStats');
+    const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false });
+    if (error) {
+      stats.innerHTML = '';
+      list.innerHTML = `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
+      return;
+    }
+    const allOrders = data || [];
+    noteOrdersForAlert(allOrders);
+    const todayKey = localDateKey(new Date());
+    renderDashboard(allOrders.filter(o => localDateKey(o.created_at) === todayKey));
+    if (highlightOrderNo && !highlightRangeSet) {
+      // Jump the range to the linked order's day once; after that the admin's own choice stands.
+      const target = allOrders.find(o => o.order_no === highlightOrderNo);
+      if (target) ordersDateFrom.value = ordersDateTo.value = localDateKey(target.created_at);
+      highlightRangeSet = true;
+    }
+    const fromKey = ordersDateFrom.value || todayKey;
+    const toKey = ordersDateTo.value || fromKey;
+    const orders = allOrders.filter(o => {
+      const k = localDateKey(o.created_at);
+      return k >= fromKey && k <= toKey;
+    });
+    lastRangeOrders = orders;
+    const activeOrders = orders.filter(o => o.status !== 'cancelled');
+    const completedOrders = activeOrders.filter(o => o.status === 'completed');
+    const selectedRevenue = activeOrders.reduce((sum, o) => sum + Number(o.total), 0);
+    const completedRevenue = completedOrders.reduce((sum, o) => sum + Number(o.total), 0);
+    const dateLabel = fromKey === toKey
+      ? (fromKey === todayKey ? 'Today' : formatDate(fromKey))
+      : formatDate(fromKey) + ' – ' + formatDate(toKey);
+
+    stats.innerHTML = `
+      <div class="order-stat" title="Orders (${dateLabel})"><div class="num">${activeOrders.length}</div><div class="label">Orders</div></div>
+      <div class="order-stat" title="Total (${dateLabel})"><div class="num">₹${selectedRevenue}</div><div class="label">Total</div></div>
+      <div class="order-stat" title="Completed (${dateLabel})"><div class="num">${completedOrders.length}</div><div class="label">Done</div></div>
+      <div class="order-stat" title="Completed revenue (${dateLabel})"><div class="num">₹${completedRevenue}</div><div class="label">Done ₹</div></div>
+    `;
+
+    renderItemSales(activeOrders, dateLabel);
+
+    if (orders.length === 0) {
+      list.innerHTML = '<p class="empty-note">No orders in this date range.</p>';
+      return;
+    }
+
+    adminOrdersById = new Map(orders.map(o => [o.id, o]));
+
+    // One customer's orders on the same day (matched by mobile number) form a
+    // "bill", so the counter collects one combined amount. Orders without a
+    // mobile number (older orders) stay on their own.
+    const groups = new Map();
+    orders.forEach(o => {
+      const key = o.customer_phone ? localDateKey(o.created_at) + '|' + o.customer_phone : 'one|' + o.id;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(o);
+    });
+    adminBillsByKey = new Map();
+    list.innerHTML = [...groups].map(([key, group]) => {
+      if (group.length < 2) return renderAdminOrderCard(group[0]);
+      adminBillsByKey.set(key, group);
+      const live = group.filter(o => o.status !== 'cancelled');
+      const billTotal = live.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const due = live.filter(o => !isOrderPaid(o)).reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const name = (group.find(o => o.customer_name) || {}).customer_name;
+      const phone = group[0].customer_phone;
+      const tables = [...new Set(group.map(o => o.table_no).filter(Boolean))];
+      return `
+        <div class="bill-group">
+          <div class="bill-head">
+            <div class="bill-who">
+              <strong>🧾 Bill${name ? ' · ' + escapeHtml(name) : ''}</strong>
+              <span><a href="tel:+91${escapeHtml(phone)}">📱 ${escapeHtml(phone)}</a>${tables.length ? ' · Table ' + tables.map(escapeHtml).join(', ') : ''} · ${group.length} orders</span>
+            </div>
+            <div class="bill-sums">
+              <span>Total <strong>₹${billTotal}</strong></span>
+              ${due > 0
+                ? `<span class="bill-due">Due <strong>₹${due}</strong></span>
+                   <button class="btn-sm bill-pay-btn" data-bill-paid="${escapeHtml(key)}">Mark all paid · ₹${due}</button>`
+                : '<span class="bill-paid">✓ All paid</span>'}
+            </div>
+          </div>
+          ${group.map(renderAdminOrderCard).join('')}
+        </div>`;
     }).join('');
+
+    list.querySelectorAll('[data-bill-paid]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const group = adminBillsByKey.get(btn.getAttribute('data-bill-paid')) || [];
+        const unpaid = group.filter(o => o.status !== 'cancelled' && !isOrderPaid(o));
+        if (unpaid.length === 0) return;
+        const due = unpaid.reduce((sum, o) => sum + Number(o.total || 0), 0);
+        if (!confirm(`Mark ${unpaid.length} order${unpaid.length === 1 ? '' : 's'} (${unpaid.map(o => o.order_no).join(', ')}) as paid?\n\nAmount collected: ₹${due}`)) return;
+        btn.disabled = true;
+        const { error } = await sb.from('orders').update({ payment_status: 'paid' }).in('id', unpaid.map(o => o.id));
+        if (error) alert('Could not mark paid: ' + error.message);
+        loadAdminOrders();
+      });
+    });
 
     list.querySelectorAll('[data-set-status]').forEach(btn => {
       btn.addEventListener('click', async () => {
@@ -3413,9 +4105,9 @@
         <td style="text-align:center;"><span class="prep-item-qty">${qty}</span></td>
         <td style="text-align:center;">
           <div class="prep-qty-actions">
-            <button class="prep-btn dec" data-prep-action="dec" data-prep-name="${encodeURIComponent(name)}" aria-label="decrease">−</button>
-            <button class="prep-btn inc" data-prep-action="inc" data-prep-name="${encodeURIComponent(name)}" aria-label="increase">+</button>
-            <button class="prep-btn done" data-prep-action="done" data-prep-name="${encodeURIComponent(name)}" aria-label="mark prepared">✓</button>
+            <button class="prep-btn dec" data-prep-action="dec" data-prep-name="${encodeURIComponent(name)}" aria-label="One made" title="One made (qty goes down by 1)">−</button>
+            <button class="prep-btn inc" data-prep-action="inc" data-prep-name="${encodeURIComponent(name)}" aria-label="Undo one" title="Undo: one more still to make">+</button>
+            <button class="prep-btn done" data-prep-action="done" data-prep-name="${encodeURIComponent(name)}" aria-label="All made" title="All of this item made">✓</button>
           </div>
         </td>
       </tr>`;
@@ -3448,7 +4140,9 @@
       const { error } = await rpcFn();
       if (error) {
         console.error('Prep action failed:', error);
-        alert('⚠️ Could not save prep progress. Please refresh and try again.');
+        alert(error.code === 'PGRST202'
+          ? '⚠️ This Prep List button is not set up in the database yet.\n\nRun supabase/prep_functions.sql in the Supabase SQL Editor.'
+          : '⚠️ Could not save prep progress: ' + error.message);
       }
       await loadPrepOrders();
     } finally {
@@ -3472,11 +4166,20 @@
     await runPrepAction(() => sb.rpc('prep_mark_all_done'));
   }
 
+  let prepRpcMissing = false;
   async function loadPrepOrders() {
-    const { data, error } = await sb
-      .from('orders')
-      .select('*')
-      .order('created_at', { ascending: false });
+    // Through prep_active_orders() (supabase/staff_role.sql) so the staff
+    // login gets item lines only, never customer names or phone numbers.
+    let data, error;
+    if (!prepRpcMissing) {
+      ({ data, error } = await sb.rpc('prep_active_orders'));
+      if (error && error.code === 'PGRST202') prepRpcMissing = true;
+    }
+    if (prepRpcMissing) {
+      // staff_role.sql not run yet: read the orders table directly (admin only).
+      // Remembered for this page load so the console isn't flooded with 404s.
+      ({ data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false }));
+    }
 
     if (error) {
       const tbody = document.getElementById('prepTbody');
@@ -3497,6 +4200,8 @@
     );
 
     const all = data || [];
+    // The admin's alerts come from the full orders list; staff only have this one.
+    if (liveRole === 'staff') noteOrdersForAlert(all);
     // Only include orders that are NOT cancelled AND NOT completed (active orders)
     const activeOrders = all.filter(o => !['cancelled', 'completed', 'ready'].includes(o.status));
     prepGroupedMap = buildPrepList(activeOrders, currentDescriptions);

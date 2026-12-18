@@ -7,6 +7,13 @@
   <title>Order · Buddha Hut</title>
   <link rel="icon" href="images/logo-cafe.png">
   <style>
+    /* Plain, even-height digits (0-9 only) from the device's standard font,
+       so prices and numbers read clearly; all other text stays Georgia. */
+    @font-face{
+      font-family:'BH Digits';
+      src:local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Arial'), local('Helvetica');
+      unicode-range:U+0030-0039;
+    }
     :root{
       --cream:#f6efe0;
       --paper:#fffdf7;
@@ -22,8 +29,11 @@
     }
     *{box-sizing:border-box; margin:0; padding:0;}
     html{scroll-padding-top:120px; overflow-x:hidden;}
+    /* Slightly "zoomed out" on phones so more of the menu fits on screen
+       (everything sized in rem shrinks with this). */
+    @media (max-width:480px){ html{font-size:14px;} }
     body{
-      font-family:'Georgia','Times New Roman',serif;
+      font-family:'BH Digits','Georgia','Times New Roman',serif;
       color:var(--dark);
       /* Same bamboo backdrop as the main website. A fixed pseudo-element
          instead of background-attachment:fixed, which iOS Safari ignores. */
@@ -86,10 +96,16 @@
       padding:1.2rem 0 0.4rem;    /* room for the glow around the front card */
       overflow:hidden;            /* clip the hidden side slides */
     }
-    @media (max-width:400px){
-      /* slightly smaller card on narrow phones so the caption fits */
-      .cat-carousel .hero-card-wrap{width:210px;}
-      .cat-carousel .hero-viewport{height:270px;}
+    /* The 3D effect shows the front card ~1.4x its set width, so these are
+       kept small: about 230px on screen on phones, 270px on bigger screens. */
+    .cat-carousel .hero-card-wrap{width:190px;}
+    .cat-carousel .hero-viewport{height:290px;}
+    .cat-carousel .hero-viewport::before{height:180px;}
+    @media (max-width:480px){
+      .cat-carousel{padding-top:0.6rem; margin-bottom:0.6rem;}
+      .cat-carousel .hero-card-wrap{width:150px;}
+      .cat-carousel .hero-viewport{height:230px;}
+      .cat-carousel .hero-viewport::before{height:150px;}
     }
     .hero-viewport{
       position:relative;
@@ -181,6 +197,24 @@
       border-radius:20px;
     }
     .hero-card-wrap[data-target]{ cursor:pointer; }
+    /* Smaller cards: name on its own line(s), item count underneath, so
+       long category names aren't cut off. */
+    .hero-caption{
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:flex-end;
+      gap:0.3rem;
+      padding:1.8rem 0.6rem 0.55rem;
+    }
+    .hero-cap-name{
+      font-size:0.9rem;
+      max-width:100%;
+      overflow-wrap:anywhere;
+    }
+    .hero-cap-price{
+      font-size:0.75rem;
+      padding:0.1rem 0.5rem;
+    }
     .hero-slide-img{
       width:100%;
       height:100%;
@@ -228,7 +262,7 @@
       background:var(--paper); border:1px solid var(--line); border-radius:16px;
       box-shadow:0 4px 14px rgba(0,0,0,0.2);
     }
-    .item img{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:#e9e1cb;}
+    .item img{display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#e9e1cb;}
     .item-body{display:flex; flex-direction:column; flex:1; padding:0.7rem 0.75rem 0.8rem;}
     .item-body h3{font-size:0.92rem; line-height:1.3;}
     .item-body .desc{
@@ -319,6 +353,7 @@
     .field.invalid input{border-color:var(--danger);}
     .field .err{font-size:0.78rem; color:var(--danger); display:none;}
     .field.invalid .err{display:block;}
+    .field .req{color:var(--danger);}
     .phone-wrap{display:flex; align-items:stretch;}
     .phone-wrap span{
       display:flex; align-items:center; padding:0 0.7rem; border:1px solid #d9d1b5; border-right:none;
@@ -408,6 +443,15 @@
     .pill.pending{background:var(--gold);}
 
     .summary-line{display:flex; justify-content:space-between; gap:0.6rem; font-size:0.9rem; padding:0.25rem 0;}
+    .bill-card .bill-line{display:flex; align-items:center; gap:0.5rem; font-size:0.9rem; padding:0.35rem 0; border-bottom:1px dashed var(--line);}
+    .bill-card .bill-line a{font-weight:700; color:var(--accent-dark);}
+    .bill-card .bill-line .st{flex:1; font-size:0.78rem; color:var(--muted);}
+    .bill-card .bill-line.current{background:rgba(201,214,138,0.18); margin:0 -0.4rem; padding:0.35rem 0.4rem; border-radius:6px;}
+    .bill-card .bill-line.cancelled{opacity:0.5; text-decoration:line-through;}
+    .bill-card .tag{font-size:0.7rem; font-weight:700; padding:0.1rem 0.45rem; border-radius:999px; color:#fff;}
+    .bill-card .tag.paid{background:var(--accent);}
+    .bill-card .tag.due{background:var(--gold);}
+    .bill-due-row{color:var(--danger); font-weight:700;}
 
     @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.45;}}
     @keyframes pop{from{transform:scale(0.6); opacity:0;} to{transform:scale(1); opacity:1;}}
@@ -519,17 +563,18 @@
     <div class="card">
       <h2>Your details</h2>
       <div class="field" id="nameField">
-        <label for="custName">Name (optional)</label>
-        <input type="text" id="custName" autocomplete="name" maxlength="60" placeholder="Name for the order">
+        <label for="custName">Name <span class="req">*</span></label>
+        <input type="text" id="custName" autocomplete="name" maxlength="60" placeholder="Name for the order" required aria-required="true">
+        <span class="err">Please enter your name.</span>
       </div>
       <div class="field" id="phoneField">
-        <label for="custPhone">Mobile number (optional)</label>
+        <label for="custPhone">Mobile number <span class="req">*</span></label>
         <div class="phone-wrap">
           <span>+91</span>
-          <input type="tel" id="custPhone" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile">
+          <input type="tel" id="custPhone" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile" required aria-required="true">
         </div>
-        <span class="err">Enter a valid 10-digit mobile number.</span>
-        <span class="hint">Only used to contact you about this order. You can skip it — just show your order number at the counter.</span>
+        <span class="err" id="phoneErr">Enter a valid 10-digit mobile number.</span>
+        <span class="hint">Ordering again later? Use the same number and all your orders are added up into one bill at the counter. Also used to contact you about your order.</span>
       </div>
       <div class="field">
         <label for="custNote">Cooking notes (optional)</label>
@@ -603,6 +648,17 @@
       <h2>Items</h2>
       <div id="trkItems"></div>
       <div class="totals"><div class="row grand"><span>Total</span><span id="trkTotal"></span></div></div>
+    </div>
+
+    <!-- All of today's orders placed from this phone, added up into one bill -->
+    <div class="card bill-card" id="billCard" hidden>
+      <h2>Your bill today</h2>
+      <div id="billLines"></div>
+      <div class="totals">
+        <div class="row grand"><span>Total</span><span id="billTotal"></span></div>
+        <div class="row bill-due-row" id="billDueRow"><span>To pay at counter</span><span id="billDue"></span></div>
+      </div>
+      <p class="fine" style="margin-top:0.4rem;">Show your mobile number at the counter to pay for all your orders together.</p>
     </div>
 
     <button class="secondary" type="button" id="orderMoreBtn" style="margin-top:1rem;">Order something else</button>
@@ -1014,10 +1070,27 @@
   function validate() {
     const name = $('custName').value.trim();
     const phone = normalisePhone($('custPhone').value);
-    // Both are optional; a mobile number, if typed, must still be a real one.
-    const phoneOk = phone === '' || /^[6-9]\d{9}$/.test(phone);
+    // Both required: the name so the counter can call it out, the mobile so
+    // several orders from one customer are combined into one bill in Admin.
+    const nameOk = name.length >= 2;
+    const phoneOk = /^[6-9]\d{9}$/.test(phone);
+    // Say exactly what is wrong with the number.
+    $('phoneErr').textContent =
+      phone === '' ? 'Please enter your mobile number.'
+      : phone.length !== 10 ? `Mobile number must be 10 digits (you entered ${phone.length}).`
+      : 'Mobile number must start with 6, 7, 8 or 9.';
+    $('nameField').classList.toggle('invalid', !nameOk);
     $('phoneField').classList.toggle('invalid', !phoneOk);
-    if (!phoneOk) { $('custPhone').focus(); return null; }
+    if (!nameOk) {
+      $('nameField').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('custName').focus();
+      return null;
+    }
+    if (!phoneOk) {
+      $('phoneField').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('custPhone').focus();
+      return null;
+    }
     return { name, phone };
   }
   ['custName', 'custPhone'].forEach((id) => $(id).addEventListener('input', () => $(id).closest('.field').classList.remove('invalid')));
@@ -1084,7 +1157,7 @@
     }
 
     store.set('bh_customer', { name: who.name, phone: who.phone });
-    rememberOrder(data);
+    rememberOrder(data, who.phone);
     cart = {};
     saveCart();
     $('custNote').value = '';
@@ -1102,10 +1175,12 @@
   });
 
   // ===== RECENT ORDERS (this phone) =====
-  function rememberOrder(o) {
+  // phone is kept so "Your bill today" only adds up orders for the same
+  // mobile number (several people may order from one phone).
+  function rememberOrder(o, phone) {
     const list = store.get('bh_orders', []).filter((x) => x.id !== o.id);
-    list.unshift({ id: o.id, order_no: o.order_no, at: Date.now() });
-    store.set('bh_orders', list.slice(0, 5));
+    list.unshift({ id: o.id, order_no: o.order_no, at: Date.now(), phone: phone || null });
+    store.set('bh_orders', list.slice(0, 10));
   }
 
   async function refreshActiveOrderBanner() {
@@ -1275,6 +1350,7 @@
     $('trkLive').textContent = '● Live';
     trackedOrder = data;
     renderTrack(data);
+    renderBill(data);
     if (data.status === 'completed' || data.status === 'cancelled') { clearInterval(trackTimer); $('trkLive').textContent = ''; }
   }
 
@@ -1349,6 +1425,56 @@
         `\nManage: ${base}admin.html?order=${encodeURIComponent(o.order_no)}`;
       wa.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
+  }
+
+  // ===== "Your bill today": every order from this phone today, added up =====
+  // All of today's orders with the same mobile number as this one: the same
+  // grouping as the bill in Admin. Comes from the database
+  // (supabase/customer_bill.sql), so it also covers orders placed from another
+  // phone. Until that SQL is run, falls back to the orders this phone
+  // remembers with the same number.
+  let billRpcMissing = false;
+  async function renderBill(current) {
+    let orders = null;
+    if (!billRpcMissing) {
+      const { data, error } = await sb.rpc('get_customer_bill', { p_order_id: current.id });
+      if (error && error.code === 'PGRST202') billRpcMissing = true;
+      else if (!error && Array.isArray(data)) orders = data;
+    }
+    if (!orders) {
+      const today = new Date().toDateString();
+      const all = store.get('bh_orders', []);
+      const me = all.find((x) => x.id === current.id);
+      const mine = me && me.phone
+        ? all.filter((x) => x.phone === me.phone && new Date(x.at).toDateString() === today)
+        : [];
+      if (mine.length < 2) { $('billCard').hidden = true; return; }
+      const results = await Promise.all(mine.map((x) =>
+        x.id === current.id ? { data: current } : sb.rpc('get_takeaway_order', { p_order_id: x.id })));
+      orders = results.map((r) => r && r.data).filter(Boolean);
+    }
+    orders = orders.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    if (!trackedOrder || trackedOrder.id !== current.id) return; // navigated away meanwhile
+    if (orders.length < 2) { $('billCard').hidden = true; return; }
+
+    const live = orders.filter((o) => o.status !== 'cancelled');
+    const total = live.reduce((sum, o) => sum + Number(o.total || 0), 0);
+    const due = live.filter((o) => o.payment_status !== 'paid').reduce((sum, o) => sum + Number(o.total || 0), 0);
+    $('billLines').innerHTML = orders.map((o) => {
+      const step = STEPS.find((s) => s.key === o.status);
+      const paid = o.payment_status === 'paid';
+      const time = new Date(o.created_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+      return `<div class="bill-line${o.id === current.id ? ' current' : ''}${o.status === 'cancelled' ? ' cancelled' : ''}">
+        <a href="?track=${encodeURIComponent(o.id)}">${escapeHtml(o.order_no)}</a>
+        <span class="st">${time} · ${escapeHtml(o.status === 'cancelled' ? 'Cancelled' : step ? step.title : o.status)}</span>
+        ${o.status === 'cancelled' ? '' : `<span class="tag ${paid ? 'paid' : 'due'}">${paid ? 'Paid' : 'Due'}</span>`}
+        <span>${money(o.total)}</span>
+      </div>`;
+    }).join('');
+    $('billTotal').textContent = money(total);
+    $('billDue').textContent = money(due);
+    $('billDueRow').hidden = due <= 0;
+    $('billCard').hidden = false;
   }
 
   $('orderMoreBtn').addEventListener('click', goToMenu);
