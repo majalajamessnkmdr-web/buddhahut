@@ -1,22 +1,26 @@
 -- =====================================================================
--- Kitchen staff: see today's orders and move their status forward
+-- Kitchen staff: today's orders, move their status, mark them paid
 -- =====================================================================
--- Run ONCE in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
+-- Run in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- Safe to run again. Needs supabase/staff_role.sql first.
 --
--- The staff login can't read the orders table (that holds phone numbers and
--- money). These two functions give the kitchen just what it needs:
+-- The staff login can't read or change the orders table directly. These
+-- functions give the kitchen page what it needs, for today's orders only:
 --
---   staff_today_orders()            today's orders (India time): order no,
---                                   time, customer name, dine-in/takeaway,
---                                   table, note, items (name + qty), status.
---                                   No phone number, prices, totals or payment.
+--   staff_today_orders()            today's orders (India time), same details
+--                                   the admin sees: items with prices, total,
+--                                   customer name and mobile, payment.
 --   staff_set_order_status(id, s)   Confirmed / Preparing / Ready / Completed.
---                                   Staff can't cancel orders or mark them paid,
---                                   and can't change a cancelled or completed order.
+--                                   Staff can't cancel orders (admin only), and
+--                                   can't change a cancelled or completed order.
+--   staff_mark_paid(ids)            mark today's orders paid (cash / UPI at the
+--                                   counter). Not cancelled ones.
 --
--- Both work for any logged-in user (admin and staff), never for customers.
+-- All work for any logged-in user (admin and staff), never for customers.
 -- ---------------------------------------------------------------------
+
+-- The columns returned changed, so the old version must go first.
+drop function if exists public.staff_today_orders();
 
 create or replace function public.staff_today_orders()
 returns table (
@@ -27,9 +31,15 @@ returns table (
   status_updated_at timestamptz,
   order_type text,
   table_no text,
+  source text,
   customer_name text,
+  customer_phone text,
   customer_note text,
-  items jsonb
+  items jsonb,
+  total numeric,
+  payment_method text,
+  payment_status text,
+  upi_link text
 )
 language plpgsql
 stable
@@ -43,14 +53,9 @@ begin
 
   return query
   select o.id, o.order_no, o.created_at, o.status, o.status_updated_at,
-         o.order_type, o.table_no, o.customer_name, o.customer_note,
-         coalesce((
-           select jsonb_agg(jsonb_build_object(
-                    'name', l->>'name',
-                    'qty', coalesce((l->>'qty')::int, 0),
-                    'prepared', coalesce((l->>'prepared')::int, 0)) order by n)
-           from jsonb_array_elements(o.items) with ordinality as e(l, n)
-         ), '[]'::jsonb)
+         o.order_type, o.table_no, o.source, o.customer_name, o.customer_phone,
+         o.customer_note, o.items, o.total, o.payment_method, o.payment_status,
+         o.upi_link
   from orders o
   where o.created_at >= (date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata')
   order by o.created_at desc;
@@ -97,9 +102,35 @@ begin
 end;
 $$;
 
+create or replace function public.staff_mark_paid(p_order_ids uuid[])
+returns int
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_count int;
+begin
+  if auth.uid() is null then
+    raise exception 'Please log in';
+  end if;
+
+  update orders
+  set payment_status = 'paid'
+  where id = any(p_order_ids)
+    and status <> 'cancelled'
+    and payment_status <> 'paid'
+    and created_at >= (date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata');
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
 -- Supabase gives "anon" its own execute grant on new functions, so revoke
 -- that explicitly: logged-in users (admin + staff) only.
 revoke all on function public.staff_today_orders() from public, anon;
 grant execute on function public.staff_today_orders() to authenticated;
 revoke all on function public.staff_set_order_status(uuid, text) from public, anon;
 grant execute on function public.staff_set_order_status(uuid, text) to authenticated;
+revoke all on function public.staff_mark_paid(uuid[]) from public, anon;
+grant execute on function public.staff_mark_paid(uuid[]) to authenticated;

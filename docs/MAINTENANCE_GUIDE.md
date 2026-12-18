@@ -33,7 +33,7 @@ There is **no build step**: you edit the HTML files and push.
 | `index.html` | Public website **and** the whole admin panel (opened with `?admin` / `?kitchen`) |
 | `order.html` | Customer ordering page (QR orders, cart, payment, order tracking, "Your bill today") |
 | `admin.html` | Redirects to `index.html?admin` |
-| `kitchen.html` | Redirects to `index.html?kitchen` (staff login: Prep List and today's Orders) |
+| `kitchen.html` | Redirects to `index.html?kitchen` (staff login: Prep List and today's Orders, with Mark Paid) |
 | `contact.html`, `terms.html`, `privacy.html`, `refund-policy.html`, `shipping-policy.html` | Policy pages that Razorpay needs. Style: `css/policy.css` |
 | `images/` | Photos and logos |
 | `js/qrcode-generator.js` | Makes the shop QR code in Admin → QR Code |
@@ -125,7 +125,7 @@ Supabase → **SQL Editor** → **New query** → open the `.sql` file in VS Cod
 | 5 | `realtime_orders.sql` | New orders show in Admin instantly (without it: every 10 seconds) | Run if not done yet |
 | 6 | `customer_bill.sql` | "Your bill today" on the order page | Done |
 | 7 | `staff_password.sql` | Admin can change the staff password in Admin → Password | Done |
-| 8 | `staff_orders.sql` | Kitchen login can see today's orders and move their status (no phone numbers or money) | **Run this one** if not done yet |
+| 8 | `staff_orders.sql` | Kitchen login can see today's orders, move their status and mark them paid (not cancel) | **Run it again** after every change to it |
 
 Rules:
 - All files except `schema.sql` are safe to run again.

@@ -55,11 +55,12 @@ The list updates by itself every few seconds.
 
 The staff login has two buttons at the top: **Prep List** and **Orders**.
 
-- **Orders** shows today's orders: order number, time, customer name, dine-in (with table) or takeaway, the items and any note. Items already made have a ✓.
+- **Orders** shows today's orders the same way as the admin's Orders page: items with prices, total, customer name and mobile, payment, and the **Bill** for a customer with several orders.
 - Press the button on each order to move it on: **Confirm → Start Preparing → Ready → Served / Picked Up**.
-- **Not finished** shows only orders still in progress; **All today** shows every order of today.
+- Customer paid at the counter? Press **Mark Paid** (one order) or **Mark all paid** (the whole bill).
+- **Not finished / unpaid** shows orders still being made or not paid yet; **All today** shows every order of today.
 - A beep and a message appear when a new order comes in.
-- Staff cannot cancel orders, mark them paid, or see money, customer phone numbers or the menu settings. Only the admin can do those.
+- Staff cannot cancel orders, see older days, or open the menu, news or password settings. Only the admin can do those.
 
 ![Kitchen](images/admin-5-kitchen.png)
 

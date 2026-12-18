@@ -1604,13 +1604,6 @@
     .kitchen-filter{ display:inline-flex; border:1px solid #d9d1b5; border-radius:10px; overflow:hidden; margin-bottom:0.8rem; }
     .kitchen-filter button{ border:none; background:#fff; padding:0.4rem 0.9rem; font-family:inherit; font-size:0.85rem; font-weight:600; color:var(--accent-dark); cursor:pointer; }
     .kitchen-filter button.active{ background:var(--accent); color:var(--cream); }
-    .kitchen-order .k-meta{ font-size:0.85rem; color:#6b6650; margin:0.2rem 0 0.4rem; }
-    .kitchen-order .k-items{ list-style:none; margin:0 0 0.5rem; padding:0; font-size:1rem; }
-    .kitchen-order .k-items li{ padding:0.15rem 0; }
-    .kitchen-order .k-items li.done{ color:#8a8467; }
-    .kitchen-order .k-items li.done::after{ content:' ✓'; color:#2c7a5c; font-weight:700; }
-    .kitchen-order .k-note{ font-size:0.85rem; background:#fbf3dc; border-radius:8px; padding:0.35rem 0.6rem; margin-bottom:0.5rem; }
-    .kitchen-order.finished{ opacity:0.6; }
     .change-pw-box{
       max-width:360px;
       margin:0 auto 1.2rem;
@@ -2338,7 +2331,7 @@
           <button class="btn-sm" id="kitchenOrdersRefreshBtn" type="button">⟳ Refresh</button>
         </div>
         <div class="kitchen-filter" id="kitchenFilter">
-          <button type="button" data-kfilter="active" class="active">Not finished</button>
+          <button type="button" data-kfilter="active" class="active">Not finished / unpaid</button>
           <button type="button" data-kfilter="all">All today</button>
         </div>
         <div id="kitchenOrdersList"><p class="empty-note">Loading…</p></div>
@@ -3275,53 +3268,42 @@
     const orders = data || [];
     noteOrdersForAlert(orders);
     kitchenOrdersById = new Map(orders.map(o => [o.id, o]));
-    const shown = kitchenFilter === 'all'
-      ? orders
-      : orders.filter(o => !['completed', 'cancelled'].includes(normOrderStatus(o.status)));
-    // Oldest first, so the kitchen works top to bottom.
-    shown.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-    if (shown.length === 0) {
-      list.innerHTML = `<p class="empty-note">${kitchenFilter === 'all' ? 'No orders yet today.' : 'All orders are finished. 🎉'}</p>`;
-      return;
-    }
-    list.innerHTML = shown.map(o => {
-      const status = normOrderStatus(o.status);
-      const dine = o.order_type === 'dine_in';
-      const time = new Date(o.created_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
-      const next = ORDER_NEXT_STEP[status];
-      let btn = '';
-      if (next) {
-        let label = next[1];
-        if (dine) label = next[0] === 'ready' ? '🔔 Ready' : next[0] === 'completed' ? '✓ Served' : label;
-        btn = `<div class="order-actions"><button class="btn-sm next-step" data-kitchen-status="${o.id}" data-status="${next[0]}">${label}</button></div>`;
-      }
-      const items = (o.items || []).map(it => {
-        const done = Number(it.prepared) >= Number(it.qty) && Number(it.qty) > 0;
-        return `<li class="${done ? 'done' : ''}"><strong>${Number(it.qty)} ×</strong> ${escapeHtml(it.name || '')}</li>`;
-      }).join('');
-      return `
-        <div class="order-item kitchen-order${['completed', 'cancelled'].includes(status) ? ' finished' : ''}">
-          <div class="order-top">
-            <strong>${escapeHtml(o.order_no || '')}</strong>
-            <span class="order-status ${status}">${ORDER_STATUS_LABEL[status] || escapeHtml(status)}</span>
-            <span class="payment-method-badge">${dine ? '🍽 Dine-in' + (o.table_no ? ' · Table ' + escapeHtml(o.table_no) : '') : '🥡 Takeaway'}</span>
-          </div>
-          <div class="k-meta">${time}${o.customer_name ? ' · ' + escapeHtml(o.customer_name) : ''}</div>
-          <ul class="k-items">${items}</ul>
-          ${o.customer_note ? `<div class="k-note">📝 ${escapeHtml(o.customer_note)}</div>` : ''}
-          ${btn}
-        </div>`;
-    }).join('');
+    // "Not finished": still being made, or not paid yet. A bill shows whole
+    // if any of its orders is not finished.
+    const unfinished = o => o.status !== 'cancelled' && (normOrderStatus(o.status) !== 'completed' || !isOrderPaid(o));
+    const built = groupOrdersIntoBills(orders, true, kitchenFilter === 'all' ? null : group => group.some(unfinished));
+    kitchenBillsByKey = built.bills;
+    list.innerHTML = built.html || `<p class="empty-note">${kitchenFilter === 'all' ? 'No orders yet today.' : 'All orders are finished and paid. 🎉'}</p>`;
+  }
+  let kitchenBillsByKey = new Map();
+  async function kitchenMarkPaid(ids) {
+    const { error } = await sb.rpc('staff_mark_paid', { p_order_ids: ids });
+    if (error) alert('Could not mark paid: ' + error.message);
   }
   document.getElementById('kitchenOrdersList').addEventListener('click', async e => {
-    const btn = e.target.closest('[data-kitchen-status]');
+    const btn = e.target.closest('[data-set-status],[data-mark-paid],[data-bill-paid]');
     if (!btn) return;
-    btn.disabled = true;
-    const { error } = await sb.rpc('staff_set_order_status', {
-      p_order_id: btn.getAttribute('data-kitchen-status'),
-      p_status: btn.getAttribute('data-status')
-    });
-    if (error) alert('Could not update order: ' + error.message);
+    if (btn.hasAttribute('data-bill-paid')) {
+      const group = kitchenBillsByKey.get(btn.getAttribute('data-bill-paid')) || [];
+      const unpaid = group.filter(o => o.status !== 'cancelled' && !isOrderPaid(o));
+      if (unpaid.length === 0) return;
+      const due = unpaid.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      if (!confirm(`Mark ${unpaid.length} order${unpaid.length === 1 ? '' : 's'} (${unpaid.map(o => o.order_no).join(', ')}) as paid?\n\nAmount collected: ₹${due}`)) return;
+      btn.disabled = true;
+      await kitchenMarkPaid(unpaid.map(o => o.id));
+    } else if (btn.hasAttribute('data-mark-paid')) {
+      const order = kitchenOrdersById.get(btn.getAttribute('data-mark-paid'));
+      if (!order || !confirm(`Mark ${order.order_no} as paid?\n\nAmount collected: ₹${Number(order.total || 0)}`)) return;
+      btn.disabled = true;
+      await kitchenMarkPaid([order.id]);
+    } else {
+      btn.disabled = true;
+      const { error } = await sb.rpc('staff_set_order_status', {
+        p_order_id: btn.getAttribute('data-set-status'),
+        p_status: btn.getAttribute('data-status')
+      });
+      if (error) alert('Could not update order: ' + error.message);
+    }
     loadKitchenOrders();
     loadPrepOrders();
   });
@@ -3998,7 +3980,7 @@
   }
 
   // One order card in Admin -> Orders (also used inside a bill group).
-  function renderAdminOrderCard(order) {
+  function renderAdminOrderCard(order, staff = false) {
       const status = normOrderStatus(order.status);
       const paid = isOrderPaid(order);
       const method = orderPaymentMethod(order);
@@ -4016,7 +3998,7 @@
       if (!paid && status !== 'cancelled') {
         actions.push(`<button class="btn-sm" data-mark-paid="${order.id}">Mark Paid</button>`);
       }
-      if (status !== 'cancelled' && status !== 'completed') {
+      if (!staff && status !== 'cancelled' && status !== 'completed') {
         actions.push(`<button class="btn-sm danger" data-set-status="${order.id}" data-status="cancelled">Cancel</button>`);
       }
       const isHighlighted = highlightOrderNo && order.order_no === highlightOrderNo;
@@ -4039,6 +4021,49 @@
         </div>
       `;
     }
+
+  // One customer's orders on the same day (matched by mobile number) form a
+  // "bill", so the counter collects one combined amount. Orders without a
+  // mobile number (older orders) stay on their own. Used by Admin -> Orders
+  // and the kitchen Orders view (staff = true: no Cancel button).
+  function groupOrdersIntoBills(orders, staff = false, keepGroup = null) {
+    const groups = new Map();
+    orders.forEach(o => {
+      const key = o.customer_phone ? localDateKey(o.created_at) + '|' + o.customer_phone : 'one|' + o.id;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(o);
+    });
+    const bills = new Map();
+    const card = o => renderAdminOrderCard(o, staff);
+    const html = [...groups].filter(([, group]) => !keepGroup || keepGroup(group)).map(([key, group]) => {
+      if (group.length < 2) return card(group[0]);
+      bills.set(key, group);
+      const live = group.filter(o => o.status !== 'cancelled');
+      const billTotal = live.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const due = live.filter(o => !isOrderPaid(o)).reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const name = (group.find(o => o.customer_name) || {}).customer_name;
+      const phone = group[0].customer_phone;
+      const tables = [...new Set(group.map(o => o.table_no).filter(Boolean))];
+      return `
+        <div class="bill-group">
+          <div class="bill-head">
+            <div class="bill-who">
+              <strong>🧾 Bill${name ? ' · ' + escapeHtml(name) : ''}</strong>
+              <span><a href="tel:+91${escapeHtml(phone)}">📱 ${escapeHtml(phone)}</a>${tables.length ? ' · Table ' + tables.map(escapeHtml).join(', ') : ''} · ${group.length} orders</span>
+            </div>
+            <div class="bill-sums">
+              <span>Total <strong>₹${billTotal}</strong></span>
+              ${due > 0
+                ? `<span class="bill-due">Due <strong>₹${due}</strong></span>
+                   <button class="btn-sm bill-pay-btn" data-bill-paid="${escapeHtml(key)}">Mark all paid · ₹${due}</button>`
+                : '<span class="bill-paid">✓ All paid</span>'}
+            </div>
+          </div>
+          ${group.map(card).join('')}
+        </div>`;
+    }).join('');
+    return { html, bills };
+  }
 
   let adminBillsByKey = new Map();
 
@@ -4262,43 +4287,9 @@
 
     adminOrdersById = new Map(orders.map(o => [o.id, o]));
 
-    // One customer's orders on the same day (matched by mobile number) form a
-    // "bill", so the counter collects one combined amount. Orders without a
-    // mobile number (older orders) stay on their own.
-    const groups = new Map();
-    orders.forEach(o => {
-      const key = o.customer_phone ? localDateKey(o.created_at) + '|' + o.customer_phone : 'one|' + o.id;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(o);
-    });
-    adminBillsByKey = new Map();
-    list.innerHTML = [...groups].map(([key, group]) => {
-      if (group.length < 2) return renderAdminOrderCard(group[0]);
-      adminBillsByKey.set(key, group);
-      const live = group.filter(o => o.status !== 'cancelled');
-      const billTotal = live.reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const due = live.filter(o => !isOrderPaid(o)).reduce((sum, o) => sum + Number(o.total || 0), 0);
-      const name = (group.find(o => o.customer_name) || {}).customer_name;
-      const phone = group[0].customer_phone;
-      const tables = [...new Set(group.map(o => o.table_no).filter(Boolean))];
-      return `
-        <div class="bill-group">
-          <div class="bill-head">
-            <div class="bill-who">
-              <strong>🧾 Bill${name ? ' · ' + escapeHtml(name) : ''}</strong>
-              <span><a href="tel:+91${escapeHtml(phone)}">📱 ${escapeHtml(phone)}</a>${tables.length ? ' · Table ' + tables.map(escapeHtml).join(', ') : ''} · ${group.length} orders</span>
-            </div>
-            <div class="bill-sums">
-              <span>Total <strong>₹${billTotal}</strong></span>
-              ${due > 0
-                ? `<span class="bill-due">Due <strong>₹${due}</strong></span>
-                   <button class="btn-sm bill-pay-btn" data-bill-paid="${escapeHtml(key)}">Mark all paid · ₹${due}</button>`
-                : '<span class="bill-paid">✓ All paid</span>'}
-            </div>
-          </div>
-          ${group.map(renderAdminOrderCard).join('')}
-        </div>`;
-    }).join('');
+    const built = groupOrdersIntoBills(orders);
+    adminBillsByKey = built.bills;
+    list.innerHTML = built.html;
 
     list.querySelectorAll('[data-bill-paid]').forEach(btn => {
       btn.addEventListener('click', async () => {
