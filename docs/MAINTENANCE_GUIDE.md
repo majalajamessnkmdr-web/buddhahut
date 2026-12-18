@@ -33,7 +33,7 @@ There is **no build step**: you edit the HTML files and push.
 | `index.html` | Public website **and** the whole admin panel (opened with `?admin` / `?kitchen`) |
 | `order.html` | Customer ordering page (QR orders, cart, payment, order tracking, "Your bill today") |
 | `admin.html` | Redirects to `index.html?admin` |
-| `kitchen.html` | Redirects to `index.html?kitchen` (staff login, Prep List only) |
+| `kitchen.html` | Redirects to `index.html?kitchen` (staff login: Prep List and today's Orders) |
 | `contact.html`, `terms.html`, `privacy.html`, `refund-policy.html`, `shipping-policy.html` | Policy pages that Razorpay needs. Style: `css/policy.css` |
 | `images/` | Photos and logos |
 | `js/qrcode-generator.js` | Makes the shop QR code in Admin → QR Code |
@@ -124,7 +124,8 @@ Supabase → **SQL Editor** → **New query** → open the `.sql` file in VS Cod
 | 4 | `prep_functions.sql` | Prep List buttons − + ✓ and All Done | Done |
 | 5 | `realtime_orders.sql` | New orders show in Admin instantly (without it: every 10 seconds) | Run if not done yet |
 | 6 | `customer_bill.sql` | "Your bill today" on the order page | Done |
-| 7 | `staff_password.sql` | Admin can change the staff password in Admin → Password | **Run this one** if not done yet |
+| 7 | `staff_password.sql` | Admin can change the staff password in Admin → Password | Done |
+| 8 | `staff_orders.sql` | Kitchen login can see today's orders and move their status (no phone numbers or money) | **Run this one** if not done yet |
 
 Rules:
 - All files except `schema.sql` are safe to run again.
@@ -195,7 +196,7 @@ Turn online payment off for a while: set `ONLINE_PAY_LIVE = false` in `order.htm
 ### 7.3 To a new Supabase project
 1. Create the project. In **SQL Editor** run, in this order: `schema.sql`, `takeaway_ordering.sql`.
 2. **Authentication → Users → Add user**: create the admin email and `staff@buddhahut.in` (tick **Auto Confirm User**).
-3. Run `staff_role.sql`, `prep_functions.sql`, `realtime_orders.sql`, `customer_bill.sql`, `staff_password.sql`.
+3. Run `staff_role.sql`, `prep_functions.sql`, `realtime_orders.sql`, `customer_bill.sql`, `staff_password.sql`, `staff_orders.sql`.
 4. **Project Settings → API**: copy the Project URL and the publishable (anon) key into `SUPABASE_URL` / `SUPABASE_ANON_KEY` in **both** `index.html` and `order.html`.
 5. Create the Edge Function (paste `supabase/functions/razorpay/index.ts`, Verify JWT **OFF**), add the 3 secrets, and set `PAYMENT_FUNCTION` in `order.html` to its URL name.
 6. Change the Razorpay webhook URL to the new function URL.
@@ -210,7 +211,7 @@ Make new API keys and a new webhook (section 6, steps 2–4) and put the keys in
 - [ ] Website opens, menu shows, **Start your order** works
 - [ ] Place an order with name + mobile, **Pay at counter**
 - [ ] Admin: the order appears by itself, status buttons work, **Mark all paid** works
-- [ ] Kitchen login shows only the Prep List; − + ✓ work
+- [ ] Kitchen login shows only Prep List and Orders; − + ✓ work; order status buttons work
 - [ ] Order page: status changes show; **Your bill today** shows the total
 - [ ] Online payment (test details) opens Razorpay and ends as Paid
 - [ ] Check on a phone, not only on the computer

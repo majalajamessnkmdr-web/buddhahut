@@ -11,7 +11,7 @@ Online copy: https://claude.ai/artifact/MGUekhhjRnoC9jDXmm1gCn
 | Who | Page to open | What they see |
 |---|---|---|
 | **Admin** (owner) | https://buddhahut.in/admin.html | Everything: Dashboard, Orders, Menu, News, Quotes, Prep List, QR Code, Password |
-| **Kitchen staff** | https://buddhahut.in/kitchen.html | Only the **Prep List** (what to cook) |
+| **Kitchen staff** | https://buddhahut.in/kitchen.html | **Prep List** (what to cook) and today's **Orders** |
 
 - On the login screen, pick **Admin** or **Staff**, type the password and press **Login**.
 - Tap the **eye** icon to see the password you typed.
@@ -53,7 +53,13 @@ The list updates by itself every few seconds.
 
 ## 5. Kitchen page (Staff)
 
-The staff login shows only the Prep List, with the title **Kitchen**. Staff cannot see money, customer phone numbers or the menu settings.
+The staff login has two buttons at the top: **Prep List** and **Orders**.
+
+- **Orders** shows today's orders: order number, time, customer name, dine-in (with table) or takeaway, the items and any note. Items already made have a ✓.
+- Press the button on each order to move it on: **Confirm → Start Preparing → Ready → Served / Picked Up**.
+- **Not finished** shows only orders still in progress; **All today** shows every order of today.
+- A beep and a message appear when a new order comes in.
+- Staff cannot cancel orders, mark them paid, or see money, customer phone numbers or the menu settings. Only the admin can do those.
 
 ![Kitchen](images/admin-5-kitchen.png)
 

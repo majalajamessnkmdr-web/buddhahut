@@ -129,6 +129,28 @@
       width:auto;
     }
     header .logo span{color:#c9d68a;}
+    header{ gap:0.8rem; }
+    header .logo{ margin-right:auto; }
+    header nav{ order:2; }
+    .header-admin{
+      order:3;
+      color:var(--cream);
+      border:1px solid rgba(201,214,138,0.7);
+      border-radius:999px;
+      padding:0.3rem 0.9rem;
+      font-size:0.85rem;
+      text-decoration:none;
+      white-space:nowrap;
+    }
+    .header-admin:hover{ background:rgba(201,214,138,0.18); color:#c9d68a; }
+    .nav-toggle{ order:4; }
+    @media (max-width:480px){
+      header{ padding:0.7rem 1rem; gap:0.6rem; flex-wrap:nowrap; }
+      header .logo{ font-size:1.2rem; gap:0.45rem; min-width:0; }
+      header .logo img{ height:40px; }
+      .header-admin{ padding:0.25rem 0.7rem; font-size:0.8rem; }
+      .header-admin .ha-long{ display:none; }
+    }
     .nav-toggle{
       display:none;
       width:38px;
@@ -1319,6 +1341,19 @@
     .item-sales-table .n, .item-sales-table th:nth-child(n+3){ text-align:right; }
     .item-sales-table th:first-child, .item-sales-table td:first-child{ width:2rem; color:#9a9478; }
     .item-sales-table tfoot td{ font-weight:700; background:#faf7ee; }
+    .report-actions{ display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; padding:0.2rem 0.9rem 0.6rem; }
+    .report-actions .btn-sm{ padding:0.35rem 0.8rem; font-size:0.8rem; }
+    .pdf-btn{ background:#a33a2c; }
+    .report-actions .admin-msg{ margin:0; min-height:0; font-size:0.8rem; }
+    .report-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .order-details-table{ min-width:900px; }
+    .order-details-table td.items{ min-width:220px; }
+    .order-details-table td{ vertical-align:top; }
+    .order-details-table th:nth-child(n+3){ text-align:left; }
+    .order-details-table th.n, .order-details-table td.n{ text-align:right; white-space:nowrap; }
+    .order-details-table td.nowrap{ white-space:nowrap; }
+    .order-details-table tr.cancelled td{ color:#a09a80; text-decoration:line-through; }
+    .order-details-table tr.cancelled td:first-child{ text-decoration:none; }
     /* Several orders from one mobile number on the same day = one bill */
     .bill-group{
       border:2px solid #c9b77a; border-radius:12px; background:#fffaf0;
@@ -1549,8 +1584,21 @@
       font-family:inherit; font-size:0.9rem; font-weight:600; color:var(--accent-dark);
     }
     .role-opt.active{ background:var(--accent); color:var(--cream); }
-    /* Staff login: only the Prep List */
-    #admin.staff-mode .admin-tabs{ display:none; }
+    /* Staff login: only the Prep List and the kitchen Orders view */
+    .admin-tab.staff-only{ display:none; }
+    #admin.staff-mode .admin-tabs{ grid-template-columns:repeat(2, 1fr); max-width:420px; margin-left:auto; margin-right:auto; }
+    #admin.staff-mode .admin-tab:not(.staff-ok){ display:none; }
+    #admin.staff-mode .admin-tab.staff-only{ display:flex; }
+    .kitchen-filter{ display:inline-flex; border:1px solid #d9d1b5; border-radius:10px; overflow:hidden; margin-bottom:0.8rem; }
+    .kitchen-filter button{ border:none; background:#fff; padding:0.4rem 0.9rem; font-family:inherit; font-size:0.85rem; font-weight:600; color:var(--accent-dark); cursor:pointer; }
+    .kitchen-filter button.active{ background:var(--accent); color:var(--cream); }
+    .kitchen-order .k-meta{ font-size:0.85rem; color:#6b6650; margin:0.2rem 0 0.4rem; }
+    .kitchen-order .k-items{ list-style:none; margin:0 0 0.5rem; padding:0; font-size:1rem; }
+    .kitchen-order .k-items li{ padding:0.15rem 0; }
+    .kitchen-order .k-items li.done{ color:#8a8467; }
+    .kitchen-order .k-items li.done::after{ content:' ✓'; color:#2c7a5c; font-weight:700; }
+    .kitchen-order .k-note{ font-size:0.85rem; background:#fbf3dc; border-radius:8px; padding:0.35rem 0.6rem; margin-bottom:0.5rem; }
+    .kitchen-order.finished{ opacity:0.6; }
     .change-pw-box{
       max-width:360px;
       margin:0 auto 1.2rem;
@@ -1839,6 +1887,7 @@
 <!-- ===== HEADER ===== -->
 <header>
   <div class="logo"><img src="images/logo-buddhahut.png" alt="Buddha Hut Cafe logo">Buddha <span>Hut</span></div>
+  <a class="header-admin" href="admin.html">Admin<span class="ha-long"> Login</span></a>
   <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
     <span></span>
   </button>
@@ -2041,7 +2090,8 @@
         <button class="admin-tab" data-tab="menu" type="button"><span class="ico">🍽️</span><span>Menu</span></button>
         <button class="admin-tab" data-tab="news" type="button"><span class="ico">📰</span><span>News &amp; Events</span></button>
         <button class="admin-tab" data-tab="quotes" type="button"><span class="ico">💬</span><span>Quotes</span></button>
-        <button class="admin-tab" data-tab="prep" type="button"><span class="ico">🧑‍🍳</span><span>Prep List</span></button>
+        <button class="admin-tab staff-ok" data-tab="prep" type="button"><span class="ico">🧑‍🍳</span><span>Prep List</span></button>
+        <button class="admin-tab staff-ok staff-only" data-tab="kitchenOrders" type="button"><span class="ico">🧾</span><span>Orders</span></button>
         <button class="admin-tab" data-tab="qr" type="button"><span class="ico">📱</span><span>QR Code</span></button>
         <button class="admin-tab" data-tab="password" type="button"><span class="ico">🔒</span><span>Password</span></button>
       </div>
@@ -2142,7 +2192,22 @@
         <!-- How many of each menu item were sold in the chosen dates -->
         <details class="item-sales" id="itemSalesBox">
           <summary><span>📊 Item-wise sales</span><span class="item-sales-hint" id="itemSalesHint"></span></summary>
+          <div class="report-actions">
+            <button class="btn-sm excel-btn" type="button" data-report="items" data-format="xlsx">⬇ Excel</button>
+            <button class="btn-sm pdf-btn" type="button" data-report="items" data-format="pdf">⬇ PDF</button>
+            <span class="admin-msg" data-report-msg="items"></span>
+          </div>
           <div id="itemSalesTable"></div>
+        </details>
+        <!-- Every order in the chosen dates as one table -->
+        <details class="item-sales" id="orderDetailsBox">
+          <summary><span>🧾 Order details</span><span class="item-sales-hint" id="orderDetailsHint"></span></summary>
+          <div class="report-actions">
+            <button class="btn-sm excel-btn" type="button" data-report="orders" data-format="xlsx">⬇ Excel</button>
+            <button class="btn-sm pdf-btn" type="button" data-report="orders" data-format="pdf">⬇ PDF</button>
+            <span class="admin-msg" data-report-msg="orders"></span>
+          </div>
+          <div id="orderDetailsTable" class="report-scroll"></div>
         </details>
         <div id="ordersAdminList"></div>
       </div>
@@ -2245,6 +2310,20 @@
       </div>
 
       <!-- ===== PREP LIST TAB (NEW) ===== -->
+      <!-- KITCHEN ORDERS (staff login): today's orders, move status forward -->
+      <div class="admin-tab-panel" data-tab-panel="kitchenOrders" style="display:none;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.6rem;">
+          <h3 style="color:var(--accent-dark);">🧾 Today's Orders</h3>
+          <button class="btn-sm" id="kitchenOrdersRefreshBtn" type="button">⟳ Refresh</button>
+        </div>
+        <div class="kitchen-filter" id="kitchenFilter">
+          <button type="button" data-kfilter="active" class="active">Not finished</button>
+          <button type="button" data-kfilter="all">All today</button>
+        </div>
+        <div id="kitchenOrdersList"><p class="empty-note">Loading…</p></div>
+        <p style="font-size:0.75rem;color:#8a8467;text-align:right;margin-top:0.6rem;">updates automatically</p>
+      </div>
+
       <div class="admin-tab-panel" data-tab-panel="prep" style="display:none;text-align:left;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.6rem;">
           <h3 style="color:var(--accent-dark);">🧑‍🍳 Kitchen Prep List</h3>
@@ -2309,7 +2388,6 @@
 <footer>
   <nav class="footer-policies" aria-label="Policies"><a href="contact.html">Contact Us</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund-policy.html">Cancellation &amp; Refunds</a> · <a href="shipping-policy.html">Shipping &amp; Delivery</a></nav>
   &copy; 2026 Buddha Hut Sandwiches. All rights reserved.
-  <div><button class="admin-footer-link" id="adminFooterLink" type="button">Admin Login</button></div>
 </footer>
 
 <!-- ===== CART BAR ===== -->
@@ -2761,10 +2839,6 @@
   const adminPanelBox = document.getElementById('adminPanelBox');
   const adminLoginMsg = document.getElementById('adminLoginMsg');
 
-  // The admin panel now has its own page.
-  document.getElementById('adminFooterLink').addEventListener('click', () => {
-    location.href = 'admin.html';
-  });
 
   const highlightOrderNo = new URLSearchParams(location.search).get('order');
   if (highlightOrderNo) {
@@ -2810,7 +2884,7 @@
       history.replaceState(null, '', location.pathname + '?' + params.toString().replace(/=(&|$)/g, '$1') + location.hash);
     }
     const sub = document.getElementById('adminHeadSub');
-    if (sub) sub.textContent = role === 'staff' ? 'Kitchen · Prep List' : 'Admin · Orders & shop settings';
+    if (sub) sub.textContent = role === 'staff' ? 'Kitchen · Prep List & Orders' : 'Admin · Orders & shop settings';
   }
 
   function isAdminSession(session) {
@@ -2972,6 +3046,7 @@
         panel.style.display = panel.getAttribute('data-tab-panel') === target ? 'block' : 'none';
       });
       if (target === 'password') resetChangePw();
+      if (target === 'kitchenOrders') loadKitchenOrders();
     });
   });
 
@@ -3007,11 +3082,12 @@
       adminPanelBox.style.display = 'block';
       adminEl.classList.add('logged-in', 'staff-mode');
       titleEl.textContent = 'Kitchen';
-      subEl.textContent = 'Prep List';
-      document.title = 'Prep List · Buddha Hut';
+      subEl.textContent = 'Prep List & Orders';
+      document.title = 'Kitchen · Buddha Hut';
       setPageRole('staff');
       showAdminTab('prep');
       startLiveUpdates('staff');
+      loadKitchenOrders(); // also sets the baseline for the new-order alert
       return;
     }
     adminEl.classList.remove('staff-mode');
@@ -3058,6 +3134,7 @@
       loadPrepOrders();
     } else if (liveRole === 'staff') {
       loadPrepOrders();
+      loadKitchenOrders();
     }
   }
   // Several changes in a burst (e.g. the prep functions updating many orders) -> one refresh.
@@ -3147,7 +3224,7 @@
       bar.className = 'new-order-toast';
       bar.addEventListener('click', () => {
         bar.classList.remove('show');
-        showAdminTab(liveRole === 'staff' ? 'prep' : 'orders');
+        showAdminTab(liveRole === 'staff' ? 'kitchenOrders' : 'orders');
       });
       document.body.appendChild(bar);
     }
@@ -3158,6 +3235,83 @@
   }
 
   document.getElementById('ordersRefreshBtn').addEventListener('click', loadAdminOrders);
+
+  // ---- Kitchen (staff login): today's orders, move each one to the next step ----
+  // Reads through staff_today_orders() (supabase/staff_orders.sql): no phone
+  // numbers, prices or payment details. Staff can't cancel or mark paid.
+  let kitchenFilter = 'active';
+  let kitchenOrdersById = new Map();
+  async function loadKitchenOrders() {
+    const list = document.getElementById('kitchenOrdersList');
+    if (!document.getElementById('admin').classList.contains('staff-mode')) return;
+    const { data, error } = await sb.rpc('staff_today_orders');
+    if (error) {
+      list.innerHTML = (error.code === 'PGRST202' || /staff_today_orders/.test(error.message))
+        ? '<p class="admin-msg error">Orders for the kitchen are not set up yet. Ask the admin to run supabase/staff_orders.sql in Supabase.</p>'
+        : `<p class="admin-msg error">${escapeHtml(error.message)}</p>`;
+      return;
+    }
+    const orders = data || [];
+    noteOrdersForAlert(orders);
+    kitchenOrdersById = new Map(orders.map(o => [o.id, o]));
+    const shown = kitchenFilter === 'all'
+      ? orders
+      : orders.filter(o => !['completed', 'cancelled'].includes(normOrderStatus(o.status)));
+    // Oldest first, so the kitchen works top to bottom.
+    shown.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    if (shown.length === 0) {
+      list.innerHTML = `<p class="empty-note">${kitchenFilter === 'all' ? 'No orders yet today.' : 'All orders are finished. 🎉'}</p>`;
+      return;
+    }
+    list.innerHTML = shown.map(o => {
+      const status = normOrderStatus(o.status);
+      const dine = o.order_type === 'dine_in';
+      const time = new Date(o.created_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+      const next = ORDER_NEXT_STEP[status];
+      let btn = '';
+      if (next) {
+        let label = next[1];
+        if (dine) label = next[0] === 'ready' ? '🔔 Ready' : next[0] === 'completed' ? '✓ Served' : label;
+        btn = `<div class="order-actions"><button class="btn-sm next-step" data-kitchen-status="${o.id}" data-status="${next[0]}">${label}</button></div>`;
+      }
+      const items = (o.items || []).map(it => {
+        const done = Number(it.prepared) >= Number(it.qty) && Number(it.qty) > 0;
+        return `<li class="${done ? 'done' : ''}"><strong>${Number(it.qty)} ×</strong> ${escapeHtml(it.name || '')}</li>`;
+      }).join('');
+      return `
+        <div class="order-item kitchen-order${['completed', 'cancelled'].includes(status) ? ' finished' : ''}">
+          <div class="order-top">
+            <strong>${escapeHtml(o.order_no || '')}</strong>
+            <span class="order-status ${status}">${ORDER_STATUS_LABEL[status] || escapeHtml(status)}</span>
+            <span class="payment-method-badge">${dine ? '🍽 Dine-in' + (o.table_no ? ' · Table ' + escapeHtml(o.table_no) : '') : '🥡 Takeaway'}</span>
+          </div>
+          <div class="k-meta">${time}${o.customer_name ? ' · ' + escapeHtml(o.customer_name) : ''}</div>
+          <ul class="k-items">${items}</ul>
+          ${o.customer_note ? `<div class="k-note">📝 ${escapeHtml(o.customer_note)}</div>` : ''}
+          ${btn}
+        </div>`;
+    }).join('');
+  }
+  document.getElementById('kitchenOrdersList').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-kitchen-status]');
+    if (!btn) return;
+    btn.disabled = true;
+    const { error } = await sb.rpc('staff_set_order_status', {
+      p_order_id: btn.getAttribute('data-kitchen-status'),
+      p_status: btn.getAttribute('data-status')
+    });
+    if (error) alert('Could not update order: ' + error.message);
+    loadKitchenOrders();
+    loadPrepOrders();
+  });
+  document.getElementById('kitchenFilter').addEventListener('click', e => {
+    const b = e.target.closest('[data-kfilter]');
+    if (!b) return;
+    kitchenFilter = b.getAttribute('data-kfilter');
+    document.querySelectorAll('#kitchenFilter [data-kfilter]').forEach(x => x.classList.toggle('active', x === b));
+    loadKitchenOrders();
+  });
+  document.getElementById('kitchenOrdersRefreshBtn').addEventListener('click', loadKitchenOrders);
 
   // ---- Admin: News ----
   async function loadAdminNews() {
@@ -3867,8 +4021,9 @@
 
   let adminBillsByKey = new Map();
 
+  let lastRangeLabel = '';
   // Item-wise sales for the chosen dates (cancelled orders left out).
-  function renderItemSales(activeOrders, dateLabel) {
+  function itemSalesRows(activeOrders) {
     const byItem = new Map();
     activeOrders.forEach(o => (o.items || []).forEach(it => {
       const name = it.name || 'Unnamed';
@@ -3878,7 +4033,139 @@
       e.orders.add(o.id);
       byItem.set(name, e);
     }));
-    const rows = [...byItem].sort((a, b) => b[1].qty - a[1].qty || a[0].localeCompare(b[0]));
+    return [...byItem].sort((a, b) => b[1].qty - a[1].qty || a[0].localeCompare(b[0]));
+  }
+
+  // One row of plain text per order, used by the Order details table and its downloads.
+  function orderDetailRows(orders) {
+    return [...orders].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).map(o => {
+      const d = new Date(o.created_at);
+      return {
+        order: o,
+        date: d.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+        time: d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        no: o.order_no || '',
+        customer: o.customer_name || '',
+        phone: o.customer_phone || '',
+        type: o.order_type === 'dine_in' ? 'Dine-in' + (o.table_no ? ' (T' + o.table_no + ')' : '') : 'Takeaway',
+        items: (o.items || []).map(it => `${it.qty} x ${it.name}`).join(', '),
+        total: Number(o.total || 0),
+        status: ORDER_STATUS_LABEL[normOrderStatus(o.status)] || o.status || '',
+        payment: orderPaymentMethod(o).label.replace(/^\S+\s/, '') + ' · ' + (isOrderPaid(o) ? 'Paid' : 'Unpaid'),
+        cancelled: o.status === 'cancelled'
+      };
+    });
+  }
+
+  function renderOrderDetails(orders, dateLabel) {
+    const rows = orderDetailRows(orders);
+    const live = rows.filter(r => !r.cancelled);
+    const total = live.reduce((s, r) => s + r.total, 0);
+    document.getElementById('orderDetailsHint').textContent =
+      rows.length ? `${live.length} order${live.length === 1 ? '' : 's'} · ₹${total} · ${dateLabel}` : dateLabel;
+    document.getElementById('orderDetailsTable').innerHTML = rows.length === 0
+      ? '<p class="empty-note" style="margin:0.6rem 0;">No orders in these dates.</p>'
+      : `<table class="item-sales-table order-details-table">
+          <thead><tr><th>#</th><th>Date</th><th>Time</th><th>Order</th><th>Customer</th><th>Mobile</th><th>Type</th><th>Items</th><th class="n">Total</th><th>Status</th><th>Payment</th></tr></thead>
+          <tbody>${rows.map((r, i) => `
+            <tr${r.cancelled ? ' class="cancelled"' : ''}><td>${i + 1}</td><td class="nowrap">${r.date}</td><td class="nowrap">${r.time}</td><td class="nowrap"><strong>${escapeHtml(r.no)}</strong></td><td>${escapeHtml(r.customer)}</td><td class="nowrap">${escapeHtml(r.phone)}</td><td>${escapeHtml(r.type)}</td><td class="items">${escapeHtml(r.items)}</td><td class="n">₹${r.total}</td><td>${escapeHtml(r.status)}</td><td class="nowrap">${escapeHtml(r.payment)}</td></tr>`).join('')}
+          </tbody>
+          <tfoot><tr><td></td><td colspan="7">Total (${live.length} orders, cancelled left out)</td><td class="n">₹${total}</td><td colspan="2"></td></tr></tfoot>
+        </table>`;
+  }
+
+  // ---- Downloads from the Item-wise sales and Order details boxes ----
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)?.dataset.loaded) return resolve();
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+      s.onerror = () => reject(new Error('Could not load the PDF library (check internet)'));
+      document.head.appendChild(s);
+    });
+  }
+  async function loadJsPdf() {
+    if (!window.jspdf) await loadScriptOnce('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+    if (!window.jspdf?.jsPDF?.API?.autoTable) await loadScriptOnce('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+    return window.jspdf.jsPDF;
+  }
+  function buildReport(kind) {
+    const orders = lastRangeOrders;
+    if (kind === 'items') {
+      const live = orders.filter(o => o.status !== 'cancelled');
+      const rows = itemSalesRows(live);
+      return {
+        title: 'Item-wise sales',
+        head: ['#', 'Item', 'Qty sold', 'Orders', 'Amount (Rs)'],
+        body: rows.map(([name, e], i) => [i + 1, name, e.qty, e.orders.size, e.amt]),
+        foot: ['', 'Total', rows.reduce((s, [, e]) => s + e.qty, 0), live.length, rows.reduce((s, [, e]) => s + e.amt, 0)],
+        numCols: [2, 3, 4],
+        widths: [5, 30, 10, 8, 12]
+      };
+    }
+    const rows = orderDetailRows(orders);
+    const live = rows.filter(r => !r.cancelled);
+    return {
+      title: 'Order details',
+      head: ['#', 'Date', 'Time', 'Order', 'Customer', 'Mobile', 'Type', 'Items', 'Total (Rs)', 'Status', 'Payment'],
+      body: rows.map((r, i) => [i + 1, r.date, r.time, r.no, r.customer, r.phone, r.type, r.items, r.total, r.status, r.payment]),
+      foot: ['', '', '', '', `Total (${live.length} orders, cancelled left out)`, '', '', '', live.reduce((s, r) => s + r.total, 0), '', ''],
+      numCols: [8],
+      widths: [4, 11, 9, 10, 16, 12, 13, 45, 10, 12, 16]
+    };
+  }
+  document.querySelectorAll('[data-report]').forEach(btn => btn.addEventListener('click', async () => {
+    const kind = btn.dataset.report, format = btn.dataset.format;
+    const msg = document.querySelector(`[data-report-msg="${kind}"]`);
+    msg.textContent = ''; msg.className = 'admin-msg';
+    if (lastRangeOrders.length === 0) {
+      msg.textContent = 'No orders in these dates.'; msg.className = 'admin-msg error';
+      return;
+    }
+    const r = buildReport(kind);
+    const from = ordersDateFrom.value, to = ordersDateTo.value;
+    const fileBase = `BuddhaHut-${kind === 'items' ? 'item-sales' : 'order-details'}-${from === to ? from : from + '-to-' + to}`;
+    const subtitle = `${lastRangeLabel}  ·  made ${new Date().toLocaleString('en-IN')}`;
+    btn.disabled = true;
+    try {
+      if (format === 'xlsx') {
+        const XLSX = await loadSheetJs();
+        const ws = XLSX.utils.aoa_to_sheet([['Buddha Hut - ' + r.title], [lastRangeLabel], [], r.head, ...r.body, r.foot]);
+        ws['!cols'] = r.widths.map(w => ({ wch: w }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, r.title);
+        XLSX.writeFile(wb, fileBase + '.xlsx');
+        msg.textContent = 'Downloaded ' + fileBase + '.xlsx';
+      } else {
+        const JsPDF = await loadJsPdf();
+        const doc = new JsPDF({ orientation: kind === 'orders' ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+        doc.setFontSize(15); doc.text('Buddha Hut - ' + r.title, 14, 15);
+        doc.setFontSize(9); doc.setTextColor(110); doc.text(subtitle, 14, 21);
+        const numStyles = {};
+        r.numCols.forEach(c => { numStyles[c] = { halign: 'right' }; });
+        doc.autoTable({
+          startY: 26, head: [r.head.map((v, i) => r.numCols.includes(i) ? { content: v, styles: { halign: 'right' } } : v)], body: r.body, foot: [r.foot.map((v, i) => r.numCols.includes(i) ? { content: v, styles: { halign: 'right' } } : v)], showFoot: 'lastPage',
+          styles: { fontSize: kind === 'orders' ? 7.5 : 9.5, cellPadding: 1.6, overflow: 'linebreak' },
+          headStyles: { fillColor: [78, 92, 44] },
+          footStyles: { fillColor: [246, 241, 226], textColor: 30, fontStyle: 'bold' },
+          columnStyles: kind === 'orders' ? { ...numStyles, 7: { cellWidth: 70 } } : numStyles,
+          margin: { left: 10, right: 10 },
+          didDrawPage: d => { doc.setFontSize(8); doc.setTextColor(140); doc.text('Page ' + doc.internal.getNumberOfPages(), doc.internal.pageSize.getWidth() - 25, doc.internal.pageSize.getHeight() - 6); }
+        });
+        doc.save(fileBase + '.pdf');
+        msg.textContent = 'Downloaded ' + fileBase + '.pdf';
+      }
+      msg.className = 'admin-msg success';
+    } catch (err) {
+      msg.textContent = err.message; msg.className = 'admin-msg error';
+    } finally {
+      btn.disabled = false;
+    }
+  }));
+
+  function renderItemSales(activeOrders, dateLabel) {
+    const rows = itemSalesRows(activeOrders);
     const totalQty = rows.reduce((s, [, e]) => s + e.qty, 0);
     const totalAmt = rows.reduce((s, [, e]) => s + e.amt, 0);
     document.getElementById('itemSalesHint').textContent =
@@ -3934,7 +4221,9 @@
       <div class="order-stat" title="Completed revenue (${dateLabel})"><div class="num">₹${completedRevenue}</div><div class="label">Done ₹</div></div>
     `;
 
+    lastRangeLabel = dateLabel;
     renderItemSales(activeOrders, dateLabel);
+    renderOrderDetails(orders, dateLabel);
 
     if (orders.length === 0) {
       list.innerHTML = '<p class="empty-note">No orders in this date range.</p>';
